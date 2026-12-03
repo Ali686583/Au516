@@ -178,15 +178,19 @@ def test_serial_bridge_talks_to_the_pico(system, pico):
     for _ in range(5):
         probe.send_drive(12, 1400)
         spin(0.05, pico_period)
-    assert (pico.speed, pico.pulse) == (12, 1400)
+    # backlash compensation: serial_bridge overshoots by 60 us in the direction of the move,
+    # so the wheels end up where /cmd_drive asked
+    assert (pico.speed, pico.pulse, pico.wheel_pulse) == (12, 1340, 1400)
 
     pico.enc = [0.0, 0.0]
     pico.send_encoders(50)
     spin(0.2, pico_period)
     assert data(probe.last('/encoders')) == [-50, 50]  # left wheel counts down (M1 = -speed)
 
-    spin(0.6, pico_period)  # no more /cmd_drive: serial_bridge sends "C 0 1500"
-    assert (pico.speed, pico.pulse) == (0, 1500)
+    spin(0.6, pico_period)  # no more /cmd_drive: serial_bridge sends "C 0 1560" (1500 + backlash)
+    # then the Pico watchdog centers the servo; either way the wheels are straight
+    assert pico.pulse in (1500, 1560)
+    assert (pico.speed, pico.wheel_pulse) == (0, 1500)
 
 
 # ------------------------------------------------- whole chain: cmd_vel -> Pico -> odometry
@@ -214,7 +218,8 @@ def test_navigation_command_reaches_the_pico_and_the_odometry(system, pico):
             state['next_enc'] = now + 0.02
 
     spin(2.0, loop)
-    assert (pico.speed, pico.pulse) == (speed, pulse)
+    assert pulse < 1500  # left
+    assert (pico.speed, pico.pulse, pico.wheel_pulse) == (speed, pulse - 60, pulse)
     odom = probe.last('/odom')
     assert odom is not None
     yaw = 2 * math.atan2(odom.pose.pose.orientation.z, odom.pose.pose.orientation.w)

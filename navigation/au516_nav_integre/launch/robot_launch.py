@@ -51,7 +51,7 @@ ARGUMENTS = [
     ('lidar_port', DEFAULT_LIDAR_PORT, 'Serial port of the RPLIDAR C1'),
     ('lidar_scan_mode', 'DenseBoost', 'LiDAR scan mode: DenseBoost or Standard'),
     ('pico_port', DEFAULT_PICO_PORT, 'Serial port of the Pico (FTDI cable)'),
-    ('laser_x', '0.22', 'LiDAR position in base_link (m from the rear axle), TO MEASURE'),
+    ('laser_x', '0.18', 'LiDAR position in base_link (m from the rear axle), measured'),
     ('laser_y', '0.0', 'LiDAR lateral offset (m)'),
     ('laser_z', '0.10', 'LiDAR height (m)'),
     ('laser_yaw', '0.0', 'LiDAR yaw (rad), 3.14159 if mounted backwards'),
@@ -201,7 +201,7 @@ def build(context):
             output='screen',
             respawn=True,
             respawn_delay=2.0,
-            parameters=[{'wheelbase': 0.165, 'output_topic': '/cmd_drive_mux'}],
+            parameters=[{'wheelbase': 0.172, 'output_topic': '/cmd_drive_mux'}],
         ))
     else:
         actions.append(LogInfo(msg='navigation:=false -> move drives serial_bridge directly'))

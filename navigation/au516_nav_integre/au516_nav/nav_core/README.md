@@ -20,5 +20,5 @@ Ces fichiers ne dépendent **pas** de ROS : on les teste sur n'importe quel PC a
 | `mapping.py` | Lit la carte du SLAM (cases inconnues / occupées) et mémorise les impasses pour ne pas y retourner |
 | `sim2d.py` | Mini simulateur : murs en segments, LiDAR par lancer de rayons, voiture à direction Ackermann |
 | `worlds.py` | Les circuits de test (scénarios A à G de `navigation_lidar.txt`) |
-| `drive.py` | Conversion (vitesse, braquage) ↔ `[vitesse moteur, impulsion servo]` : vitesse de −10 à 50, servo de 1000 à 2000 µs |
+| `drive.py` | Conversion (vitesse, braquage) ↔ `[vitesse moteur, impulsion servo]` : vitesse de −10 à 50, servo de 1000 µs (26,4° à gauche) à 2000 µs (21,4° à droite), même formule qu'`odometry_node` |
 | `race.py` | **Mode course** : enregistre le tour 1, le lisse, l'écarte des murs, calcule un profil de vitesse selon la courbure, puis le fait suivre en pure pursuit aux tours suivants |

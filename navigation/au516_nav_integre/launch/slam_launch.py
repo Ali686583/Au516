@@ -114,16 +114,15 @@ def generate_launch_description():
         # base_link -> laser
         # ======================================
 
-        # IMPORTANT:
-        # These values are placeholders.
-        # Replace them with measured LiDAR
-        # position and orientation.
+        # LiDAR position relative to base_link (centre of the rear axle).
+        # x measured: 0.18 m (+/- 0.002) forward, centred left/right (y = 0).
+        # z and yaw still to be measured / checked.
 
         Node(
             package="tf2_ros",
             executable="static_transform_publisher",
             arguments=[
-                "--x", "0.0",
+                "--x", "0.18",
                 "--y", "0.0",
                 "--z", "0.0",
                 "--yaw", "0.0",

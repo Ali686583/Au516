@@ -51,7 +51,7 @@ def yaw_to_quat(yaw):
 class FakePico:
     """Pico W émulé sur un pseudo-terminal (même protocole que Codes/main.py)."""
 
-    def __init__(self, link, cal):
+    def __init__(self, link, cal, backlash_us=60):
         self.cal = cal
         self.master, self.slave = os.openpty()
         tty.setraw(self.slave)  # pas d'écho ni de conversion des fins de ligne
@@ -63,6 +63,10 @@ class FakePico:
         os.symlink(os.ttyname(self.slave), link)
         self.buffer = b''
         self.speed, self.pulse = 0, cal.servo_center
+        # Jeu de la direction (mesuré le 03/12, compensé par serial_bridge) : les roues ne
+        # suivent le servo qu'à backlash_us près, et restent en retard dans le sens du mouvement.
+        self.backlash = backlash_us
+        self.wheel_pulse = cal.servo_center  # position réelle des roues (en µs de servo)
         self.last_cmd = None
         self.enc = [0.0, 0.0]  # ticks cumulés (gauche, droite)
         self.nb_cmds = 0
@@ -85,10 +89,17 @@ class FakePico:
             c = self.cal
             self.speed = max(c.speed_min, min(c.speed_max, speed))  # MotorDriverI2C.clamp
             self.pulse = max(c.servo_min, min(c.servo_max, pulse))  # set_steering
+            self.update_wheels()
             self.last_cmd = now
             self.nb_cmds += 1
         if self.last_cmd is not None and now - self.last_cmd > PICO_WATCHDOG:
             self.speed, self.pulse, self.last_cmd = 0, self.cal.servo_center, None  # stop_robot
+            self.update_wheels()
+
+    def update_wheels(self):
+        """Jeu : les roues ne bougent que si le servo s'éloigne de plus de backlash_us."""
+        b = self.backlash
+        self.wheel_pulse = max(self.pulse - b, min(self.pulse + b, self.wheel_pulse))
 
     def send_encoders(self, ticks):
         """Ajoute `ticks` aux deux roues et envoie "E <enc_G> <enc_D>"."""
@@ -116,12 +127,12 @@ class Sim2D(Node):
         dp = self.declare_parameter
         self.scenario = dp('scenario', 'ring').value
         self.veh = VehicleParams(
-            wheelbase=dp('vehicle.wheelbase', 0.165).value,
+            wheelbase=dp('vehicle.wheelbase', 0.172).value,
             width=dp('vehicle.width', 0.20).value,
             rear_overhang=dp('vehicle.rear_overhang', 0.06).value,
             front_overhang=dp('vehicle.front_overhang', 0.30).value,
-            max_steer=dp('vehicle.max_steer', 0.34907).value,
-            laser_x=dp('vehicle.laser_x', 0.22).value,
+            max_steer=dp('vehicle.max_steer', 0.37350).value,
+            laser_x=dp('vehicle.laser_x', 0.18).value,
             laser_y=dp('vehicle.laser_y', 0.0).value,
             laser_yaw=dp('vehicle.laser_yaw', 0.0).value,
         )
@@ -153,8 +164,8 @@ class Sim2D(Node):
         self.pico = None
         if self.emulate_pico:
             # Calibration de l'équipe (odometry_node.py, Commands list), même que drive_mux
-            self.cal = DriveCalibration(max_steer=self.veh.max_steer)
-            self.pico = FakePico(pico_link, self.cal)
+            self.cal = DriveCalibration()
+            self.pico = FakePico(pico_link, self.cal, dp('steering_backlash_us', 60).value)
             mode = f'Pico émulé sur {pico_link} -> {os.ttyname(self.pico.slave)}'
         else:
             self.odom_pub = self.create_publisher(Odometry, '/odom', 20)
@@ -208,7 +219,7 @@ class Sim2D(Node):
         self.pico.receive(self.get_clock().now().nanoseconds * 1e-9)
         speed = 0 if self.collided else self.pico.speed
         v = self.cal.speed_to_velocity(speed)  # asservissement du driver : vitesse tenue
-        self.car.step(v, self.cal.pulse_to_steer(self.pico.pulse), self.dt)
+        self.car.step(v, self.cal.pulse_to_steer(self.pico.wheel_pulse), self.dt)
         # speed = impulsions par 10 ms ; erreur d'échelle aléatoire comme le mode direct
         ticks = speed * 100.0 * self.dt * (1.0 + self.rng.normal(0, self.odom_noise))
         self.pico.send_encoders(ticks)

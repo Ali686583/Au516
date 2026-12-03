@@ -50,11 +50,11 @@ class DriveMux(Node):
 
         # Same values as odometry_node.py and the servo calibration of the team
         self.cal = DriveCalibration(
-            wheel_diameter=dp('wheel_diameter', 0.065).value,
+            wheel_diameter=dp('wheel_diameter', 0.068).value,
             ticks_per_rev=dp('ticks_per_rev', 1260.0).value,
-            max_steer=dp('max_steer', math.radians(20.0)).value,
+            max_steer_left=dp('max_steer_left', math.radians(26.4)).value,
+            max_steer_right=dp('max_steer_right', math.radians(21.4)).value,
             servo_center=dp('servo_center_us', 1500).value,
-            servo_span=dp('servo_us_at_max_steer', 500).value,
             steering_sign=dp('steering_sign', -1.0).value,
             servo_min=dp('servo_min_us', 1000).value,
             servo_max=dp('servo_max_us', 2000).value,
@@ -63,7 +63,7 @@ class DriveMux(Node):
         )
         # Must match vehicle.wheelbase of local_navigator (omega = v * tan(delta) / L)
         self.vehicle = VehicleParams(
-            wheelbase=dp('wheelbase', 0.165).value, max_steer=self.cal.max_steer
+            wheelbase=dp('wheelbase', 0.172).value, max_steer=self.cal.max_steer
         )
         self.cmd_timeout = dp('cmd_timeout', 0.3).value
         output_topic = dp('output_topic', '/cmd_drive_mux').value

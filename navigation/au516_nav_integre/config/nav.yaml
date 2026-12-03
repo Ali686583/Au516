@@ -11,13 +11,13 @@ local_navigator:
     beam_stride: 1             # 2 = un rayon sur deux si le CPU du RPi5 sature
 
     vehicle:
-      wheelbase: 0.165                    # m, mesuré (odometry_node.py de l'équipe)
+      wheelbase: 0.172                    # m, mesuré (odometry_node.py de l'équipe)
       track: 0.18
       width: 0.2
       rear_overhang: 0.06
       front_overhang: 0.3
-      max_steer: 0.34907                  # rad = 20° (1000 us = 20° à gauche)
-      laser_x: 0.22
+      max_steer: 0.37350                  # rad = 21,4° (le plus petit côté : 26,4° à gauche, 21,4° à droite)
+      laser_x: 0.18                       # m, mesuré (slam_launch.py de l'équipe)
       laser_y: 0.0
       laser_yaw: 0.0
 
