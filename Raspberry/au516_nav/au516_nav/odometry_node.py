@@ -26,6 +26,8 @@ class OdometryNode(Node):
 
         # Steering calibration: 1000 -> 20 deg left, 2000 -> 20 deg right
         self.max_steering_deg = 20.0
+        self.maxleft_steering_deg = 26.4
+        self.maxright_steering_deg = 21.4
         # PWM > 1500 turns right, which is a negative angle in ROS (counter-clockwise positive)
         self.steering_sign = -1.0
 
