@@ -58,7 +58,7 @@ ARGUMENTS = [
     ('slam', 'true', 'Run slam_toolbox (map + pose correction)'),
     ('navigation', 'true', 'Run local_navigator and drive_mux'),
     ('autostart', 'false', 'Navigation drives right away (false: wait for /nav/enable)'),
-    ('v_max', '0.6', 'Max speed of the navigation (m/s), the car tops at ~0.81'),
+    ('v_max', '0.6', 'Max speed of the navigation (m/s), the car tops at ~0.85'),
     ('race', 'false', 'Laps 2+: follow the smoothed lap-1 path (needs slam:=true)'),
     ('race_v_max', '0.75', 'Max speed on the racing line (m/s)'),
     ('web_viewer', 'true', 'Lidar_map web page on http://<pi>:<web_port>'),

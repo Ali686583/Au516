@@ -66,7 +66,7 @@ local_navigator:
     # Nécessite le SLAM (repère map). robot_launch.py : race:=true, race_v_max:=...
     race:
       enabled: false
-      v_max: 0.75                 # m/s (la voiture plafonne vers 0,81)
+      v_max: 0.75                 # m/s (la voiture plafonne vers 0,85)
       a_lat_max: 0.9
       a_max: 0.8
       d_max: 1.2                  # décélération utilisée pour anticiper les virages

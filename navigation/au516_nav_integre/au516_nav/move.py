@@ -27,8 +27,8 @@ SPEED_MAX = 50
 
 STEER_CENTER = 1500  # servo pulse in us
 STEER_STEP = 20
-STEER_MIN = 1000     # 20 deg to the left
-STEER_MAX = 2000     # 20 deg to the right
+STEER_MIN = 1000     # 26.4 deg to the left (measured, odometry_node.py)
+STEER_MAX = 2000     # 21.4 deg to the right (measured, odometry_node.py)
 
 # Arrow keys are sent by the terminal as escape sequences
 ARROWS = {"\x1b[A": "z", "\x1b[B": "s", "\x1b[D": "q", "\x1b[C": "d"}
