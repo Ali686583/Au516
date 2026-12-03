@@ -19,6 +19,8 @@ La navigation autonome est maintenant **intégrée dans `Raspberry/au516_nav`**,
 
 Ce dossier `navigation/` reste tel quel, comme référence. Il est toujours ignoré par colcon (`COLCON_IGNORE`).
 
+**Suite (03/12, branche `course-tours-suivants`, partie de `integration-navigation`)** : mode course pour les tours 2 et suivants (`nav_core/race.py`, `robot_launch.py race:=true`, environ −19 % au tour en simulation) et correction du demi-tour en impasse dans `nav_core/navigator.py`. Détails dans [`Raspberry/au516_nav/README.md`](../Raspberry/au516_nav/README.md). Aucun fichier de l'équipe n'est modifié par cette branche.
+
 ## `README_NAVIGATION.md`
 
 Le mode d'emploi complet du paquet de navigation autonome (`AU516_SLAM_Navigation/`) : architecture, algorithme pas à pas, installation, lancement, calibration, tests et limites. Mis à jour le 16/11 avec les vrais réglages de la voiture. Les deux autres copies, dans `AU516_SLAM_Navigation/` et `AU516_SLAM_Navigation/au516_nav/`, sont identiques.

@@ -62,3 +62,29 @@ local_navigator:
       pose_timeout: 1.0
       degraded_speed_factor: 0.6
 
+    # Course : tours 2 et suivants sur la trajectoire du tour 1 (nav_core/race.py).
+    # Nécessite le SLAM (repère map). robot_launch.py : race:=true, race_v_max:=...
+    race:
+      enabled: false
+      v_max: 0.75                 # m/s (la voiture plafonne vers 0,81)
+      a_lat_max: 0.9
+      a_max: 0.8
+      d_max: 1.2                  # décélération utilisée pour anticiper les virages
+      lookahead_min: 0.35
+      lookahead_gain: 0.5
+      spacing: 0.05
+      smooth_window: 0.6
+      wall_clearance: 0.27        # distance visée entre la trajectoire et les murs du tour 1
+      min_lap_length: 6.0
+      close_radius: 0.6
+      max_offset: 0.3
+      stop_margin: 0.25
+      side_margin: 0.05
+      side_horizon: 1.0
+      block_horizon: 3.0          # obstacle sur la trajectoire à moins de 3 m : retour au réactif
+      block_clearance: 0.05       # obstacle à moins de 5 cm du passage de la voiture
+      icp_iterations: 4           # recalage du scan sur les murs du tour 1 (0 : désactivé)
+      icp_max_dist: 0.25
+      icp_min_points: 40
+      icp_max_step: 0.05
+

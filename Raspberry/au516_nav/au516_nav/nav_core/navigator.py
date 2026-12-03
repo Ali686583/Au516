@@ -56,6 +56,7 @@ class LocalNavigator:
         self.state = DRIVE
         self.timer = 0.0
         self.turn_yaw = 0.0  # cap intégré pendant le demi-tour
+        self.leg_yaw = 0.0  # cap intégré pendant la manœuvre en cours (marche AR ou AV)
         self.turn_side = 1.0
         self.cycles = 0
         self.prev_sel = None
@@ -226,7 +227,7 @@ class LocalNavigator:
         self.turn_side = (
             1.0 if info.get('left_space', 0.0) >= info.get('right_space', 0.0) else -1.0
         )
-        self.state, self.timer, self.turn_yaw = TURN_REVERSE, 0.0, 0.0
+        self.state, self.timer, self.turn_yaw, self.leg_yaw = TURN_REVERSE, 0.0, 0.0, 0.0
         self.cycles += 1
 
     def _turnaround(self, points, passages, fc, rc, dt, info):
@@ -239,14 +240,18 @@ class LocalNavigator:
                 -p.reverse_speed,
                 -self.turn_side * d,
             )  # en marche arrière, braquer à l'opposé
-            blocked = _corner_blocked(points, veh, rear=True, side=-self.turn_side)
+            # en marche arrière braquée, l'arrière recule et le coin avant côté turn_side balaie
+            # vers l'extérieur : on surveille les deux
+            blocked = _corner_blocked(
+                points, veh, rear=True, side=-self.turn_side
+            ) or _corner_blocked(points, veh, rear=False, side=self.turn_side)
             if (
                 rc < p.rear_clearance_min
                 or blocked
                 or self.timer > 4.0
-                or abs(self.turn_yaw) > math.radians(100)
+                or abs(self.leg_yaw) > math.radians(100)  # angle de CETTE manœuvre (pas cumulé)
             ):
-                self.state, self.timer = TURN_FORWARD, 0.0
+                self.state, self.timer, self.leg_yaw = TURN_FORWARD, 0.0, 0.0
                 v = 0.0
         else:
             v, delta = p.reverse_speed * 1.3, self.turn_side * d
@@ -266,11 +271,12 @@ class LocalNavigator:
                 if self.cycles >= p.turnaround_max_cycles:
                     self.state = STOPPED
                 else:
-                    self.state, self.timer = TURN_REVERSE, 0.0
+                    self.state, self.timer, self.leg_yaw = TURN_REVERSE, 0.0, 0.0
                     self.cycles += 1
                 v = 0.0
         omega = v * math.tan(delta) / veh.wheelbase
         self.turn_yaw += omega * dt
+        self.leg_yaw += omega * dt
         info.update(turn_yaw=self.turn_yaw, cycles=self.cycles)
         return NavOutput(v, omega, self.theta, self.state, passages, None, False, info)
 

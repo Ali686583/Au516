@@ -40,6 +40,8 @@ ros2 run au516_nav move
 | `navigation` | `true` | `false` : pas de navigation, `move` pilote `serial_bridge` directement, comme avant |
 | `autostart` | `false` | `true` : la navigation roule dès le lancement |
 | `v_max` | `0.6` | vitesse max de la navigation en m/s (la voiture plafonne vers 0,81). **Commencer à `0.3`** |
+| `race` | `false` | `true` : mode course, à partir du tour 2 la voiture suit la trajectoire du tour 1 (voir plus bas). Nécessite `slam:=true` |
+| `race_v_max` | `0.75` | vitesse max sur la trajectoire de course (m/s) |
 | `slam` | `true` | lance slam_toolbox avec `config/slam.yaml` |
 | `laser_x`, `laser_y`, `laser_z`, `laser_yaw` | `0.22`, `0`, `0.10`, `0` | position du LiDAR par rapport à l'essieu arrière. **À mesurer.** Les mêmes valeurs servent à la TF `base_link → laser` (SLAM) et à la navigation. `laser_yaw:=3.14159` si le LiDAR est monté à l'envers |
 | `lidar_port`, `lidar_scan_mode`, `pico_port` | ports `by-id` de l'équipe, `DenseBoost` | ports série |
@@ -67,6 +69,38 @@ ros2 launch au516_nav robot_launch.py sim:=true autostart:=true scenario:=ring
 - **Ce qui tourne pour de vrai** : tous les autres nœuds sont ceux du robot, sans modification (`serial_bridge`, `odometry_node`, `drive_mux`, slam_toolbox, `local_navigator`, `lidar_map`).
 - **Scénarios** : `ring` (anneau avec chicane), `A_straight`, `B_left`, `C_right`, `D_zigzag`, `E_narrow_ok`, `E_narrow_refused`, `F_obstacle`, `F_blocked`, `G_dead_end`, `T_junction`.
 - **Topics propres au simulateur** : `/sim/collision`, `/sim/ground_truth` (vraie position) et `/sim/walls` (murs pour RViz).
+
+## Mode course (`race:=true`)
+
+```bash
+ros2 launch au516_nav robot_launch.py race:=true
+```
+
+- **Tour 1** : navigation réactive habituelle. Pendant ce tour, `local_navigator` enregistre le chemin suivi et les murs vus par le LiDAR (repère `map`).
+- **Fin du tour** : retour près du point de départ après environ 360°. Le chemin est alors lissé, écarté des murs (0,27 m visés), et un profil de vitesse est calculé à partir de sa courbure (freinage anticipé avant les virages).
+- **Tours 2 et suivants** : la voiture suit cette trajectoire (pure pursuit) jusqu'à `race_v_max`.
+- **Recalage** : à chaque scan, la position est recalée par ICP sur les murs du tour 1. En simulation, le SLAM glisse d'environ 25 cm en 150 s dans les couloirs droits ; sans ce recalage, la trajectoire se décalait vers les murs.
+- **Garde-fou** : la navigation réactive reprend la main dans ces cas :
+  - la direction de la trajectoire n'est pas dans un passage libre ;
+  - un obstacle se trouve sur les 3 prochains mètres de trajectoire ;
+  - un obstacle est proche devant ;
+  - la voiture s'écarte de plus de 0,3 m de la trajectoire ;
+  - la pose SLAM est perdue.
+
+  Dans un passage étroit, la vitesse est limitée à `v_narrow`.
+- **Topics** :
+  - `/race/lap_time` : durée de chaque tour ;
+  - `/race/path` : la trajectoire, à afficher dans RViz ;
+  - `/race/status` : la raison de chaque décision (`course`, `course : étroit`, `réactif : trajectoire bloquée`…), utile pour comprendre le comportement sur la vraie piste.
+- **Réglages** : section `race:` de `config/nav.yaml`.
+- **Résultats en simulation** (anneau de 20 m avec chicane, système ROS complet) :
+
+  | Mode | Durée d'un tour (tours 2 et 3) |
+  |---|---|
+  | sans `race` | environ 50 s |
+  | avec `race` | 39,5 à 41,4 s (environ −19 %) |
+
+  Aucune collision sur 5 essais complets. Un obstacle ajouté après le tour 1 est contourné par la navigation réactive, puis la course reprend.
 
 ## Architecture
 
@@ -131,6 +165,8 @@ Ou sans colcon : `python3 -m pytest test/`.
 | `test_scenarios.py` | navigation en boucle fermée sur les scénarios A à G et l'anneau | non |
 | `test_map_memory.py` | carte SLAM et mémoire des impasses | non |
 | `test_drive.py` | cohérence entre la conversion `[speed, pulse]`, `odometry_node.py` et `nav.yaml` | non |
+| `test_race.py` | mode course : trajectoire construite, tours plus rapides, obstacle contourné, dérive du SLAM | non |
+| `test_uturn.py` | demi-tour en impasse de 1,6 à 0,8 m : réussi ou arrêt sûr, jamais de collision | non |
 | `test_integration_ros.py` | les vrais nœuds ensemble : `drive_mux`, `serial_bridge` sur un faux port série avec le Pico émulé, `odometry_node`, `local_navigator` | oui |
 | `test_flake8.py`, `test_pep257.py`, `test_copyright.py` | style (modèles ROS) | — |
 
@@ -152,6 +188,12 @@ Les tests de style échouaient déjà avant l'intégration, à cause du style de
 
 - **Testé** dans une machine Linux Ubuntu 24.04 avec ROS 2 Jazzy, comme le Pi, avec le LiDAR et le Pico simulés.
 - **Pas testé** : sur la vraie voiture, et avec le vrai pilote `rplidar_ros` (absent de la machine de test). La composition du lancement en mode réel a été vérifiée sans l'exécuter.
-- **Demi-tour en impasse** : réussi dans 5 essais complets sur 6 en simulation. Le sixième s'est terminé par l'arrêt de sécurité (`STOPPED`), sans collision.
-- **Pas encore fait** : le SLAM sert à la pose et à la mémoire, mais il n'y a pas de trajectoire de course optimisée pour les tours suivants.
+- **Demi-tour en impasse** : un bug a été corrigé (l'angle de marche arrière était cumulé sur tout le demi-tour au lieu d'être compté par manœuvre, ce qui faisait abandonner la voiture dès 1,3 m de large), et le coin avant qui balaie pendant la marche arrière est maintenant surveillé. Résultats en simulation, 12 essais par largeur :
+  - 1,6 m, 1,3 m, 1,1 m et 1,0 m : 12/12 réussis ;
+  - 0,9 m : 6/12 réussis, les 6 autres terminés par un arrêt de sécurité ;
+  - 0,8 m : arrêt de sécurité à chaque fois ;
+  - aucune collision.
+
+  Dans le système ROS complet : 3/3 réussis (impasse de 1,6 m).
+- **Mode course** : la trajectoire est celle du tour 1 lissée et écartée des murs, pas une vraie trajectoire optimale (corde des virages). Sur la vraie piste, régler `race_v_max` progressivement.
 - **Pas encore fait** : les deux moteurs reçoivent toujours la même consigne (pas de différentiel électronique). `/nav/wheel_speeds_ideal` montre seulement les vitesses théoriques.

@@ -8,6 +8,11 @@ Rôles (cf. README_NAVIGATION.md) :
 
 Ce nœud est le SEUL éditeur de /cmd_vel (pas de conflit entre contrôleurs).
 
+Course (race.enabled, robot_launch.py race:=true) : le tour 1 est fait en navigation réactive et
+enregistré ; aux tours suivants la voiture suit la trajectoire lissée du tour 1 (nav_core/race.py),
+la navigation réactive restant le garde-fou. Durée de chaque tour sur /race/lap_time, trajectoire
+sur /race/path, raison de chaque décision (course ou réactif) sur /race/status.
+
 Intégration au robot (robot_launch.py) : /cmd_vel est converti en [speed, pulse] par drive_mux,
 qui alimente serial_bridge. /nav/enable (Bool) démarre / arrête la navigation ; l'état courant est
 republié sur /nav/enabled (Bool, latched) pour drive_mux et move (reprise en main au clavier).
@@ -38,6 +43,7 @@ from au516_nav.nav_core import (
     differential_wheel_speeds,
     update_dataclass,
 )
+from au516_nav.nav_core.race import race_step, RaceLine, RaceParams
 
 
 def quat_to_yaw(q):
@@ -59,6 +65,7 @@ class LocalNavigatorNode(Node):
         super().__init__('local_navigator')
         self.veh = _declare_dataclass(self, 'vehicle', VehicleParams())
         self.p = _declare_dataclass(self, 'nav', NavParams())
+        self.race_p = _declare_dataclass(self, 'race', RaceParams())
         dp = self.declare_parameter
         self.map_frame = dp('map_frame', 'map').value
         self.odom_frame = dp('odom_frame', 'odom').value
@@ -69,6 +76,7 @@ class LocalNavigatorNode(Node):
 
         self.memory = DeadEndMemory(self.p.deadend_memory_radius)
         self.nav = LocalNavigator(self.veh, self.p, self.memory)
+        self.race = RaceLine(self.veh, self.p, self.race_p)
         self.gridmap = None
         self.last_scan_t = None
         self.last_pose_frame = None
@@ -95,6 +103,9 @@ class LocalNavigatorNode(Node):
         # État courant de la navigation, gardé pour les abonnés tardifs (drive_mux, move)
         self.enabled_pub = self.create_publisher(Bool, '/nav/enabled', map_qos)
         self.enabled_pub.publish(Bool(data=bool(self.enabled)))
+        self.lap_pub = self.create_publisher(Float32, '/race/lap_time', 10)
+        self.race_status_pub = self.create_publisher(String, '/race/status', 10)
+        self.race_path_pub = self.create_publisher(Path, '/race/path', map_qos)
         self.create_timer(0.05, self.watchdog)
         self.get_logger().info('local_navigator prêt (autostart=%s)' % self.enabled)
 
@@ -173,7 +184,30 @@ class LocalNavigatorNode(Node):
             factor = self.p.degraded_speed_factor
 
         out = self.nav.step(pts, dt, pose=pose, gridmap=gm, speed_factor=factor)
+        if self.race_p.enabled:
+            out, lap_time = race_step(
+                self.race, self.nav, out, pts, pose, frame == self.map_frame, dt,
+                now.nanoseconds * 1e-9,
+            )
+            if lap_time is not None:
+                self.on_lap(lap_time, msg.header.stamp)
+            self.race_status_pub.publish(String(data=self.race.status))
         self.publish(out, frame, pose, msg.header.stamp)
+
+    def on_lap(self, lap_time, stamp):
+        self.lap_pub.publish(Float32(data=float(lap_time)))
+        ready = ' : trajectoire de course prête' if self.race.laps == 1 else ''
+        self.get_logger().info(f'Tour {self.race.laps} en {lap_time:.1f} s{ready}')
+        if self.race.laps == 1:
+            path = Path()
+            path.header.frame_id, path.header.stamp = self.map_frame, stamp
+            for x, y in self.race.path:
+                ps = PoseStamped()
+                ps.header = path.header
+                ps.pose.position.x, ps.pose.position.y = float(x), float(y)
+                ps.pose.orientation.w = 1.0
+                path.poses.append(ps)
+            self.race_path_pub.publish(path)
 
     def watchdog(self):
         """Perte du LiDAR : arrêt immédiat (le Pico s'arrête aussi s'il ne reçoit plus rien)."""
