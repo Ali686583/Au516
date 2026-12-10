@@ -1,3 +1,12 @@
+# Corrections d'audit sur branche dédiée
+
+Voir [le bilan et le protocole de validation](doc/audit_validation.md) avant les
+anciens exemples de ce document. La calibration physique est désormais dans
+`config/physical.yaml` (LiDAR x=22 cm confirmé). `slam_launch.py` utilise le même
+`pico_bridge` que l'autonomie ; conduire avec `tools/teleop_kb.py` sur `/cmd_vel`.
+Les outils historiques `/cmd_drive` ne font plus partie de ce lancement.
+Les résultats historiques ci-dessous ne valident pas la branche sur le robot.
+
 # AU516 — SLAM Toolbox + navigation autonome LiDAR
 
 Package ROS 2 (Jazzy, Ubuntu 24.04, RPi5) `au516_nav`, version 2.0.

@@ -1,0 +1,6 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+# Acquisitions d'essais : conserver hors Git, référencer leur emplacement et hash.
+*.db3
+*.mcap
