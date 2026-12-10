@@ -120,9 +120,8 @@ def test_turn_side_aims_at_opening_beyond_60deg():
     assert nav.turn_side > 0  # vers l'ouverture à gauche, pas dans le sens du virage en cours
 
 
-def test_reverse_allowed_on_own_path_despite_map_noise():
-    """Essai du 2026-12-10 : cases « occupées » parasites dans le couloir que la voiture vient de
-    parcourir -> recul refusé. Le chemin déjà couvert par la carrosserie reste autorisé."""
+def test_current_obstacle_blocks_reverse_even_on_visited_path():
+    """Une ancienne trace ne peut pas annuler un obstacle actuel, même présumé parasite."""
     g = np.zeros((40, 40), dtype=np.int16)
     g[:, :4] = -1  # x < -0.40 m : jamais vu
     g[20, 14] = g[17, 11] = 100  # parasites (ligne = y, colonne = x) vers x = -0.15 / -0.22 m, dans la trace
@@ -132,7 +131,7 @@ def test_reverse_allowed_on_own_path_despite_map_noise():
     assert nav._reverse_map_room(0.0) <= 0.12  # sans mémoire du trajet : bloqué par les parasites
     for x in np.arange(-0.35, 0.001, 0.02):  # la voiture arrive en marche avant le long de y = 0
         nav._mark_visited((float(x), 0.0, 0.0))
-    assert nav._reverse_map_room(0.0) >= 0.2  # elle peut reculer sur son propre chemin
+    assert nav._reverse_map_room(0.0) <= 0.12  # l'obstacle actuel garde priorité
     nav.pose = (0.0, 0.4, 0.0)  # ailleurs, hors de la trace : les parasites comptent toujours
     g2 = g.copy(); g2[36, 14] = 100
     nav.gridmap = GridMap(g2.ravel(), 40, 40, 0.025, -0.5, -0.5)

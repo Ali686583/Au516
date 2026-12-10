@@ -60,8 +60,8 @@ class SpeedController:
         v_t = min(p.v_max * f_obst * f_turn, v_curve) * speed_factor
         if narrow:
             v_t = min(v_t, p.v_narrow)
-        if f_obst > 0.0:
-            v_t = max(v_t, min(p.v_min, p.v_max * speed_factor))
+        # Le plancher moteur ne doit jamais relever une limite de sécurité.
+        # Une consigne faible reste faible ; mesurer la zone morte sur banc.
         if front_clear < p.emergency_distance:
             v_t = 0.0  # arrêt d'urgence logique
 
@@ -71,4 +71,6 @@ class SpeedController:
             self.v = 0.0
         else:
             self.v = max(0.0, self.v + dv)
+        self.v = min(self.v, v_curve, p.v_narrow if narrow else p.v_max,
+                     p.v_max * max(0.0, speed_factor))
         return self.v, self.v * kappa, kappa

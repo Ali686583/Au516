@@ -30,8 +30,8 @@ class GridMap:
         tous les points `pts_body` (repère base_link) sur des cases CONNUES et libres.
 
         Le LiDAR ne voit pas derrière la voiture : une case inconnue (-1) est traitée comme un obstacle.
-        `visited` (cases de `cell` m déjà couvertes par la carrosserie) : toujours libres, même si la
-        carte y garde des cases « occupées » parasites.
+        `visited` et `cell` sont conservés pour compatibilité. Une trace passée
+        n'annule plus les cases inconnues ou occupées de la carte actuelle.
         """
         x, y, yaw = pose
         s = 0.0
@@ -48,8 +48,6 @@ class GridMap:
             c, sn = math.cos(th), math.sin(th)
             for u, v in pts_body:
                 wx, wy = cx + u * c - v * sn, cy + u * sn + v * c
-                if visited is not None and (math.floor(wx / cell), math.floor(wy / cell)) in visited:
-                    continue
                 val = self.value(wx, wy)
                 if val < 0 or val > free_max:
                     return max(0.0, s - ds)
