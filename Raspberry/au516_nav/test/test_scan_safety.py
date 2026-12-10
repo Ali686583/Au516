@@ -1,0 +1,95 @@
+"""Régressions P0 : aucun besoin de ROS ou de robot."""
+import math
+import sys
+from pathlib import Path
+import numpy as np
+import pytest
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from au516_nav.nav_core import VehicleParams, NavParams, LocalNavigator
+from au516_nav.nav_core.geometry import scan_to_points, analyse_strips, arc_free, front_clearance, rear_clearance
+from au516_nav.nav_core.scan_quality import ScanGate, coherent_scan
+
+V, P = VehicleParams(), NavParams()
+
+
+def cloud(r):
+    return scan_to_points(r, -math.pi, 2 * math.pi / len(r), .05, 12., V, observed=True)
+
+
+@pytest.mark.parametrize('bad', [float('nan'), 0., -float('inf'), -1., 13.])
+def test_invalid_scan_is_unknown(bad):
+    pts = cloud([bad] * 720)
+    assert pts.observation.front_coverage() == 0
+    assert arc_free(pts, V, 0., 1., .02) == 0
+    assert front_clearance(pts, V, P) == 0
+    assert analyse_strips(pts, V, P).depth.max() <= V.front_overhang
+
+
+def test_empty_point_cloud_never_certifies_free():
+    pts = np.empty((0, 2))
+    assert arc_free(pts, V, 0., 1., .02) == 0
+    assert front_clearance(pts, V, P) == rear_clearance(pts, V) == 0
+    assert analyse_strips(pts, V, P).depth.max() == 0
+    out = LocalNavigator(V, P).step(pts, .1)
+    assert out.v == out.omega == 0
+
+
+def test_no_return_is_explicitly_observed_free():
+    pts = cloud([float('inf')] * 720)
+    assert not len(pts)
+    assert pts.observation.front_coverage() == 1
+    assert arc_free(pts, V, 0., 1., .02) == 1
+    assert LocalNavigator(V, P).step(pts, .1).v > 0
+
+
+def test_inf_contract_can_be_disabled_for_other_drivers():
+    pts = scan_to_points([math.inf]*720, -math.pi, math.pi/360, .05, 12., V,
+                         observed=True, inf_is_free=False)
+    assert pts.observation.front_coverage() == 0
+    assert arc_free(pts, V, 0., 1., .02) == 0
+
+
+def test_sparse_invalid_beams_do_not_stop_open_corridor():
+    r = np.full(720, np.inf)
+    r[::30] = np.nan
+    pts = cloud(r)
+    assert pts.observation.front_coverage() > .9
+    assert arc_free(pts, V, 0., 1., .02) == 1
+
+
+def test_front_blind_sector_forbids_forward_arc():
+    r = np.full(720, np.inf)
+    r[:70] = r[-70:] = np.nan  # laser_yaw=pi : avant dans base_link
+    pts = cloud(r)
+    assert pts.observation.front_coverage() < .9
+    assert arc_free(pts, V, 0., 1., .02) == 0
+
+
+def test_side_unknown_blocks_turn_but_not_straight():
+    r = np.full(720, np.inf)
+    r[140:260] = np.nan
+    pts = cloud(r)
+    assert arc_free(pts, V, 0., 1., .02) > 0
+    assert arc_free(pts, V, V.curvature_limit(1), 1., .02) < 1
+
+
+def test_gate_rejects_stale_repeated_and_future_stamps_and_recovers():
+    g = ScanGate(.5, 3)
+    assert g.check(10., 9., True) == 'SCAN_STALE'
+    assert g.check(10., 11., True) == 'SCAN_STALE'
+    assert g.check(10., 10., True) == 'SCAN_RECOVERING'
+    assert g.check(10.1, 10., True) == 'SCAN_STALE'
+    for t in (10.1, 10.2):
+        assert g.check(t, t, True) == 'SCAN_RECOVERING'
+    assert g.check(10.3, 10.3, True) is None
+    assert g.check(10.4, 10.4, False) == 'SCAN_INVALID'
+    assert g.check(10.5, 10.5, True) == 'SCAN_RECOVERING'
+    assert g.check(11.5, 11.5, True) == 'SCAN_RECOVERING'
+
+
+def test_scan_geometry_consistency():
+    assert coherent_scan([1.] * 720, -math.pi, math.pi - math.pi / 360, math.pi / 360, .05, 12.)
+    assert not coherent_scan([], 0., 1., .01, .05, 12.)
+    assert not coherent_scan([1.] * 720, -math.pi, math.pi, 0., .05, 12.)
+    assert not coherent_scan([1.] * 720, -math.pi, 0., .01, .05, 12.)

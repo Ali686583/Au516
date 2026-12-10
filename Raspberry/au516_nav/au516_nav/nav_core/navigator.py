@@ -7,7 +7,7 @@ from dataclasses import dataclass, field
 import math
 import numpy as np
 
-from .geometry import analyse_strips, arc_free, front_clearance, rear_clearance
+from .geometry import analyse_strips, arc_free, arc_margin, front_clearance, rear_clearance
 from .control import SpeedController, clamp
 
 DRIVE, STOPPING, TURN_REVERSE, TURN_FORWARD, STOPPED = (
@@ -162,11 +162,15 @@ class LocalNavigator:
         rc = rear_clearance(points, veh)
         mid = int(np.argmin(np.abs(strips.headings)))
         info = {
+            'safety_margin': p.safety_margin,
+            'maneuver_margin': p.maneuver_margin,
             'front_clear': fc,
             'rear_clear': rc,
             'left_space': float(strips.left[mid]),
             'right_space': float(strips.right[mid]),
         }
+        effective_margin, limiting_point = arc_margin(points, veh, p.arc_horizon, p.safety_margin)
+        info.update(effective_margin=effective_margin, margin_limiting_point=limiting_point)
         # direction ouverte vers l'avant (±60°) : pas celle d'où l'on vient
         deep = (strips.depth >= p.min_passage_depth) & (np.abs(strips.headings) <= math.radians(60))
         if deep.any():  # direction la plus profonde, même si elle demande trop de braquage
@@ -246,7 +250,8 @@ class LocalNavigator:
             # bloqué malgré un passage apparent (ex. trop serré pour braquer):impasse
             self.stall, self.state, self.timer = 0.0, STOPPING, self.p.stop_before_turnaround
             return self._no_passage(passages, fc, rc, dt, pose, info)
-        info.update(raw_theta=raw, kappa=kappa, lateral_error=e)
+        info.update(raw_theta=raw, kappa=kappa, lateral_error=e, arc_free=free,
+                    reason='ARC_LIMIT' if free < p.arc_horizon else 'CLEAR')
         return NavOutput(v, omega, self.theta, self.state, passages, sel, narrow, info)
 
     def _full_lock_arc(self, points, info, free_now):
@@ -285,6 +290,7 @@ class LocalNavigator:
     # ------------------------------------------------------------------ cas dégradés
     def _no_passage(self, passages, fc, rc, dt, pose, info):
         """Obstacle frontal sans alternative, ou impasse:arrêt puis demi-tour si possible."""
+        info['reason'] = 'NO_TRAVERSABLE_PASSAGE'
         v, omega, _ = self.ctrl.compute(self.theta, 0.0, fc, False, dt)
         if self.state == DRIVE:
             self.state, self.timer = STOPPING, 0.0

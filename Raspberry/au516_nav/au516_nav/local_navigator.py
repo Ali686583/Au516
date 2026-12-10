@@ -10,7 +10,8 @@ Ce nœud est le SEUL éditeur de /cmd_vel (pas de conflit entre contrôleurs).
 """
 
 import math
-from dataclasses import fields
+import json
+from dataclasses import fields, replace
 
 import rclpy
 from rclpy.node import Node
@@ -33,6 +34,9 @@ from au516_nav.nav_core import (
     differential_wheel_speeds,
     update_dataclass,
 )
+from au516_nav.nav_core.scan_quality import ScanGate, coherent_scan
+from au516_nav.calibration import load_physical
+from ament_index_python.packages import get_package_share_directory
 
 
 def quat_to_yaw(q):
@@ -52,15 +56,25 @@ def _declare_dataclass(node, prefix, obj):
 class LocalNavigatorNode(Node):
     def __init__(self):
         super().__init__('local_navigator')
-        self.veh = _declare_dataclass(self, 'vehicle', VehicleParams())
+        physical = load_physical(get_package_share_directory('au516_nav'))
+        self.veh = _declare_dataclass(self, 'vehicle', update_dataclass(VehicleParams(), physical['vehicle']))
         self.p = _declare_dataclass(self, 'nav', NavParams())
+        if self.p.scan_timeout <= 0 or self.p.pose_timeout <= 0:
+            raise ValueError('Délais capteurs invalides')
         dp = self.declare_parameter
         self.map_frame = dp('map_frame', 'map').value
         self.odom_frame = dp('odom_frame', 'odom').value
         self.base_frame = dp('base_frame', 'base_link').value
         self.use_map = dp('use_map', True).value
-        self.enabled = dp('autostart', True).value
+        self.enabled = dp('autostart', False).value
         self.beam_stride = int(dp('beam_stride', 1).value)  # sous-échantillonnage si CPU limité
+        if self.beam_stride < 1:
+            raise ValueError('beam_stride doit être >= 1')
+        self.inf_is_free = dp('scan_inf_is_free', True).value
+        self.min_coverage = dp('scan_min_front_coverage', 0.9).value
+        self.scan_gate = ScanGate(self.p.scan_timeout, int(dp('scan_recovery_count', 3).value))
+        if not 0 < self.min_coverage <= 1 or self.scan_gate.recovery_scans < 1:
+            raise ValueError('Seuils de qualité LiDAR invalides')
 
         self.memory = DeadEndMemory(self.p.deadend_memory_radius)
         self.nav = LocalNavigator(self.veh, self.p, self.memory)
@@ -84,6 +98,7 @@ class LocalNavigatorNode(Node):
         self.cmd_pub = self.create_publisher(Twist, '/cmd_vel', 10)
         self.theta_pub = self.create_publisher(Float32, '/nav/theta_target', 10)
         self.state_pub = self.create_publisher(String, '/nav/state', 10)
+        self.diagnostic_pub = self.create_publisher(String, '/nav/diagnostics', 10)
         self.wheel_pub = self.create_publisher(Float32MultiArray, '/nav/wheel_speeds_ideal', 10)
         self.marker_pub = self.create_publisher(MarkerArray, '/nav/markers', 10)
         self.path_pub = self.create_publisher(Path, '/nav/path', 10)
@@ -93,6 +108,7 @@ class LocalNavigatorNode(Node):
     # ------------------------------------------------------------------ entrées
     def enable_cb(self, msg):
         self.enabled = msg.data
+        self.scan_gate.good = 0
         if not msg.data:
             self.stop('désactivé')
 
@@ -114,9 +130,9 @@ class LocalNavigatorNode(Node):
         """Pose dans map (SLAM) si disponible, sinon dans odom (mode dégradé)."""
         for frame in (self.map_frame, self.odom_frame):
             try:
-                tf = self.tf_buffer.lookup_transform(frame, self.base_frame, Time())
+                tf = self.tf_buffer.lookup_transform(frame, self.base_frame, stamp)
                 age = (stamp - Time.from_msg(tf.header.stamp)).nanoseconds * 1e-9
-                if frame == self.map_frame and age > self.p.pose_timeout:
+                if age < -0.05 or age > self.p.pose_timeout:
                     continue
                 t, q = tf.transform.translation, tf.transform.rotation
                 return frame, (t.x, t.y, quat_to_yaw(q))
@@ -130,51 +146,88 @@ class LocalNavigatorNode(Node):
 
     def scan_cb(self, msg):
         now = self.get_clock().now()
+        stamp = Time.from_msg(msg.header.stamp)
         dt = (
             0.1
             if self.last_scan_t is None
             else max(1e-3, (now - self.last_scan_t).nanoseconds * 1e-9)
         )
-        self.last_scan_t = now
         if not self.enabled:
+            return
+        geometry_ok = coherent_scan(msg.ranges, msg.angle_min, msg.angle_max,
+                                    msg.angle_increment, msg.range_min, msg.range_max)
+        if not geometry_ok:
+            self.scan_gate.reject('SCAN_INVALID')
+            self.stop('SCAN_INVALID: géométrie ou plages incohérentes')
+            return
+        # La projection utilise la TF réelle, au temps de la mesure. Aucun
+        # décalage indépendant dans nav.yaml ne peut contredire la TF.
+        try:
+            tf = self.tf_buffer.lookup_transform(self.base_frame, msg.header.frame_id, stamp)
+            t, q = tf.transform.translation, tf.transform.rotation
+            scan_vehicle = replace(self.veh, laser_x=t.x, laser_y=t.y, laser_yaw=quat_to_yaw(q))
+            if not all(math.isfinite(x) for x in (t.x, t.y, scan_vehicle.laser_yaw)):
+                raise tf2_ros.LookupException('TF LiDAR non finie')
+        except (tf2_ros.LookupException, tf2_ros.ConnectivityException, tf2_ros.ExtrapolationException):
+            self.scan_gate.reject('SCAN_TF_UNAVAILABLE')
+            self.stop('SCAN_TF_UNAVAILABLE')
             return
         s = self.beam_stride
         pts = scan_to_points(
             msg.ranges[::s],
             msg.angle_min,
             msg.angle_increment * s,
-            self.p.lidar_min_range,  # msg.range_min (0,15) cachait les obstacles proches
+            max(msg.range_min, self.p.lidar_min_range),
             msg.range_max,
-            self.veh,
+            scan_vehicle,
+            observed=True,
+            inf_is_free=self.inf_is_free,
         )
+        coverage = pts.observation.front_coverage()
+        reason = self.scan_gate.check(now.nanoseconds * 1e-9, stamp.nanoseconds * 1e-9,
+                                      coverage >= self.min_coverage)
+        if reason is not None:
+            self.stop(f'{reason}: couverture avant={coverage:.3f}')
+            return
+        self.last_scan_t = now
 
-        frame, pose = self.lookup_pose(now)
+        frame, pose = self.lookup_pose(stamp)
         if frame != self.last_pose_frame and self.last_pose_frame is not None:
             self.get_logger().warn(f'Repère de pose : {self.last_pose_frame} -> {frame}')
             self.memory.points.clear()  # mémoire d'impasses liée au repère courant
+            self.nav.visited.clear()
+            self.nav.visited_last = None
         self.last_pose_frame = frame
         gm = self.gridmap if frame == self.map_frame else None
         factor = (
             1.0 if frame == self.map_frame or not self.use_map else self.p.degraded_speed_factor
         )
         if pose is None:
-            factor = self.p.degraded_speed_factor
+            self.scan_gate.reject('POSE_STALE')
+            self.stop('POSE_STALE')
+            return
 
         out = self.nav.step(pts, dt, pose=pose, gridmap=gm, speed_factor=factor)
         self.publish(out, frame, pose, msg.header.stamp)
 
     def watchdog(self):
         """Perte du LiDAR : arrêt immédiat (le Pico s'arrête aussi s'il ne reçoit plus rien)."""
-        if self.last_scan_t is None:
+        if not self.enabled:
             return
-        age = (self.get_clock().now() - self.last_scan_t).nanoseconds * 1e-9
+        if self.scan_gate.last_valid_time is None:
+            self.stop('SCAN_STALE: aucun scan valide')
+            return
+        age = self.get_clock().now().nanoseconds * 1e-9 - self.scan_gate.last_valid_time
         if age > self.p.scan_timeout and self.enabled:
-            self.stop(f'pas de /scan depuis {age:.1f} s')
+            self.scan_gate.reject('SCAN_STALE')
+            self.stop(f'SCAN_STALE: pas de scan valide depuis {age:.1f} s')
 
     def stop(self, reason):
         self.cmd_pub.publish(Twist())
-        self.nav.ctrl.reset()
+        self.last_scan_t = None
+        self.nav = LocalNavigator(self.veh, self.p, self.memory)
         self.state_pub.publish(String(data=f'SAFE_STOP: {reason}'))
+        self.diagnostic_pub.publish(String(data=json.dumps({'reason': reason, 'v': 0.0})))
         self.get_logger().warn(f'Arrêt de sécurité : {reason}', throttle_duration_sec=2.0)
 
     # ------------------------------------------------------------------ sorties
@@ -184,6 +237,11 @@ class LocalNavigatorNode(Node):
         self.cmd_pub.publish(cmd)
         self.theta_pub.publish(Float32(data=float(math.degrees(out.theta))))
         self.state_pub.publish(String(data=out.state))
+        self.diagnostic_pub.publish(String(data=json.dumps(dict(
+            out.info, state=out.state, v=float(out.v), omega=float(out.omega),
+            theta=float(out.theta), pose=pose, frame=frame,
+            width=None if out.selected is None else out.selected.width,
+            depth=None if out.selected is None else out.selected.depth))))
         if out.state != getattr(self, '_last_state', None):  # trace de chaque changement d'état
             inf = out.info or {}
             keys = ('front_clear', 'rear_clear', 'reverse_map_room', 'left_space', 'right_space', 'turn_dir')
