@@ -17,31 +17,23 @@ import rclpy
 from rclpy.node import Node
 from geometry_msgs.msg import Twist, TransformStamped
 from nav_msgs.msg import Odometry
-from std_msgs.msg import Int32MultiArray, Float32MultiArray
+from std_msgs.msg import Int32, Int32MultiArray, Float32MultiArray
 from tf2_ros import TransformBroadcaster
 
 from au516_nav.nav_core.control import twist_to_ackermann, clamp
+from au516_nav.calibration import SteeringCalibration, interp, load_physical, bridge_parameters
+from ament_index_python.packages import get_package_share_directory
 
 
 def yaw_to_quat(yaw):
     return 0.0, 0.0, math.sin(yaw / 2.0), math.cos(yaw / 2.0)
 
 
-def interp(x, xs, ys):
-    """Interpolation linéaire par morceaux (xs croissants), bornée aux extrémités."""
-    if x <= xs[0]:
-        return ys[0]
-    for i in range(1, len(xs)):
-        if x <= xs[i]:
-            f = (x - xs[i - 1]) / (xs[i] - xs[i - 1])
-            return ys[i - 1] + f * (ys[i] - ys[i - 1])
-    return ys[-1]
-
-
 class PicoBridge(Node):
     def __init__(self):
         super().__init__('pico_bridge')
-        dp = self.declare_parameter
+        defaults = bridge_parameters(load_physical(get_package_share_directory('au516_nav')))
+        dp = lambda name, default: self.declare_parameter(name, defaults.get(name, default))
         self.port = dp('port', '/dev/serial/by-id/usb-FTDI_TTL232R_FTBG33U7-if00-port0').value
         self.baud = dp('baudrate', 115200).value
         self.wheel_d = dp('wheel_diameter', 0.068).value  # m, mesuré
@@ -51,6 +43,7 @@ class PicoBridge(Node):
         self.track = dp('track', 0.18).value
         self.L = dp('wheelbase', 0.172).value
         self.max_steer = dp('max_steer', 0.34907).value  # 20°
+        self.max_steer_right = dp('max_steer_right', self.max_steer).value
         self.servo_center = dp('servo_center_us', 1500).value
         self.servo_span = dp('servo_us_at_max_steer', 500).value  # µs ajoutés pour delta_max
         self.servo_sign = dp('steering_sign', -1.0).value  # 1000 us = gauche
@@ -61,9 +54,10 @@ class PicoBridge(Node):
         cal_us = list(dp('steer_cal_us', [0.0]).value)
         cal_rad = list(dp('steer_cal_rad', [0.0]).value)
         self.cal = None
-        if len(cal_us) >= 2 and len(cal_us) == len(cal_rad):
-            pairs = sorted(zip(cal_rad, cal_us))  # rangés par angle croissant
-            self.cal = ([p[0] for p in pairs], [float(p[1]) for p in pairs])
+        self.steering_calibration = None
+        if cal_us != [0.0] or cal_rad != [0.0]:
+            self.steering_calibration = SteeringCalibration(cal_us, cal_rad)
+            self.cal = (cal_rad[::-1], cal_us[::-1])
         self.speed_min = dp('speed_min', -10).value
         self.speed_max = dp('speed_max', 50).value
         self.cmd_timeout = dp('cmd_timeout', 0.3).value
@@ -73,6 +67,13 @@ class PicoBridge(Node):
         self.base_frame = dp('base_frame', 'base_link').value
         self.publish_tf = dp('publish_tf', True).value
         self.dry_run = dp('dry_run', False).value  # True : pas de port série
+        for value in (self.wheel_d, self.ticks, self.L, self.track, self.rate, self.cmd_timeout, self.max_steer, self.max_steer_right):
+            if not math.isfinite(value) or value <= 0:
+                raise ValueError('Calibration ou cadence invalide')
+        if self.servo_min >= self.servo_max or not self.servo_min <= self.servo_center <= self.servo_max:
+            raise ValueError('Limites PWM invalides')
+        if self.cal is not None and (min(cal_us) < self.servo_min or max(cal_us) > self.servo_max):
+            raise ValueError('Table hors limites PWM')
 
         self.m_per_tick = math.pi * self.wheel_d / self.ticks
         self.k_v = 100.0 * self.m_per_tick  # m/s par unité de speed (impulsions / 10 ms)
@@ -81,16 +82,18 @@ class PicoBridge(Node):
         if not self.dry_run:
             import serial
 
-            self.ser = serial.Serial(self.port, self.baud, timeout=0)
+            self.ser = serial.Serial(self.port, self.baud, timeout=0, exclusive=True)
         self.buffer = b''
 
         self.v_cmd, self.delta_cmd, self.last_cmd = 0.0, 0.0, None
+        self.delta_sent = 0.0
         self.x = self.y = self.yaw = 0.0
         self.prev_enc, self.prev_t = None, None
 
         self.odom_pub = self.create_publisher(Odometry, '/odom', 20)
         self.enc_pub = self.create_publisher(Int32MultiArray, '/encoders', 10)
         self.wheel_pub = self.create_publisher(Float32MultiArray, '/wheel_speeds', 10)
+        self.steering_pub = self.create_publisher(Int32, '/steering_pwm', 10)
         self.tf = TransformBroadcaster(self)
         self.create_subscription(Twist, '/cmd_vel', self.cmd_cb, 10)
         self.create_timer(1.0 / self.rate, self.send_command)
@@ -102,6 +105,10 @@ class PicoBridge(Node):
 
     # ------------------------------------------------------------------ commande
     def cmd_cb(self, msg):
+        if not math.isfinite(msg.linear.x) or not math.isfinite(msg.angular.z):
+            self.v_cmd, self.last_cmd = 0.0, None
+            self.get_logger().warn('Commande non finie : arrêt')
+            return
         v, delta = twist_to_ackermann(msg.linear.x, msg.angular.z, self, self.delta_cmd)
         if self.cal is not None:  # braquage réellement atteignable (direction asymétrique)
             delta = clamp(delta, self.cal[0][0], self.cal[0][-1])
@@ -125,6 +132,9 @@ class PicoBridge(Node):
                 + self.servo_sign * self.servo_span * self.delta_cmd / self.max_steer
             )
         pulse = int(round(clamp(pulse, self.servo_min, self.servo_max)))
+        self.delta_sent = (self.steering_calibration.angle(pulse) if self.cal is not None
+                           else (pulse - self.servo_center) * self.max_steer / (self.servo_sign * self.servo_span))
+        self.steering_pub.publish(Int32(data=pulse))
         if self.ser is not None:
             self.ser.write(f'C {speed} {pulse}\n'.encode())
         if (
@@ -168,7 +178,7 @@ class PicoBridge(Node):
         if self.use_encoder_yaw and vl is not None:
             omega = (vr - vl) / self.track
         else:
-            omega = v * math.tan(self.delta_cmd) / self.L  # modèle bicyclette
+            omega = v * math.tan(self.delta_sent) / self.L  # PWM envoyé, arrondi/saturé ; pas un angle mesuré
         self.x += v * math.cos(self.yaw + omega * dt / 2) * dt
         self.y += v * math.sin(self.yaw + omega * dt / 2) * dt
         self.yaw = math.atan2(math.sin(self.yaw + omega * dt), math.cos(self.yaw + omega * dt))

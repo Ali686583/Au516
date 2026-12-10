@@ -22,6 +22,10 @@ from visualization_msgs.msg import Marker, MarkerArray
 from tf2_ros import TransformBroadcaster
 
 from au516_nav.nav_core import VehicleParams, twist_to_ackermann
+from dataclasses import fields
+from au516_nav.nav_core import update_dataclass
+from au516_nav.calibration import load_physical
+from ament_index_python.packages import get_package_share_directory
 from au516_nav.nav_core.sim2d import World, Car
 from au516_nav.nav_core.worlds import SCENARIOS
 
@@ -31,14 +35,11 @@ class Sim2D(Node):
         super().__init__('sim_2d')
         dp = self.declare_parameter
         self.scenario = dp('scenario', 'ring').value
-        self.veh = VehicleParams(
-            wheelbase=dp('vehicle.wheelbase', 0.172).value,
-            width=dp('vehicle.width', 0.20).value,
-            rear_overhang=dp('vehicle.rear_overhang', 0.06).value,
-            front_overhang=dp('vehicle.front_overhang', 0.30).value,
-            max_steer=dp('vehicle.max_steer', 0.34907).value,
-            laser_x=dp('vehicle.laser_x', 0.22).value,
-        )
+        defaults = update_dataclass(VehicleParams(), load_physical(get_package_share_directory('au516_nav'))['vehicle'])
+        self.veh = update_dataclass(defaults, {
+            f.name: dp('vehicle.' + f.name, getattr(defaults, f.name)).value
+            for f in fields(defaults)
+        })
         self.beams = dp('beams', 450).value  # RPLIDAR C1 : ~450-720 points / tour à 10 Hz
         self.noise = dp('range_noise', 0.01).value
         self.odom_noise = dp('odom_drift', 0.02).value  # dérive relative de l'odométrie

@@ -8,6 +8,7 @@ from launch.conditions import IfCondition
 from launch.launch_description_sources import PythonLaunchDescriptionSource
 from launch.substitutions import LaunchConfiguration
 from launch_ros.actions import Node
+from au516_nav.calibration import load_physical, bridge_parameters, laser_arguments
 
 
 # Nom USB stable du RPLIDAR C1 (le câble FTDI du Pico a un autre identifiant)
@@ -19,18 +20,12 @@ LIDAR_PORT = (
 
 def generate_launch_description():
     share = get_package_share_directory('au516_nav')
+    physical = load_physical(share)
     lc = LaunchConfiguration
     args = [
         DeclareLaunchArgument('lidar', default_value='true'),
         DeclareLaunchArgument('lidar_port', default_value=LIDAR_PORT),
         DeclareLaunchArgument('lidar_scan_mode', default_value='DenseBoost'),
-        DeclareLaunchArgument(
-            'laser_x', default_value='0.22'
-        ),  # mêmes valeurs que vehicle.laser_*
-        DeclareLaunchArgument('laser_z', default_value='0.10'),
-        DeclareLaunchArgument(
-            'laser_yaw', default_value='3.14159'
-        ),  # 3.14159 si LiDAR monté à l'envers
         DeclareLaunchArgument('dry_run', default_value='false'),
     ]
     lidar = IncludeLaunchDescription(
@@ -51,26 +46,13 @@ def generate_launch_description():
         package='tf2_ros',
         executable='static_transform_publisher',
         name='base_to_laser',
-        arguments=[
-            '--x',
-            lc('laser_x'),
-            '--y',
-            '0',
-            '--z',
-            lc('laser_z'),
-            '--yaw',
-            lc('laser_yaw'),
-            '--frame-id',
-            'base_link',
-            '--child-frame-id',
-            'laser',
-        ],
+        arguments=laser_arguments(physical),
     )
     bridge = Node(
         package='au516_nav',
         executable='pico_bridge',
         name='pico_bridge',
         output='screen',
-        parameters=[os.path.join(share, 'config', 'pico_bridge.yaml'), {'dry_run': lc('dry_run')}],
+        parameters=[os.path.join(share, 'config', 'pico_bridge.yaml'), bridge_parameters(physical), {'dry_run': lc('dry_run')}],
     )
     return LaunchDescription(args + [lidar, static_tf, bridge])

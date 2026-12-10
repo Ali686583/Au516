@@ -11,10 +11,12 @@ from launch.conditions import IfCondition
 from launch.launch_description_sources import PythonLaunchDescriptionSource
 from launch.substitutions import LaunchConfiguration
 from launch_ros.actions import Node
+from au516_nav.calibration import load_physical, vehicle_parameters, laser_arguments
 
 
 def generate_launch_description():
     share = get_package_share_directory('au516_nav')
+    physical = load_physical(share)
     lc = LaunchConfiguration
 
     def inc(name, **kw):
@@ -32,24 +34,13 @@ def generate_launch_description():
                 executable='sim_2d',
                 name='sim_2d',
                 output='screen',
-                parameters=[{'scenario': lc('scenario')}],
+                parameters=[vehicle_parameters(physical), {'scenario': lc('scenario')}],
             ),
             Node(
                 package='tf2_ros',
                 executable='static_transform_publisher',
                 name='base_to_laser',
-                arguments=[
-                    '--x',
-                    '0.22',
-                    '--y',
-                    '0',
-                    '--z',
-                    '0.10',
-                    '--frame-id',
-                    'base_link',
-                    '--child-frame-id',
-                    'laser',
-                ],
+                arguments=laser_arguments(physical),
             ),
             inc('slam.launch.py', condition=IfCondition(lc('slam'))),
             inc(

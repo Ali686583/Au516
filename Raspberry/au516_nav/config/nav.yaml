@@ -6,20 +6,13 @@ local_navigator:
     odom_frame: odom
     base_frame: base_link
     use_map: true              # exploiter /map de SLAM Toolbox
-    autostart: true            # false : attendre /nav/enable
+    autostart: false            # false : attendre /nav/enable
+    scan_inf_is_free: true     # +inf = absence de retour (vérifier le pilote)
+    scan_min_front_coverage: 0.9
+    scan_recovery_count: 3
     beam_stride: 1             # 2 = un rayon sur deux si le CPU du RPi5 sature
 
-    vehicle:
-      wheelbase: 0.172                    # m, mesuré : 17,2 cm ± 0,1 (essieu arrière → essieu avant)
-      track: 0.18
-      width: 0.2
-      rear_overhang: 0.06
-      front_overhang: 0.3
-      max_steer: 0.3246                   # rad = 18,6° : braquage réel max à GAUCHE (cf. steer_cal_rad de pico_bridge.yaml)
-      max_steer_right: 0.2548             # rad = 14,6° : braquage réel max à DROITE
-      laser_x: 0.22
-      laser_y: 0.0
-      laser_yaw: 3.14159                  # rad, LiDAR monté à l'envers (vérifié sur la voiture)
+    # Géométrie chargée depuis physical.yaml par navigation.launch.py.
 
     nav:
       # Réglages piste étroite (~50 cm), validés en simulation (scratchpad narrow_track.py) le 2026-12-03
