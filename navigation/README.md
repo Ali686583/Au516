@@ -16,6 +16,7 @@ Le mode d'emploi complet du paquet de navigation autonome (`AU516_SLAM_Navigatio
 | `navigation_lidar.txt` | Schéma de l'idée de navigation au LiDAR et de l'architecture ROS 2. Copie de `Idees/navigation_lidar.txt` |
 | `Conception_ROS2_SLAM2D_LiDAR360_detaillee.md` | Document de conception : secteur avant → virage, secteur arrière → vitesse |
 | `braquage_vitesse.md` | Cours sur les formules de braquage et de vitesse en virage, avec les valeurs réelles de la voiture |
+| `calibration.md` | Quoi mesurer sur la voiture et où reporter chaque valeur (LiDAR, dimensions, servo, roues, encodeurs, réglages de navigation), en distinguant nos fichiers de ceux de l'équipe |
 
 ## `codes/`
 
@@ -26,6 +27,26 @@ Codes Python pour comprendre les algorithmes, testés sur PC. Ce ne sont pas des
 | `grille_occupation.py` | Carte en grille d'occupation (log-odds, tracé des rayons de Bresenham) | Un mur vu 3 fois : p = 0,93 sur le mur, 0,02 devant, 0,50 ailleurs |
 | `icp.py` | Recalage de deux scans par ICP (solution par SVD) | Retrouve un déplacement de 5° et (8 cm, −4 cm) : 5,01° et (0,080 ; −0,040) |
 | `pure_pursuit.py` | Suivi de trajectoire et conversion braquage → impulsion servo | Cercle de 2 m : courbure 0,521 (0,5 attendu), servo 1377 µs (à gauche) |
+
+## `au516_nav_integre/` (03/12)
+
+Copie du paquet du robot **avec la navigation intégrée**, identique à la branche GitHub `course-tours-suivants`. Il n'est pas compilé ici (`COLCON_IGNORE`) et ne remplace rien dans `Raspberry/`. Mode d'emploi complet : [`au516_nav_integre/README.md`](au516_nav_integre/README.md).
+
+- **Base** : le paquet de l'équipe (`serial_bridge`, `odometry_node`, `move`, `Lidar_map`…), auquel s'ajoutent :
+  - `nav_core/`, `local_navigator` et `sim_2d`, repris de `AU516_SLAM_Navigation/` ;
+  - le nœud `drive_mux`, qui choisit entre le clavier et la navigation autonome ;
+  - un lancement unique, `launch/robot_launch.py`.
+- **Mode course** (`race:=true`) : à partir du tour 2, la voiture suit la trajectoire du tour 1, lissée et recalée par ICP sur les murs. En simulation, un tour prend environ 40 s au lieu de 50 s, sans collision.
+- **Demi-tour en impasse corrigé** : l'angle de marche arrière était cumulé au lieu d'être compté par manœuvre. Les impasses de 1,0 à 1,6 m de large réussissent maintenant 12 fois sur 12.
+- **Bugs du paquet d'origine corrigés** :
+  - plantage des marqueurs RViz sous ROS 2 Jazzy ;
+  - slam_toolbox jamais activé par son fichier de lancement.
+- **Testé** dans une machine Linux ROS 2 Jazzy, avec le LiDAR et le Pico simulés : 57 tests sur 57 réussis. **Pas encore testé** sur la vraie voiture.
+- **Pour l'utiliser sur le robot**, avec l'accord de l'équipe :
+  - fusionner la branche `course-tours-suivants`, qui contient `integration-navigation` ;
+  - ou copier ce dossier à la place de `Raspberry/au516_nav`.
+
+  Calibrer ensuite avec [`docs/calibration.md`](docs/calibration.md).
 
 ## `AU516_SLAM_Navigation/`
 
