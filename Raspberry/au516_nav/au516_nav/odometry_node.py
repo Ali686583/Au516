@@ -16,8 +16,8 @@ class OdometryNode(Node):
         super().__init__("odometry_node")
 
         # Robot parameters
-        self.wheel_diameter = 0.065
-        self.wheelbase = 0.165
+        self.wheel_diameter = 0.068
+        self.wheelbase = 0.172  # measured: 17.2 cm +/- 0.1 (rear axle to front axle)
         self.ticks_per_rev = 1260.0
 
         # Steering parameters

@@ -1,0 +1,29 @@
+# Pont série RPi5 <-> Pico W : À CALIBRER sur la voiture (voir README_NAVIGATION.md §Calibration)
+pico_bridge:
+  ros__parameters:
+    port: /dev/serial/by-id/usb-FTDI_TTL232R_FTBG33U7-if00-port0
+    baudrate: 115200
+    wheel_diameter: 0.068        # m, mesuré
+    ticks_per_rev: 1375.0        # calibré au LiDAR le 2026-12-10 : 1,058 m réels pour 6 808 ticks en ligne droite (1260 = valeur du pilote, +9 % d'erreur)
+    encoder_left_sign: -1.0      # vérifier : en avançant, les deux vitesses de /wheel_speeds > 0
+    encoder_right_sign: 1.0
+    track: 0.18
+    wheelbase: 0.172             # m, mesuré : 17,2 cm ± 0,1
+    max_steer: 0.3246            # rad, braquage max demandé (= gauche à fond, 18,6° réels)
+    servo_center_us: 1500        # roues droites
+    servo_us_at_max_steer: 500   # (inutilisé si steer_cal_us est rempli) µs ajoutés au centre pour max_steer
+    steering_sign: -1.0          # 1000 us = gauche : un braquage à gauche (delta > 0) doit donner < 1500 us
+    servo_min_us: 1000
+    servo_max_us: 2000
+    # Calibration du braquage RÉEL (mesurée au LiDAR, 2026-12-03, gauche > 0) : direction décentrée
+    # et asymétrique. 1500 us tire à droite (-1,7°) ; tout droit ≈ 1451 us (jeu mécanique ±1,5° :
+    # 1437 us tire à gauche +1,9°, 1458 us à droite -0,9°). Remplace servo_center/span.
+    steer_cal_us:  [1000.0, 1451.0, 1500.0, 2000.0]
+    steer_cal_rad: [0.3246, 0.0, -0.0297, -0.2548]     # +18,6°, 0°, -1,7°, -14,6°
+    speed_min: -10
+    speed_max: 50
+    cmd_timeout: 0.3
+    command_rate: 50.0
+    use_encoder_yaw: false       # true seulement si les roues arrière tournent librement
+    publish_tf: true
+    dry_run: false
