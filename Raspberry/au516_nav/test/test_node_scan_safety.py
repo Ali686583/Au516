@@ -45,7 +45,7 @@ def node():
     n = NS(veh=VehicleParams(), p=NavParams(), enabled=True, beam_stride=1,
            inf_is_free=True, min_coverage=.9, scan_gate=ScanGate(), forward_history=ForwardScanHistory(), last_scan_t=None,
            last_pose_frame=None, base_frame='base_link', map_frame='map', odom_frame='odom',
-           use_map=True, gridmap=None, now=10., commands=[], states=[], diagnostics=[], outputs=[])
+           use_map=True, gridmap=None, last_map_t=None, now=10., commands=[], states=[], diagnostics=[], outputs=[])
     n.memory = DeadEndMemory(.8)
     n.nav = LocalNavigator(n.veh, n.p, n.memory)
     n.get_clock = lambda: NS(now=lambda: ClockTime(n.now))

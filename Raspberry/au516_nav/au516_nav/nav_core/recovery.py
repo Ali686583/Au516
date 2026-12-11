@@ -1,0 +1,104 @@
+"""Recul court et mesuré pour retrouver un arc avant vers l'ouverture choisie."""
+
+import math
+from dataclasses import dataclass
+
+from .geometry import arc_free
+
+
+@dataclass
+class RecoveryCommand:
+    state: str
+    reason: str
+    speed: float = 0.0
+    curvature: float = 0.0
+    rear_free: float = 0.0
+
+
+class ReverseRecovery:
+    speed = .06
+    step_distance = .08
+    max_distance = .20
+    stop_time = .40
+    max_duration = 5.0
+    forward_required = .32
+    rear_required = .12
+
+    def __init__(self):
+        self.phase = None
+        self.elapsed = self.phase_time = self.distance = self.step_start = 0.0
+        self.previous = None
+        self.side = self.reverse_curvature = 0.0
+        self.reason = ''
+        self.departure = None
+
+    def reset_if_progressed(self, pose):
+        if self.departure is not None and pose is not None and math.dist(pose[:2], self.departure) > .35:
+            self.departure = None
+
+    def start(self, direction, pose):
+        if self.phase is not None or self.departure is not None:
+            return False
+        self.phase = 'BACKUP_WAIT'
+        self.elapsed = self.phase_time = self.distance = self.step_start = 0.0
+        self.previous = pose
+        self.side = math.copysign(1.0, direction)
+        return True
+
+    def stop(self, reason):
+        self.reason, self.phase = reason, 'BACKUP_BLOCKED'
+        return RecoveryCommand(self.phase, reason)
+
+    def step(self, points, vehicle, params, odom_pose, dt, map_room):
+        if self.phase == 'BACKUP_BLOCKED':
+            return RecoveryCommand(self.phase, self.reason)
+        if odom_pose is None or self.previous is None or map_room is None:
+            return self.stop('BACKUP_NEEDS_POSE_AND_MAP')
+        x, y, yaw = self.previous
+        dx, dy = odom_pose[0] - x, odom_pose[1] - y
+        self.previous = odom_pose
+        if math.hypot(dx, dy) > .10 or abs(math.remainder(odom_pose[2] - yaw, math.tau)) > .2:
+            return self.stop('BACKUP_ODOM_JUMP')
+        self.elapsed += dt
+        self.phase_time += dt
+        if self.phase == 'BACKUP_WAIT' and math.hypot(dx, dy) > .004:
+            self.phase_time = 0.0
+        if self.phase == 'BACKUP':
+            backwards = -(dx * math.cos(yaw) + dy * math.sin(yaw))
+            if backwards < -.01:
+                return self.stop('BACKUP_WRONG_DIRECTION')
+            self.distance += math.hypot(dx, dy)
+        if self.elapsed > self.max_duration or self.distance >= self.max_distance:
+            return self.stop('BACKUP_LIMIT')
+
+        forward = self.side * vehicle.curvature_limit(self.side)
+        if self.phase == 'BACKUP_WAIT' and self.phase_time < self.stop_time:
+            return RecoveryCommand(self.phase, 'BACKUP_SETTLING')
+        if self.phase == 'BACKUP_WAIT' and arc_free(
+            points, vehicle, forward, self.forward_required, params.safety_margin
+        ) >= self.forward_required:
+            self.phase = None
+            self.departure = odom_pose[:2]
+            return RecoveryCommand('BACKUP_RESUME', 'BACKUP_FOUND_FORWARD_ARC', curvature=forward)
+
+        if self.phase == 'BACKUP' and self.distance - self.step_start >= self.step_distance:
+            self.phase, self.phase_time = 'BACKUP_WAIT', 0.0
+            return RecoveryCommand(self.phase, 'BACKUP_RECHECK')
+        if self.phase == 'BACKUP' and self.phase_time > 1.5 and self.distance - self.step_start < .012:
+            return self.stop('BACKUP_NO_ODOM_PROGRESS')
+
+        def reverse_room(curvature):
+            return min(map_room(curvature), arc_free(
+                points, vehicle, curvature, .22, params.maneuver_margin, reverse=True
+            ))
+
+        if self.phase == 'BACKUP_WAIT':
+            # Braquer du côté opposé durant le recul fait pivoter le nez vers
+            # l'ouverture. Garder les roues droites si ce balayage est trop court.
+            countersteer = -.65 * self.side * vehicle.curvature_limit(-self.side)
+            self.reverse_curvature = countersteer if reverse_room(countersteer) >= self.rear_required else 0.0
+            self.phase, self.phase_time, self.step_start = 'BACKUP', 0.0, self.distance
+        room = reverse_room(self.reverse_curvature)
+        if room < self.rear_required:
+            return self.stop('BACKUP_REAR_UNVERIFIED')
+        return RecoveryCommand('BACKUP', 'BACKUP_CLEAR', -self.speed, self.reverse_curvature, room)

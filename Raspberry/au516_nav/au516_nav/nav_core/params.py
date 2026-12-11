@@ -94,6 +94,7 @@ class NavParams:
     # --- impasse / demi-tour --------------------------------------------------
     stop_before_turnaround: float = 0.6  # s
     reverse_speed: float = 0.15
+    reverse_recovery_enabled: bool = False  # activation explicite au prochain essai instrumenté
     turnaround_max_cycles: int = 4
     rear_clearance_min: float = 0.18
     maneuver_margin: float = 0.06  # m autour de l'empreinte pendant les manœuvres

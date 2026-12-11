@@ -81,6 +81,7 @@ class LocalNavigatorNode(Node):
         self.memory = DeadEndMemory(self.p.deadend_memory_radius)
         self.nav = LocalNavigator(self.veh, self.p, self.memory)
         self.gridmap = None
+        self.last_map_t = None
         self.last_scan_t = None
         self.last_pose_frame = None
         self.path = Path()
@@ -127,6 +128,7 @@ class LocalNavigatorNode(Node):
             o.position.y,
             quat_to_yaw(o.orientation),
         )
+        self.last_map_t = self.get_clock().now()
 
     def lookup_pose(self, stamp, frames=None):
         """Pose interpolée, ou dernière pose antérieure si la TF est en transit."""
@@ -222,7 +224,9 @@ class LocalNavigatorNode(Node):
         _, odom_pose = (frame, pose) if frame == self.odom_frame else self.lookup_pose(stamp, (self.odom_frame,))
         self.forward_history.add(pts, stamp.nanoseconds * 1e-9, odom_pose)
 
-        out = self.nav.step(pts, dt, pose=pose, gridmap=gm, speed_factor=factor, odom_pose=odom_pose)
+        age_map = (now - self.last_map_t).nanoseconds * 1e-9 if self.last_map_t is not None else math.inf
+        out = self.nav.step(pts, dt, pose=pose, gridmap=gm, speed_factor=factor, odom_pose=odom_pose,
+                            recovery_map_fresh=0 <= age_map <= 2.0)
         self.publish(out, frame, pose, msg.header.stamp)
 
     def watchdog(self):

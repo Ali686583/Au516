@@ -9,6 +9,7 @@ import numpy as np
 
 from .geometry import analyse_strips, arc_free, arc_margin, front_clearance, rear_clearance
 from .control import SpeedController, clamp
+from .recovery import ReverseRecovery
 
 DRIVE, STOPPING, TURN_REVERSE, TURN_FORWARD, STOPPED = (
     'DRIVE',
@@ -73,6 +74,7 @@ class LocalNavigator:
         self.visited_last = None
         self.straight_rev = self.straight_tried = False
         self.turn_commit = None
+        self.recovery = ReverseRecovery()
 
     # ------------------------------------------------------------------ passages
     def find_passages(self, strips, pose=None, gridmap=None):
@@ -155,7 +157,8 @@ class LocalNavigator:
         return best
 
     # ------------------------------------------------------------------ boucle
-    def step(self, points, dt, pose=None, gridmap=None, speed_factor=1.0, odom_pose=None):
+    def step(self, points, dt, pose=None, gridmap=None, speed_factor=1.0, odom_pose=None,
+             recovery_map_fresh=False):
         p, veh = self.p, self.veh
         strips = analyse_strips(points, veh, p)
         passages = self.find_passages(strips, pose, gridmap)
@@ -192,6 +195,10 @@ class LocalNavigator:
         self.pose, self.gridmap = pose, gridmap
         if gridmap is not None:  # pose dans le repère de la carte
             self._mark_visited(pose)
+
+        backup = self._recovery_command(points, fc, strips, info, dt, odom_pose, recovery_map_fresh)
+        if backup is not None:
+            return backup
 
         if self.state in (TURN_REVERSE, TURN_FORWARD):
             return self._turnaround(points, passages, fc, rc, dt, info)
@@ -259,6 +266,37 @@ class LocalNavigator:
         info.update(raw_theta=raw, kappa=kappa, lateral_error=e, arc_free=free,
                     reason='ARC_LIMIT' if free < p.arc_horizon else 'CLEAR')
         return NavOutput(v, omega, self.theta, self.state, passages, sel, narrow, info)
+
+    def _recovery_command(self, points, front, strips, info, dt, odom_pose, map_fresh):
+        if not self.p.reverse_recovery_enabled or getattr(points, 'observation', None) is None:
+            return None
+        maneuver = self.recovery
+        maneuver.reset_if_progressed(odom_pose)
+        map_room = self._reverse_map_room if map_fresh and self.gridmap is not None and self.pose is not None else None
+        if maneuver.phase is None:
+            side = info.get('turn_dir', 0.)
+            if not (.0 < front <= .23 and abs(side) >= math.radians(30) and odom_pose is not None
+                    and map_room is not None):
+                return None
+            deep = float(np.max(strips.depth[abs(strips.headings - side) < self.p.heading_step]))
+            if deep < .5:
+                return None
+            kappa = math.copysign(self.veh.curvature_limit(side), side)
+            room = arc_free(points, self.veh, kappa, maneuver.forward_required, self.p.safety_margin)
+            if room >= maneuver.forward_required or not maneuver.start(side, odom_pose):
+                return None
+
+        outcome = maneuver.step(points, self.veh, self.p, odom_pose, dt, map_room)
+        self.ctrl.reset()
+        if outcome.state == 'BACKUP_RESUME':
+            self.theta = math.copysign(max(abs(self.theta), math.radians(20)), outcome.curvature)
+            self.last_kappa = outcome.curvature
+            self.turn_commit = (maneuver.side, *odom_pose)
+        else:
+            self.turn_commit = None
+        info.update(reason=outcome.reason, backup_rear_free=outcome.rear_free,
+                    backup_distance=maneuver.distance, kappa=outcome.curvature)
+        return NavOutput(outcome.speed, outcome.speed * outcome.curvature, self.theta, outcome.state, info=info)
 
     def _continue_turn(self, points, curvature, free, info, odom_pose):
         """Évite de redresser au milieu d'un virage dont la suite reste observée."""

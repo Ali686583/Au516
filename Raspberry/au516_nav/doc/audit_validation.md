@@ -1,5 +1,21 @@
 # Corrections de l'audit AU516 — 10 décembre 2026
 
+## Extension après les essais du 11 décembre : recul de dégagement
+
+`nav.reverse_recovery_enabled` est désactivé par défaut. Une activation explicite
+permet au navigateur de se dégager devant un mur si une ouverture latérale est
+visible et que l'arc avant vers cette ouverture est trop court. Le robot marque
+un arrêt, puis recule à 0,06 m/s par étapes de 8 cm mesurées par l'odométrie.
+Il recalcule un arc avant à chaque pause et reprend à zéro lorsque cet arc atteint
+32 cm de dégagement. La manœuvre est bornée à 20 cm et 5 secondes. Un nouveau recul
+exige au moins 35 cm de progression après la reprise.
+
+Un recul exige une carte récente et la couverture LiDAR actuelle de l'empreinte
+balayée sur au moins 12 cm. Un arrière masqué, une case inconnue, un obstacle,
+l'absence de progression ou un saut d'odométrie commandent l'arrêt. Le cache des
+scans précédents qui aide en marche avant ne certifie pas le recul. Tester au
+banc puis en présence d'un opérateur avant toute activation sur la piste.
+
 Branche : `audit/au516-real-validation`, base `b243d07f1498da448d4b51fa42586d3751343e70`.
 Le code initial correspond exactement à la référence du PDF. Aucun déploiement,
 essai physique, rejeu de bag ni fusion dans main n'a été effectué.

@@ -1,0 +1,92 @@
+"""Recul court, arrêt à chaque étape et reprise à partir des mesures."""
+
+import math
+from pathlib import Path
+import sys
+
+import numpy as np
+import pytest
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from au516_nav.nav_core import GridMap, LocalNavigator, NavParams, VehicleParams, scan_to_points
+from au516_nav.nav_core.recovery import ReverseRecovery
+
+
+V = VehicleParams()
+P = NavParams(reverse_recovery_enabled=True)
+
+
+def wall_ahead(x=.46, rear_blind=False):
+    n = 720
+    increment = math.tau / n
+    angles = -math.pi + increment * np.arange(n) + V.laser_yaw
+    c, s = np.cos(angles), np.sin(angles)
+    r = np.full(n, np.inf)
+    facing_wall = c > .01
+    distance = np.divide(x-V.laser_x, c, out=np.zeros(n), where=facing_wall)
+    facing_wall &= abs(distance*s) < .20
+    r[facing_wall] = distance[facing_wall]
+    if rear_blind:
+        r[c < -.45] = np.nan
+    return scan_to_points(r, -math.pi, increment, .05, 12., V, observed=True)
+
+
+def step(maneuver, points, pose=(0., 0., 0.), dt=.10, room=lambda _: .22):
+    return maneuver.step(points, V, P, pose, dt, room)
+
+
+def test_stops_before_reversing_and_recovers_on_a_new_scan():
+    maneuver = ReverseRecovery()
+    assert maneuver.start(-1., (0., 0., 0.))
+    blocked = wall_ahead()
+    for _ in range(3):
+        assert step(maneuver, blocked).speed == 0.
+    reverse = step(maneuver, blocked)
+    assert reverse.state == 'BACKUP' and reverse.speed == -.06 and reverse.curvature > 0
+    for i in range(1, 9):
+        step(maneuver, blocked, (-i*.009, 0., -i*.005))
+    pause = step(maneuver, blocked, (-.081, 0., -.045))
+    assert pause.state == 'BACKUP_WAIT' and pause.speed == 0
+    assert maneuver.distance == pytest.approx(.081)
+    for _ in range(3):
+        assert step(maneuver, wall_ahead(.90), (-.081, 0., -.045)).speed == 0
+    resume = step(maneuver, wall_ahead(.90), (-.081, 0., -.045))
+    assert resume.state == 'BACKUP_RESUME' and resume.speed == 0 and resume.curvature < 0
+    assert not maneuver.start(-1., (-.081, 0., -.045))
+
+
+@pytest.mark.parametrize('scan,map_room,expected', [
+    (wall_ahead(rear_blind=True), lambda _: .22, 'BACKUP_REAR_UNVERIFIED'),
+    (wall_ahead(), lambda _: 0., 'BACKUP_REAR_UNVERIFIED'),
+    (wall_ahead(), None, 'BACKUP_NEEDS_POSE_AND_MAP'),
+])
+def test_no_reverse_when_a_required_source_does_not_confirm_clearance(scan, map_room, expected):
+    maneuver = ReverseRecovery()
+    assert maneuver.start(-1., (0., 0., 0.))
+    for _ in range(5):
+        out = step(maneuver, scan, room=map_room)
+        assert out.speed == 0.
+    assert out.reason == expected
+
+
+def test_reverse_stops_when_progress_is_only_commanded():
+    maneuver = ReverseRecovery()
+    maneuver.start(-1., (0., 0., 0.))
+    for _ in range(25):
+        out = step(maneuver, wall_ahead())
+    assert out.state == 'BACKUP_BLOCKED' and out.reason == 'BACKUP_NO_ODOM_PROGRESS'
+    assert out.speed == 0 and maneuver.distance == 0
+
+
+def test_node_transition_needs_fresh_map_and_stops_if_it_disappears():
+    nav = LocalNavigator(V, P)
+    points = wall_ahead(.45)
+    grid = GridMap(np.zeros((80, 80)).ravel(), 80, 80, .025, -1., -1.)
+    odom = (0., 0., 0.)
+    result = nav.step(points, .1, pose=odom, gridmap=grid, odom_pose=odom)
+    assert result.v >= 0 and nav.recovery.phase is None
+    nav.recovery.start(-1., odom)
+    result = nav.step(points, .4, pose=odom, gridmap=grid, odom_pose=odom, recovery_map_fresh=True)
+    assert result.v < 0 and result.info['backup_rear_free'] >= .12
+    result = nav.step(points, .1, pose=odom, gridmap=grid, odom_pose=odom)
+    assert result.v == 0 and result.info['reason'] == 'BACKUP_NEEDS_POSE_AND_MAP'
