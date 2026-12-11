@@ -247,3 +247,51 @@ def test_forward_after_reverse_uses_selected_arc_until_it_loses_clearance(monkey
     monkeypatch.setattr(navigator, 'arc_free', lambda *_args, **_kw: .05)
     assert nav._continue_turn(points, .1, .30, info, (.04, 0., 0.)) == (.1, .30)
     assert nav.recovery.departure_curvature is None
+
+
+@pytest.mark.parametrize('wall_x,forward_arc,requested_speed,measured_speed,trigger', [
+    (.81, 0., 0., 0., 'FORWARD_ARC_BLOCKED'),
+    (.369, .87, .095, .0, 'FRONT_GUARD'),
+    (.387, .87, .07, .12, 'FRONT_GUARD'),
+])
+def test_forward_stop_checks_for_recovery_before_sending_motion(
+        monkeypatch, wall_x, forward_arc, requested_speed, measured_speed, trigger):
+    nav = LocalNavigator(V, P)
+    xy = (0., 0., 0.)
+    grid = GridMap(np.zeros((80, 80)).ravel(), 80, 80, .025, -1., -1.)
+    monkeypatch.setattr(nav, '_choose_arc', lambda *_: (-1.0, forward_arc))
+    monkeypatch.setattr(nav, '_full_lock_arc', lambda *_: (None, None))
+    monkeypatch.setattr(nav.ctrl, 'compute', lambda *args, **kwargs: (
+        requested_speed, -requested_speed, -1.0,
+    ))
+    monkeypatch.setattr(nav.recovery, 'forward_options', lambda *_: (-1.0, forward_arc))
+    scan = wall_ahead(wall_x)
+    for _ in range(3):
+        result = nav.step(scan, .1, pose=xy, gridmap=grid, odom_pose=xy,
+                          recovery_map_fresh=True, measured_speed=measured_speed)
+        assert result.state == 'BACKUP_WAIT' and result.v == 0.
+        assert result.info['recovery_trigger'] == trigger
+    result = nav.step(scan, .11, pose=xy, gridmap=grid, odom_pose=xy,
+                      recovery_map_fresh=True, measured_speed=measured_speed)
+    assert result.state == 'BACKUP' and result.v < 0.
+
+
+def test_frontal_stop_remains_an_actual_stop_without_fresh_map(monkeypatch):
+    nav = LocalNavigator(V, P)
+    monkeypatch.setattr(nav, '_choose_arc', lambda *_: (-1.0, .87))
+    monkeypatch.setattr(nav, '_full_lock_arc', lambda *_: (None, None))
+    monkeypatch.setattr(nav.ctrl, 'compute', lambda *args, **kwargs: (.095, -.095, -1.0))
+    result = nav.step(wall_ahead(.369), .1, odom_pose=(0., 0., 0.))
+    assert result.v == result.omega == 0.
+    assert result.info['reason'] == 'FRONT_GUARD'
+    assert result.info['recovery_inhibit'] == 'POSE_OR_MAP_UNAVAILABLE'
+
+
+def test_rearms_after_net_forward_progress_even_below_old_fixed_threshold():
+    maneuver = ReverseRecovery()
+    maneuver.departure = (0., 0.)
+    maneuver.distance = .16
+    maneuver.reset_if_progressed((.16, 0., 0.))
+    assert not maneuver.start(1., (.16, 0., 0.))
+    maneuver.reset_if_progressed((.32, 0., 0.))
+    assert maneuver.start(1., (.32, 0., 0.))

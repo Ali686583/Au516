@@ -34,7 +34,7 @@ def node():
     tree = ast.parse((SHARE/'au516_nav/local_navigator.py').read_text(encoding='utf-8'))
     cls = next(n for n in tree.body if isinstance(n, ast.ClassDef))
     methods = [n for n in cls.body if isinstance(n, ast.FunctionDef) and n.name in
-               ('scan_cb', 'watchdog', 'stop', 'enable_cb', 'lookup_pose')]
+               ('scan_cb', 'watchdog', 'stop', 'enable_cb', 'lookup_pose', 'odom_motion_cb')]
     space = dict(math=math, json=json, Time=ClockTime, replace=replace,
                  LocalNavigator=LocalNavigator, coherent_scan=coherent_scan,
                  scan_to_points=scan_to_points, quat_to_yaw=lambda q: q.yaw,
@@ -45,7 +45,7 @@ def node():
     n = NS(veh=VehicleParams(), p=NavParams(), enabled=True, beam_stride=1,
            inf_is_free=True, min_coverage=.9, scan_gate=ScanGate(), forward_history=ForwardScanHistory(), last_scan_t=None,
            last_pose_frame=None, base_frame='base_link', map_frame='map', odom_frame='odom',
-           use_map=True, gridmap=None, last_map_t=None, now=10., commands=[], states=[], diagnostics=[], outputs=[])
+           use_map=True, gridmap=None, last_map_t=None, odom_motion=None, now=10., commands=[], states=[], diagnostics=[], outputs=[])
     n.memory = DeadEndMemory(.8)
     n.nav = LocalNavigator(n.veh, n.p, n.memory)
     n.get_clock = lambda: NS(now=lambda: ClockTime(n.now))
@@ -147,3 +147,23 @@ def test_watchdog_before_first_scan_and_disabled_mode():
     n.watchdog()
     n.scan_cb(scan())
     assert len(n.commands) == count
+
+
+def test_forward_guard_receives_fresh_measured_speed_from_odometry(monkeypatch):
+    n = node()
+    ready(n)
+    speeds = []
+    step = n.nav.step
+
+    def capture(*args, **kwargs):
+        speeds.append(kwargs['measured_speed'])
+        return step(*args, **kwargs)
+
+    monkeypatch.setattr(n.nav, 'step', capture)
+    n.odom_motion_cb(NS(header=NS(stamp=10.22),
+                        twist=NS(twist=NS(linear=NS(x=.12)))))
+    n.now = 10.3
+    n.scan_cb(scan(n.now))
+    n.now = 10.5
+    n.scan_cb(scan(n.now))
+    assert speeds == [.12, 0.]

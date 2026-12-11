@@ -10,7 +10,7 @@ import numpy as np
 from .geometry import analyse_strips, arc_free, arc_margin, front_clearance, rear_clearance
 from .control import SpeedController, clamp
 from .recovery import RearMapObservation, ReverseRecovery
-from .lap_guard import forward_stop_distance
+from .lap_guard import directional_speed, forward_stop_distance
 
 DRIVE, STOPPING, TURN_REVERSE, TURN_FORWARD, STOPPED = (
     'DRIVE',
@@ -155,7 +155,7 @@ class LocalNavigator:
 
     # ------------------------------------------------------------------ boucle
     def step(self, points, dt, pose=None, gridmap=None, speed_factor=1.0, odom_pose=None,
-             recovery_map_fresh=False):
+             recovery_map_fresh=False, measured_speed=0.0):
         p, veh = self.p, self.veh
         strips = analyse_strips(points, veh, p)
         passages = self.find_passages(strips, pose, gridmap)
@@ -193,7 +193,30 @@ class LocalNavigator:
         self.points = points
         self.pose, self.gridmap = pose, gridmap
 
-        backup = self._recovery_command(points, fc, strips, info, dt, odom_pose, recovery_map_fresh)
+        def recover(blocked=None, update_arrival=True):
+            return self._recovery_command(
+                points, fc, strips, info, dt, odom_pose, recovery_map_fresh,
+                blocked=blocked, measured_speed=measured_speed, update_arrival=update_arrival,
+            )
+
+        def recover_if_stopped(speed, free):
+            if not p.reverse_recovery_enabled or getattr(points, 'observation', None) is None:
+                return None
+            _, decision = directional_speed(speed, measured_speed, fc)
+            if decision == 'front_blocked':
+                backup = recover('FRONT_GUARD', update_arrival=False)
+                if backup is not None:
+                    return backup
+                self.ctrl.reset()
+                self.state = DRIVE
+                info['reason'] = 'FRONT_GUARD'
+                return NavOutput(0., 0., self.theta, DRIVE, info=info)
+            if free < p.emergency_distance:
+                return recover('FORWARD_ARC_BLOCKED', update_arrival=False)
+            return None
+
+        _, current_gate = directional_speed(self.ctrl.v, measured_speed, fc)
+        backup = recover('FRONT_GUARD' if current_gate == 'front_blocked' else None)
         if backup is not None:
             return backup
 
@@ -215,11 +238,17 @@ class LocalNavigator:
                 v, omega, kappa = self.ctrl.compute(
                     self.theta, free, free, True, dt, speed_factor, kappa=kappa
                 )
+                backup = recover_if_stopped(v, free)
+                if backup is not None:
+                    return backup
                 self.state, self.timer = DRIVE, 0.0
                 self.stall = self.stall + dt if v < 1e-3 else 0.0
                 self.last_kappa = kappa
                 info.update(kappa=kappa, arc_free=free, mode='arc')
                 return NavOutput(v, omega, self.theta, self.state, passages, None, True, info)
+            backup = recover_if_stopped(0., free)
+            if backup is not None:
+                return backup
         if sel is None or self.state == STOPPED:
             return self._no_passage(passages, fc, rc, dt, pose, info)
 
@@ -250,6 +279,9 @@ class LocalNavigator:
         v, omega, kappa = self.ctrl.compute(
             self.theta, sel.depth, free, narrow, dt, speed_factor, kappa=kappa
         )
+        backup = recover_if_stopped(v, free)
+        if backup is not None:
+            return backup
         self.last_kappa = kappa
         self.state = DRIVE
         self.moved += v * dt
@@ -264,7 +296,8 @@ class LocalNavigator:
                     reason='ARC_LIMIT' if free < p.arc_horizon else 'CLEAR')
         return NavOutput(v, omega, self.theta, self.state, passages, sel, narrow, info)
 
-    def _recovery_command(self, points, front, strips, info, dt, odom_pose, map_fresh):
+    def _recovery_command(self, points, front, strips, info, dt, odom_pose, map_fresh, *,
+                          blocked=None, measured_speed=0.0, update_arrival=True):
         if not self.p.reverse_recovery_enabled or getattr(points, 'observation', None) is None:
             return None
         maneuver = self.recovery
@@ -277,26 +310,35 @@ class LocalNavigator:
         if map_room is not None and (maneuver.phase == 'BACKUP_WAIT' or maneuver.departure is not None):
             points.forward_observation = RearMapObservation(
                 points.observation, self.gridmap, self.pose, points.forward_observation)
+        forward_allowed = front >= forward_stop_distance(max(self.p.v_narrow, measured_speed))
         if maneuver.phase is None:
-            maneuver.observe_arrival(odom_pose, dt)
+            if update_arrival:
+                maneuver.observe_arrival(odom_pose, dt)
             side = info.get('turn_dir', 0.)
             if abs(side) < math.radians(30):
                 # La bande la plus profonde peut courir en diagonale devant
                 # un mur ; vérifier aussi l'ouverture réellement latérale.
                 side = info.get('side_dir', 0.)
-            if not (.0 < front <= .23 and abs(side) >= math.radians(30) and odom_pose is not None
-                    and map_room is not None):
+            if blocked is None:
+                if not (.0 < front <= .23 and abs(side) >= math.radians(30)):
+                    return None
+                directions = abs(strips.headings - side) < self.p.heading_step
+                if not np.any(directions) or np.max(strips.depth[directions]) < .5:
+                    return None
+                kappa = math.copysign(self.veh.curvature_limit(side), side)
+                room = arc_free(
+                    points, self.veh, kappa, maneuver.forward_required, self.p.safety_margin,
+                    extra_lateral_margin=self.p.extra_lateral_margin,
+                )
+                if room >= maneuver.forward_required and forward_allowed:
+                    return None
+            if odom_pose is None or map_room is None:
+                info['recovery_inhibit'] = 'POSE_OR_MAP_UNAVAILABLE'
                 return None
-            deep = float(np.max(strips.depth[abs(strips.headings - side) < self.p.heading_step]))
-            if deep < .5:
+            if not maneuver.start(side or self.last_kappa, odom_pose):
+                info['recovery_inhibit'] = 'REARM_PROGRESS_REQUIRED'
                 return None
-            kappa = math.copysign(self.veh.curvature_limit(side), side)
-            room = arc_free(
-                points, self.veh, kappa, maneuver.forward_required, self.p.safety_margin,
-                extra_lateral_margin=self.p.extra_lateral_margin,
-            )
-            if (room >= maneuver.forward_required and front >= forward_stop_distance(self.p.v_narrow)) or not maneuver.start(side, odom_pose):
-                return None
+            maneuver.trigger = blocked or 'APPROACH_TURN'
 
         rear_observation = (
             RearMapObservation(points.observation, self.gridmap, self.pose,
@@ -304,7 +346,7 @@ class LocalNavigator:
             if map_room is not None else None
         )
         outcome = maneuver.step(points, self.veh, self.p, odom_pose, dt, map_room, rear_observation,
-                                forward_allowed=front >= forward_stop_distance(self.p.v_narrow))
+                                forward_allowed=forward_allowed)
         self.ctrl.reset()
         if outcome.state == 'BACKUP_RESUME':
             self.theta = math.copysign(max(abs(self.theta), math.radians(20)), outcome.curvature)
@@ -312,7 +354,8 @@ class LocalNavigator:
             self.turn_commit = (maneuver.side, *odom_pose)
         else:
             self.turn_commit = None
-        info.update(reason=outcome.reason, backup_rear_free=outcome.rear_free,
+        info.update(reason=outcome.reason, recovery_trigger=maneuver.trigger,
+                    backup_rear_free=outcome.rear_free,
                     backup_forward_free=outcome.forward_free, backup_distance=maneuver.distance,
                     kappa=outcome.curvature)
         return NavOutput(outcome.speed, outcome.speed * outcome.curvature, self.theta, outcome.state, info=info)
@@ -466,7 +509,12 @@ class LocalNavigator:
                 if pose is not None and self.deadends is not None:
                     x, y, yaw = pose
                     self.deadends.add(x + 0.5 * math.cos(yaw), y + 0.5 * math.sin(yaw))
-                if rc > self.p.rear_clearance_min and self.cycles < self.p.turnaround_max_cycles:
+                measured_recovery = (
+                    self.p.reverse_recovery_enabled
+                    and getattr(getattr(self, 'points', None), 'observation', None) is not None
+                )
+                if (not measured_recovery and rc > self.p.rear_clearance_min
+                        and self.cycles < self.p.turnaround_max_cycles):
                     self._start_turn(info)
                 else:
                     self.state = STOPPED

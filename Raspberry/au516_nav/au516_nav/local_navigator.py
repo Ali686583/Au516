@@ -18,7 +18,7 @@ from rclpy.node import Node
 from rclpy.qos import qos_profile_sensor_data, QoSProfile, DurabilityPolicy, ReliabilityPolicy
 from rclpy.time import Time
 from geometry_msgs.msg import Twist, Point, PoseStamped
-from nav_msgs.msg import OccupancyGrid, Path
+from nav_msgs.msg import OccupancyGrid, Odometry, Path
 from sensor_msgs.msg import LaserScan
 from std_msgs.msg import Float32, String, Bool, Float32MultiArray, ColorRGBA
 from visualization_msgs.msg import Marker, MarkerArray
@@ -82,6 +82,7 @@ class LocalNavigatorNode(Node):
         self.nav = LocalNavigator(self.veh, self.p, self.memory)
         self.gridmap = None
         self.last_map_t = None
+        self.odom_motion = None
         self.last_scan_t = None
         self.last_pose_frame = None
         self.path = Path()
@@ -97,6 +98,8 @@ class LocalNavigatorNode(Node):
         self.create_subscription(LaserScan, '/scan', self.scan_cb, qos_profile_sensor_data)
         self.create_subscription(OccupancyGrid, '/map', self.map_cb, map_qos)
         self.create_subscription(Bool, '/nav/enable', self.enable_cb, 10)
+        if self.p.reverse_recovery_enabled:
+            self.create_subscription(Odometry, '/odom', self.odom_motion_cb, 10)
 
         self.cmd_pub = self.create_publisher(Twist, '/cmd_vel', 10)
         self.theta_pub = self.create_publisher(Float32, '/nav/theta_target', 10)
@@ -114,6 +117,10 @@ class LocalNavigatorNode(Node):
         self.scan_gate.good = 0
         if not msg.data:
             self.stop('désactivé')
+
+    def odom_motion_cb(self, msg):
+        speed = float(msg.twist.twist.linear.x)
+        self.odom_motion = (Time.from_msg(msg.header.stamp), speed) if math.isfinite(speed) else None
 
     def map_cb(self, msg):
         if not self.use_map:
@@ -223,8 +230,13 @@ class LocalNavigatorNode(Node):
         self.forward_history.add(pts, stamp.nanoseconds * 1e-9, odom_pose)
 
         age_map = (now - self.last_map_t).nanoseconds * 1e-9 if self.last_map_t is not None else math.inf
+        measured_speed = 0.0
+        if self.odom_motion is not None:
+            motion_stamp, speed = self.odom_motion
+            if 0 <= (now - motion_stamp).nanoseconds * 1e-9 <= .25:
+                measured_speed = speed
         out = self.nav.step(pts, dt, pose=pose, gridmap=gm, speed_factor=factor, odom_pose=odom_pose,
-                            recovery_map_fresh=0 <= age_map <= 2.0)
+                            recovery_map_fresh=0 <= age_map <= 2.0, measured_speed=measured_speed)
         self.publish(out, frame, pose, msg.header.stamp)
 
     def watchdog(self):

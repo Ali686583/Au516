@@ -65,6 +65,7 @@ class ReverseRecovery:
         self.previous = None
         self.side = self.reverse_curvature = 0.0
         self.reason = ''
+        self.trigger = None
         self.departure = None
         self.departure_curvature = None
         self.interrupted_reversing = False
@@ -124,7 +125,11 @@ class ReverseRecovery:
                 break
 
     def reset_if_progressed(self, pose):
-        if self.departure is not None and pose is not None and math.dist(pose[:2], self.departure) > .35:
+        if self.departure is None or pose is None:
+            return
+        # Réarmer après avoir dépassé le recul effectué avec un gain mesurable.
+        required = max(.14, self.distance + .06)
+        if math.dist(pose[:2], self.departure) > required:
             self.departure = None
             self.departure_curvature = None
 
