@@ -189,3 +189,20 @@ def test_extra_arc_margin_checks_both_sides_in_forward_and_reverse():
             assert arc_free(points, V, 0., .18, .02, reverse=reverse) == .18
             assert arc_free(points, V, 0., .18, .02, reverse=reverse,
                             extra_lateral_margin=.03) == 0.
+
+
+def test_observed_arc_uses_preferred_side_clearance_before_safety_limit(monkeypatch):
+    from dataclasses import replace
+    import au516_nav.nav_core.navigator as navigator
+
+    def measured_arc(_points, _vehicle, curvature, horizon, _margin, *, extra_lateral_margin):
+        if extra_lateral_margin > .03:
+            return min(horizon, .12 if curvature > .25 else .42)
+        return .96 if curvature > .25 else .93
+
+    monkeypatch.setattr(navigator, 'arc_free', measured_arc)
+    nav = LocalNavigator(V, replace(P, extra_lateral_margin=.03, arc_preferred_lateral_margin=.03))
+    points = cloud([math.inf]*720)
+    curvature, verified = nav._choose_observed_arc(points, .49, .96)
+    assert curvature <= .25
+    assert verified == .93  # freinage fondé sur la marge de sécurité

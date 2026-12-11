@@ -85,6 +85,7 @@ class NavParams:
     lookahead_min: float = 0.45  # pure pursuit L_d = lookahead_min + k*v
     lookahead_gain: float = 0.6
     # --- vérification de l'arc suivi (empreinte de la voiture le long de la trajectoire) --------
+    arc_preferred_lateral_margin: float = 0.0  # m en plus pour départager les arcs avant
     arc_horizon: float = 0.8  # m parcourus vérifiés devant ; en dessous, on cherche un meilleur arc
     arc_w_dev: float = 0.08  # m de dégagement échangés contre 1 m⁻¹ d'écart à la courbure voulue
     wall_turn_dist: float = 0.6  # m : mur devant plus près que ça en virage -> braquage max vers le plus profond

@@ -403,20 +403,38 @@ class LocalNavigator:
         left, right = veh.curvature_limit(1), veh.curvature_limit(-1)
         scale = max(left, right)
 
+        preferred_horizon = min(.42, p.arc_horizon)
+        preferred_weight = .65 if p.arc_preferred_lateral_margin > 0. else 0.
+
         def rank(curvature, free):
             # La zone douce laisse le recentrage corriger un petit écart.
             turning = max(0., abs(curvature) / scale - .22)
             return free - .23 * turning - .045 * abs(curvature - desired) / scale
 
-        if desired_free >= p.arc_horizon and abs(desired) <= .22 * scale:
+        def preferred_room(curvature, free):
+            horizon = min(preferred_horizon, free)
+            if preferred_weight == 0. or horizon < .03:
+                return 0.
+            return arc_free(
+                points, veh, curvature, horizon, p.safety_margin,
+                extra_lateral_margin=p.extra_lateral_margin + p.arc_preferred_lateral_margin,
+            )
+
+        desired_room = preferred_room(desired, desired_free)
+        if (desired_free >= p.arc_horizon and abs(desired) <= .22 * scale
+                and (preferred_weight == 0. or desired_room >= preferred_horizon)):
             return desired, desired_free
-        best = (rank(desired, desired_free), desired, desired_free)
+        best = (rank(desired, desired_free) + preferred_weight * desired_room, desired, desired_free)
         candidates = [0., clamp(self.last_kappa, -right, left), *np.linspace(-right, left, 15)]
         for candidate in candidates:
             candidate = float(candidate)
             free = arc_free(points, veh, candidate, p.arc_horizon, p.safety_margin,
                             extra_lateral_margin=p.extra_lateral_margin)
             score = rank(candidate, free)
+            # Éviter un deuxième balayage si l'arc ne peut pas améliorer le score.
+            if score + preferred_weight * min(preferred_horizon, free) <= best[0] + .005:
+                continue
+            score += preferred_weight * preferred_room(candidate, free)
             if score > best[0] + .005:
                 best = (score, candidate, free)
         return best[1], best[2]

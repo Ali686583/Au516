@@ -48,6 +48,7 @@ local_navigator:
       emergency_distance: 0.04
       lookahead_min: 0.25
       lookahead_gain: 0.6
+      arc_preferred_lateral_margin: 0.03    # supplément de confort utilisé pour choisir l’arc
       arc_horizon: 1.2                      # m : trajet vérifié le long de l'arc (empreinte + safety_margin)
       arc_w_dev: 0.08
       stop_before_turnaround: 1.5
