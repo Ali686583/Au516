@@ -160,6 +160,22 @@ def test_clear_side_arc_does_not_end_recovery_while_forward_is_still_blocked():
     assert outcome.state == 'BACKUP' and outcome.speed < 0.
 
 
+def test_unverified_curved_reverse_can_switch_to_verified_straight_after_stop():
+    maneuver = ReverseRecovery()
+    maneuver.start(-1., (0., 0., 0.))
+    blocked = wall_ahead()
+    initial = step(maneuver, blocked, dt=.4)
+    assert initial.curvature > 0 and initial.speed < 0
+    straight_room = lambda curvature: .22 if curvature == 0. else .03
+    paused = step(maneuver, blocked, (-.01, 0., 0.), room=straight_room)
+    assert paused.state == 'BACKUP_WAIT' and paused.reason == 'BACKUP_RECHECK_STRAIGHT' and paused.speed == 0
+    resumed = step(maneuver, blocked, (-.01, 0., 0.), dt=.4, room=straight_room)
+    assert resumed.speed < 0 and resumed.curvature == 0
+    assert maneuver.distance == pytest.approx(.01)
+    lost = step(maneuver, blocked, (-.02, 0., 0.), room=lambda _: .03)
+    assert lost.speed == 0 and lost.reason == 'BACKUP_REAR_UNVERIFIED'
+
+
 def test_reuses_known_free_map_for_blind_rear_only():
     pose = (0., 0., 0.)
     points = wall_ahead(rear_blind=True)

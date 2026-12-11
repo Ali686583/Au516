@@ -59,6 +59,7 @@ class ReverseRecovery:
         self.reason = ''
         self.departure = None
         self.interrupted_reversing = False
+        self.straight_only = False
 
     def reset_if_progressed(self, pose):
         if self.departure is not None and pose is not None and math.dist(pose[:2], self.departure) > .35:
@@ -72,6 +73,7 @@ class ReverseRecovery:
         self.previous = pose
         self.side = math.copysign(1.0, direction)
         self.interrupted_reversing = False
+        self.straight_only = False
         return True
 
     def interrupt(self):
@@ -142,7 +144,7 @@ class ReverseRecovery:
             # Braquer du côté opposé durant le recul fait pivoter le nez vers
             # l'ouverture. Garder les roues droites si ce balayage est trop court.
             countersteer = -.65 * self.side * vehicle.curvature_limit(-self.side)
-            curved_room = reverse_room(countersteer)
+            curved_room = 0.0 if self.straight_only else reverse_room(countersteer)
             straight_room = reverse_room(0.0)
             rear_available = max(curved_room, straight_room)
             if forward_allowed and (front_room >= self.forward_target
@@ -160,6 +162,12 @@ class ReverseRecovery:
             self.phase, self.phase_time, self.step_start = 'BACKUP', 0.0, self.distance
         room = reverse_room(self.reverse_curvature)
         if room < self.rear_required:
+            if self.reverse_curvature != 0.0 and not self.straight_only and reverse_room(0.0) >= self.rear_required:
+                # Immobiliser le châssis avant de changer de braquage, puis
+                # vérifier à nouveau l'arc droit avec des mesures fraîches.
+                self.straight_only = True
+                self.interrupt()
+                return RecoveryCommand('BACKUP_WAIT', 'BACKUP_RECHECK_STRAIGHT')
             return self.stop('BACKUP_REAR_UNVERIFIED')
         speed = self.tight_speed if room < self.normal_speed_clearance else self.speed
         return RecoveryCommand('BACKUP', 'BACKUP_CLEAR', -speed, self.reverse_curvature, room)
