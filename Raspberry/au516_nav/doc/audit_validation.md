@@ -32,6 +32,11 @@ et 5 secondes avant une dernière vérification immobile. Un nouveau recul exige
 au moins 35 cm de progression après la reprise. Une brève perte de pose suspend
 le mouvement et conserve la distance de recul déjà comptabilisée.
 
+Le superviseur d'essai utilise un seuil frontal de 7 cm jusqu'à 0,07 m/s. Une
+réserve augmente le seuil quand le robot avance plus vite. En dessous du seuil,
+le superviseur bloque l'avance et attend une demande de recul vérifiée. Le
+dégagement devant n'entre pas dans la décision d'autoriser ce recul.
+
 Un recul exige une carte récente et au moins 8 cm de dégagement confirmé. Dans
 l'ombre arrière du châssis, le contrôle peut utiliser les seules cellules déjà
 observées libres dans cette carte. Un impact actuel, une cellule inconnue ou
