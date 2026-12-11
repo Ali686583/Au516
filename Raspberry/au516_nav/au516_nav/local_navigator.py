@@ -222,7 +222,7 @@ class LocalNavigatorNode(Node):
         _, odom_pose = (frame, pose) if frame == self.odom_frame else self.lookup_pose(stamp, (self.odom_frame,))
         self.forward_history.add(pts, stamp.nanoseconds * 1e-9, odom_pose)
 
-        out = self.nav.step(pts, dt, pose=pose, gridmap=gm, speed_factor=factor)
+        out = self.nav.step(pts, dt, pose=pose, gridmap=gm, speed_factor=factor, odom_pose=odom_pose)
         self.publish(out, frame, pose, msg.header.stamp)
 
     def watchdog(self):

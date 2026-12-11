@@ -72,6 +72,7 @@ class LocalNavigator:
         self.visited = set()  # cases (2,5 cm, repère carte) déjà couvertes par la carrosserie
         self.visited_last = None
         self.straight_rev = self.straight_tried = False
+        self.turn_commit = None
 
     # ------------------------------------------------------------------ passages
     def find_passages(self, strips, pose=None, gridmap=None):
@@ -154,7 +155,7 @@ class LocalNavigator:
         return best
 
     # ------------------------------------------------------------------ boucle
-    def step(self, points, dt, pose=None, gridmap=None, speed_factor=1.0):
+    def step(self, points, dt, pose=None, gridmap=None, speed_factor=1.0, odom_pose=None):
         p, veh = self.p, self.veh
         strips = analyse_strips(points, veh, p)
         passages = self.find_passages(strips, pose, gridmap)
@@ -204,6 +205,7 @@ class LocalNavigator:
             k_lock, f_lock = self._full_lock_arc(points, info, free)
             if k_lock is not None:
                 kappa, free = k_lock, f_lock  # braquage max vers la voie profonde
+            kappa, free = self._continue_turn(points, kappa, free, info, odom_pose)
             if free >= 0.35 or k_lock is not None:
                 self.theta += clamp(aim - self.theta, -p.theta_rate * dt, p.theta_rate * dt)
                 v, omega, kappa = self.ctrl.compute(
@@ -240,6 +242,7 @@ class LocalNavigator:
             if getattr(points, 'forward_observation', None) is not None:
                 target = info.get('turn_dir', info.get('side_dir', self.theta))
                 self.theta += clamp(target - self.theta, -p.theta_rate * dt, p.theta_rate * dt)
+        kappa, free = self._continue_turn(points, kappa, free, info, odom_pose)
         v, omega, kappa = self.ctrl.compute(
             self.theta, sel.depth, free, narrow, dt, speed_factor, kappa=kappa
         )
@@ -256,6 +259,38 @@ class LocalNavigator:
         info.update(raw_theta=raw, kappa=kappa, lateral_error=e, arc_free=free,
                     reason='ARC_LIMIT' if free < p.arc_horizon else 'CLEAR')
         return NavOutput(v, omega, self.theta, self.state, passages, sel, narrow, info)
+
+    def _continue_turn(self, points, curvature, free, info, odom_pose):
+        """Évite de redresser au milieu d'un virage dont la suite reste observée."""
+        if odom_pose is None or getattr(points, 'observation', None) is None:
+            self.turn_commit = None
+            return curvature, free
+        p, veh = self.p, self.veh
+        x, y, yaw = odom_pose
+        front = info['front_clear']
+        if self.turn_commit is None:
+            side = math.copysign(1., curvature)
+            limit = veh.curvature_limit(side)
+            opening = info.get('turn_dir', 0.)
+            if (abs(curvature) >= .72 * limit and side * opening > math.radians(15)
+                    and front < 1 / limit + veh.front_overhang and free >= .40):
+                self.turn_commit = (side, x, y, yaw)
+        if self.turn_commit is None:
+            return curvature, free
+        side, entry_x, entry_y, entry_yaw = self.turn_commit
+        signed_turn = side * math.remainder(yaw - entry_yaw, math.tau)
+        if (signed_turn >= math.radians(65) or signed_turn < -math.radians(15)
+                or math.hypot(x-entry_x, y-entry_y) > 1.0 or front > 1.1):
+            self.turn_commit = None
+            return curvature, free
+        target = side * veh.curvature_limit(side)
+        if side * curvature >= abs(target) * .85:
+            return curvature, free
+        room = arc_free(points, veh, target, p.arc_horizon, p.safety_margin)
+        if room >= .32 and room + .15 >= free:
+            info['mode'] = 'continue_turn'
+            return target, room
+        return curvature, free
 
     def _full_lock_arc(self, points, info, free_now):
         """Mur devant qui approche alors que la voie la plus profonde (±100°) est sur le côté :
@@ -301,6 +336,7 @@ class LocalNavigator:
     def _no_passage(self, passages, fc, rc, dt, pose, info):
         """Obstacle frontal sans alternative, ou impasse:arrêt puis demi-tour si possible."""
         info['reason'] = 'NO_TRAVERSABLE_PASSAGE'
+        self.turn_commit = None
         v, omega, _ = self.ctrl.compute(self.theta, 0.0, fc, False, dt)
         if self.state == DRIVE:
             self.state, self.timer = STOPPING, 0.0

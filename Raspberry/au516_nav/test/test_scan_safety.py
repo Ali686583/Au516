@@ -132,3 +132,19 @@ def test_forward_history_does_not_certify_reversing_with_blind_rear():
     history.add(pts, 1.2, (.14, 0., 0.))
     assert pts.forward_observation is not None
     assert arc_free(pts, V, 0., .30, .02, reverse=True) == 0
+
+
+def test_keeps_turn_while_arc_is_observed_but_releases_after_heading_change():
+    nav = LocalNavigator(V, P)
+    points = cloud([math.inf]*720)
+    lock = -V.curvature_limit(-1)
+    entering = {'turn_dir': -.5, 'front_clear': .6}
+    nav._continue_turn(points, .9*lock, .65, entering, (0., 0., 0.))
+    continuation = {'turn_dir': -.1, 'front_clear': .48}
+    curve, room = nav._continue_turn(points, -.3, .50, continuation, (.4, -.1, -.65))
+    assert curve == lock and room >= .32
+
+    # Un secteur aveugle ne devient pas franchissable par mémorisation du virage.
+    unknown = cloud([math.nan]*720)
+    assert nav._continue_turn(unknown, -.25, .10, continuation, (.45, -.1, -.68)) == (-.25, .10)
+    assert nav._continue_turn(points, -.25, .50, continuation, (.55, -.2, -1.2)) == (-.25, .50)
