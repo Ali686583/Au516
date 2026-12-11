@@ -78,6 +78,16 @@ def test_reverse_stops_when_progress_is_only_commanded():
     assert out.speed == 0 and maneuver.distance == 0
 
 
+def test_shorter_verified_clearance_allows_only_a_slow_reverse():
+    maneuver = ReverseRecovery()
+    maneuver.start(-1., (0., 0., 0.))
+    blocked = wall_ahead()
+    result = step(maneuver, blocked, dt=.4, room=lambda _: .08)
+    assert result.state == 'BACKUP' and result.speed == -.03
+    result = step(maneuver, blocked, room=lambda _: .079)
+    assert result.state == 'BACKUP_BLOCKED' and result.speed == 0
+
+
 def test_node_transition_needs_fresh_map_and_stops_if_it_disappears():
     nav = LocalNavigator(V, P)
     points = wall_ahead(.45)

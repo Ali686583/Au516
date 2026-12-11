@@ -43,6 +43,17 @@ def test_no_return_is_explicitly_observed_free():
     assert LocalNavigator(V, P).step(pts, .1).v > 0
 
 
+def test_robot_echo_is_not_an_obstacle_or_a_free_ray_behind_the_chassis():
+    ranges = np.full(720, np.inf)
+    # Avec le LiDAR à x=22 cm, cet écho à 7 cm derrière le capteur
+    # se trouve dans l'empreinte actuelle, à x=15 cm de l'essieu arrière.
+    ranges[345:375] = .07
+    pts = cloud(ranges)
+    assert len(pts) == 0
+    assert not pts.observation.observed(np.array([[-.10, 0.]]))[0]
+    assert arc_free(pts, V, 0., .18, .02, reverse=True) == 0.
+
+
 def test_inf_contract_can_be_disabled_for_other_drivers():
     pts = scan_to_points([math.inf]*720, -math.pi, math.pi/360, .05, 12., V,
                          observed=True, inf_is_free=False)

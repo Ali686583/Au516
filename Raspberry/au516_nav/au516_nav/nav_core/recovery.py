@@ -17,12 +17,14 @@ class RecoveryCommand:
 
 class ReverseRecovery:
     speed = .06
+    tight_speed = .03
     step_distance = .08
     max_distance = .20
     stop_time = .40
     max_duration = 5.0
     forward_required = .32
-    rear_required = .12
+    rear_required = .08
+    normal_speed_clearance = .12
 
     def __init__(self):
         self.phase = None
@@ -89,16 +91,22 @@ class ReverseRecovery:
 
         def reverse_room(curvature):
             return min(map_room(curvature), arc_free(
-                points, vehicle, curvature, .22, params.maneuver_margin, reverse=True
+                points, vehicle, curvature, .22, params.maneuver_margin, reverse=True, ds=.02
             ))
 
         if self.phase == 'BACKUP_WAIT':
             # Braquer du côté opposé durant le recul fait pivoter le nez vers
             # l'ouverture. Garder les roues droites si ce balayage est trop court.
             countersteer = -.65 * self.side * vehicle.curvature_limit(-self.side)
-            self.reverse_curvature = countersteer if reverse_room(countersteer) >= self.rear_required else 0.0
+            curved_room = reverse_room(countersteer)
+            straight_room = reverse_room(0.0)
+            self.reverse_curvature = countersteer if (
+                curved_room >= self.normal_speed_clearance
+                or (curved_room >= self.rear_required and curved_room >= straight_room)
+            ) else 0.0
             self.phase, self.phase_time, self.step_start = 'BACKUP', 0.0, self.distance
         room = reverse_room(self.reverse_curvature)
         if room < self.rear_required:
             return self.stop('BACKUP_REAR_UNVERIFIED')
-        return RecoveryCommand('BACKUP', 'BACKUP_CLEAR', -self.speed, self.reverse_curvature, room)
+        speed = self.tight_speed if room < self.normal_speed_clearance else self.speed
+        return RecoveryCommand('BACKUP', 'BACKUP_CLEAR', -speed, self.reverse_curvature, room)
