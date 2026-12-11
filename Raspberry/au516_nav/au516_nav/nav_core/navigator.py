@@ -273,6 +273,12 @@ class LocalNavigator:
         maneuver = self.recovery
         maneuver.reset_if_progressed(odom_pose)
         map_room = self._reverse_map_room if map_fresh and self.gridmap is not None and self.pose is not None else None
+        # Après un recul, le nez peut être dégagé alors que le coin opposé
+        # balaie encore la même ombre. Garder la preuve cartographique jusqu'à
+        # la reprise mesurée ; les impacts du scan restent dans arc_free.
+        if map_room is not None and (maneuver.phase == 'BACKUP_WAIT' or maneuver.departure is not None):
+            points.forward_observation = RearMapObservation(
+                points.observation, self.gridmap, self.pose, points.forward_observation)
         if maneuver.phase is None:
             side = info.get('turn_dir', 0.)
             if not (.0 < front <= .23 and abs(side) >= math.radians(30) and odom_pose is not None

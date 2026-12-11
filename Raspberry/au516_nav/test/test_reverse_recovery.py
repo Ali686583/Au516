@@ -88,6 +88,18 @@ def test_shorter_verified_clearance_allows_only_a_slow_reverse():
     assert result.state == 'BACKUP_BLOCKED' and result.speed == 0
 
 
+def test_distance_limit_pauses_then_allows_only_verified_forward_resume():
+    maneuver = ReverseRecovery()
+    maneuver.start(-1., (0., 0., 0.))
+    blocked = wall_ahead()
+    assert step(maneuver, blocked, dt=.4).speed < 0
+    maneuver.distance = .197
+    limited = step(maneuver, blocked, (-.01, 0., 0.))
+    assert limited.reason == 'BACKUP_RECHECK_LIMIT' and limited.speed == 0
+    resumed = step(maneuver, wall_ahead(.90), (-.01, 0., 0.), dt=.4)
+    assert resumed.reason == 'BACKUP_FOUND_FORWARD_ARC' and resumed.speed == 0
+
+
 def test_node_transition_needs_fresh_map_and_stops_if_it_disappears():
     nav = LocalNavigator(V, P)
     points = wall_ahead(.45)

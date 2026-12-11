@@ -20,12 +20,15 @@ class RecoveryCommand:
 class RearMapObservation:
     """Complète seulement l'ombre du châssis avec des cellules libres du SLAM."""
 
-    def __init__(self, lidar, grid, map_pose):
+    def __init__(self, lidar, grid, map_pose, earlier_observation=None):
         self.lidar, self.grid, self.map_pose = lidar, grid, map_pose
+        self.earlier = earlier_observation
 
     def observed(self, xy):
         xy = np.asarray(xy)
         known = self.lidar.observed(xy)
+        if self.earlier is not None:
+            known |= self.earlier.observed(xy)
         shadow = ~known & self.lidar.chassis_shadow(xy)
         if np.any(shadow):
             x, y, yaw = self.map_pose
@@ -90,8 +93,12 @@ class ReverseRecovery:
             if backwards < -.01:
                 return self.stop('BACKUP_WRONG_DIRECTION')
             self.distance += math.hypot(dx, dy)
-        if self.elapsed > self.max_duration or self.distance >= self.max_distance:
+        reached_limit = self.elapsed >= self.max_duration or self.distance >= self.max_distance
+        if self.elapsed > self.max_duration + 1.0:
             return self.stop('BACKUP_LIMIT')
+        if reached_limit and self.phase == 'BACKUP':
+            self.phase, self.phase_time = 'BACKUP_WAIT', 0.0
+            return RecoveryCommand(self.phase, 'BACKUP_RECHECK_LIMIT')
 
         forward = self.side * vehicle.curvature_limit(self.side)
         if self.phase == 'BACKUP_WAIT' and self.phase_time < self.stop_time:
@@ -102,6 +109,8 @@ class ReverseRecovery:
             self.phase = None
             self.departure = odom_pose[:2]
             return RecoveryCommand('BACKUP_RESUME', 'BACKUP_FOUND_FORWARD_ARC', curvature=forward)
+        if reached_limit:
+            return self.stop('BACKUP_LIMIT')
 
         if self.phase == 'BACKUP' and self.distance - self.step_start >= self.step_distance:
             self.phase, self.phase_time = 'BACKUP_WAIT', 0.0
