@@ -25,8 +25,8 @@ class GridMap:
             return int(self.grid[j, i])
         return -1
 
-    def known_free(self, xy, free_max=25):
-        """Vérifie plusieurs points dans les seules cellules explicitement libres."""
+    def known_free(self, xy, free_max=25, traversed=None):
+        """Vérifie les cellules libres et les cellules inconnues récemment traversées."""
         shifted = np.asarray(xy, dtype=float) - (self.ox, self.oy)
         c, s = math.cos(self.oyaw), math.sin(self.oyaw)
         gx, gy = shifted.T
@@ -36,15 +36,19 @@ class GridMap:
         known = np.zeros(len(i), dtype=bool)
         value = self.grid[j[inside], i[inside]]
         known[inside] = (value >= 0) & (value <= free_max)
+        if traversed is not None:
+            unknown = np.flatnonzero(inside)[value == -1]
+            if len(unknown):
+                known[unknown] = traversed(np.asarray(xy)[unknown])
         return known
 
-    def reverse_free_distance(self, pose, kappa, horizon, pts_body, ds=0.02, free_max=25, visited=None, cell=0.025):
+    def reverse_free_distance(self, pose, kappa, horizon, pts_body, ds=0.02,
+                              free_max=25, traversed=None):
         """Distance (m) que la voiture peut reculer le long d'un arc de courbure `kappa` en gardant
         tous les points `pts_body` (repère base_link) sur des cases CONNUES et libres.
 
-        Le LiDAR ne voit pas derrière la voiture : une case inconnue (-1) est traitée comme un obstacle.
-        `visited` et `cell` sont conservés pour compatibilité. Une trace passée
-        n'annule plus les cases inconnues ou occupées de la carte actuelle.
+        La trace récente peut compléter une cellule inconnue dans la carte.
+        Une cellule occupée ou hors carte bloque le recul.
         """
         x, y, yaw = pose
         s = 0.0
@@ -59,11 +63,9 @@ class GridMap:
             cy = y + dx * math.sin(yaw) + dy * math.cos(yaw)
             th = yaw + dth
             c, sn = math.cos(th), math.sin(th)
-            for u, v in pts_body:
-                wx, wy = cx + u * c - v * sn, cy + u * sn + v * c
-                val = self.value(wx, wy)
-                if val < 0 or val > free_max:
-                    return max(0.0, s - ds)
+            xy = np.asarray(pts_body) @ np.array([[c, sn], [-sn, c]]) + [cx, cy]
+            if not self.known_free(xy, free_max, traversed).all():
+                return max(0.0, s - ds)
             s += ds
         return horizon
 

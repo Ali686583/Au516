@@ -129,10 +129,29 @@ def test_current_obstacle_blocks_reverse_even_on_visited_path():
     nav = LocalNavigator(V, P, None)
     nav.pose, nav.gridmap = (0.0, 0.0, 0.0), gm
     assert nav._reverse_map_room(0.0) <= 0.12  # sans mémoire du trajet : bloqué par les parasites
-    for x in np.arange(-0.35, 0.001, 0.02):  # la voiture arrive en marche avant le long de y = 0
-        nav._mark_visited((float(x), 0.0, 0.0))
+    nav.recovery_odom_pose = nav.pose
+    for x in np.arange(-0.35, 0.001, 0.02):
+        nav.recovery.observe_arrival((float(x), 0.0, 0.0), .1)
     assert nav._reverse_map_room(0.0) <= 0.12  # l'obstacle actuel garde priorité
-    nav.pose = (0.0, 0.4, 0.0)  # ailleurs, hors de la trace : les parasites comptent toujours
+    nav.pose = nav.recovery_odom_pose = (0.0, 0.4, 0.0)
     g2 = g.copy(); g2[36, 14] = 100
     nav.gridmap = GridMap(g2.ravel(), 40, 40, 0.025, -0.5, -0.5)
     assert nav._reverse_map_room(0.0) <= 0.12
+
+
+def test_reverse_uses_recently_traversed_unknown_cells_only():
+    nav = LocalNavigator(V, P)
+    nav.pose = (1., 1., math.pi / 2)
+    nav.recovery_odom_pose = (0., 0., 0.)
+    for x in np.arange(-.30, .001, .02):
+        nav.recovery.observe_arrival((float(x), 0., 0.), .1)
+    data = np.zeros((80, 80), dtype=np.int16)
+    nav.gridmap = GridMap(data.ravel(), 80, 80, .025, 0., 0.)
+    i, j = nav.gridmap.world_to_cell(1., .86)
+    data[j, i] = -1
+    assert nav._reverse_map_room(0.) >= .20
+    data[j, i] = 100
+    assert nav._reverse_map_room(0.) < .08
+    data[j, i] = -1
+    nav.recovery._prune_arrival(7.)
+    assert nav._reverse_map_room(0.) < .08

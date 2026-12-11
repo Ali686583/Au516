@@ -22,9 +22,10 @@ class RecoveryCommand:
 class RearMapObservation:
     """Complète seulement l'ombre du châssis avec des cellules libres du SLAM."""
 
-    def __init__(self, lidar, grid, map_pose, earlier_observation=None):
+    def __init__(self, lidar, grid, map_pose, earlier_observation=None, traversed=None):
         self.lidar, self.grid, self.map_pose = lidar, grid, map_pose
         self.earlier = earlier_observation
+        self.traversed = traversed
 
     def observed(self, xy):
         xy = np.asarray(xy)
@@ -36,7 +37,7 @@ class RearMapObservation:
             x, y, yaw = self.map_pose
             c, s = math.cos(yaw), math.sin(yaw)
             world = xy[shadow] @ np.array([[c, s], [-s, c]]) + [x, y]
-            known[shadow] = self.grid.known_free(world)
+            known[shadow] = self.grid.known_free(world, traversed=self.traversed)
         return known
 
 
@@ -59,20 +60,46 @@ class ReverseRecovery:
         self.side = self.reverse_curvature = 0.0
         self.reason = ''
         self.departure = None
+        self.departure_curvature = None
         self.interrupted_reversing = False
         self.retry_curvature = None
         self.arrival = deque(maxlen=32)
         self.arrival_curvature = None
+        self.arrival_clock = 0.0
+
+    def _prune_arrival(self, dt):
+        self.arrival_clock += dt
+        while self.arrival and self.arrival_clock - self.arrival[0][0] > 6.0:
+            self.arrival.popleft()
+        if not self.arrival:
+            self.arrival_curvature = None
+
+    def traversed(self, xy, vehicle, map_pose, odom_pose):
+        """Points recouverts par le couloir intérieur entre les roues à l'aller."""
+        if not self.arrival:
+            return np.zeros(len(xy), dtype=bool)
+        yaw = odom_pose[2] - map_pose[2]
+        c, s = math.cos(yaw), math.sin(yaw)
+        odom = (xy - map_pose[:2]) @ np.array([[c, s], [-s, c]]) + odom_pose[:2]
+        history = np.asarray([pose for _, pose in self.arrival])
+        delta = odom[:, None, :] - history[None, :, :2]
+        c, s = np.cos(history[:, 2]), np.sin(history[:, 2])
+        along = delta[..., 0] * c + delta[..., 1] * s
+        across = -delta[..., 0] * s + delta[..., 1] * c
+        half_width = min(vehicle.track, vehicle.width) / 2 - .01
+        return ((along >= .01) & (along <= vehicle.wheelbase - .01)
+                & (abs(across) <= half_width)).any(axis=1)
 
     def observe_arrival(self, pose, dt):
         """Estime la courbure du tronçon parcouru juste avant la manœuvre."""
+        self._prune_arrival(dt)
         if pose is None or dt > .5:
             self.arrival.clear()
             self.arrival_curvature = None
         if pose is None:
             return
         if self.arrival:
-            x, y, yaw = self.arrival[-1]
+            _, (x, y, yaw) = self.arrival[-1]
             dx, dy = pose[0] - x, pose[1] - y
             distance = math.hypot(dx, dy)
             if distance < .008:
@@ -82,8 +109,9 @@ class ReverseRecovery:
             if distance > .10 or abs(yaw_change) > .25 or forward < .8 * distance:
                 self.arrival.clear()
                 self.arrival_curvature = None
-        self.arrival.append(pose)
-        for x, y, yaw in reversed(self.arrival):
+        self.arrival.append((self.arrival_clock, pose))
+        self.arrival_curvature = None
+        for _, (x, y, yaw) in reversed(self.arrival):
             distance = math.hypot(pose[0] - x, pose[1] - y)
             if distance >= .12:
                 self.arrival_curvature = math.remainder(pose[2] - yaw, math.tau) / distance
@@ -92,6 +120,7 @@ class ReverseRecovery:
     def reset_if_progressed(self, pose):
         if self.departure is not None and pose is not None and math.dist(pose[:2], self.departure) > .35:
             self.departure = None
+            self.departure_curvature = None
 
     def start(self, direction, pose):
         if self.phase is not None or self.departure is not None:
@@ -140,6 +169,7 @@ class ReverseRecovery:
             return self.stop('BACKUP_ODOM_JUMP')
         self.elapsed += dt
         self.phase_time += dt
+        self._prune_arrival(dt)
         if self.phase == 'BACKUP_WAIT' and math.hypot(dx, dy) > .004:
             self.phase_time = 0.0
         if self.phase == 'BACKUP' or self.interrupted_reversing:
@@ -207,6 +237,7 @@ class ReverseRecovery:
                     or (front_room >= self.forward_required and (reached_limit or rear_available < self.rear_required))):
                 self.phase = None
                 self.departure = odom_pose[:2]
+                self.departure_curvature = forward
                 return RecoveryCommand('BACKUP_RESUME', 'BACKUP_FOUND_FORWARD_ARC', curvature=forward,
                                        forward_free=front_room)
             if reached_limit:

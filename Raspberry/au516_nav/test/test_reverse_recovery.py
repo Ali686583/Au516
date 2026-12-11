@@ -232,3 +232,18 @@ def test_reverse_can_retrace_arrival_curve_when_diagonal_clearance_closes():
     assert resumed.speed < 0 and resumed.curvature == pytest.approx(curvature, abs=.005)
     blocked = maneuver.step(points, V, P, pose, .1, lambda k: .06)
     assert blocked.speed == 0 and blocked.reason == 'BACKUP_REAR_UNVERIFIED'
+
+
+def test_forward_after_reverse_uses_selected_arc_until_it_loses_clearance(monkeypatch):
+    import au516_nav.nav_core.navigator as navigator
+
+    nav = LocalNavigator(V, P)
+    nav.recovery.departure = (0., 0.)
+    nav.recovery.departure_curvature = 1.0
+    points = wall_ahead()
+    info = {'front_clear': .30}
+    monkeypatch.setattr(navigator, 'arc_free', lambda *_args, **_kw: .28)
+    assert nav._continue_turn(points, .1, .30, info, (.02, 0., 0.)) == (1., .28)
+    monkeypatch.setattr(navigator, 'arc_free', lambda *_args, **_kw: .05)
+    assert nav._continue_turn(points, .1, .30, info, (.04, 0., 0.)) == (.1, .30)
+    assert nav.recovery.departure_curvature is None

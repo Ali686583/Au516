@@ -37,9 +37,6 @@ class Passage:
     feasible: bool = True
 
 
-VISITED_CELL = 0.025  # m, taille des cases du chemin déjà parcouru
-
-
 @dataclass
 class NavOutput:
     v: float
@@ -71,8 +68,7 @@ class LocalNavigator:
         self.phase_dist, self.rev_dist = 0.0, 1.0
         self.pose = self.gridmap = None
         self.rev_delta = None  # braquage de la phase de recul en cours
-        self.visited = set()  # cases (2,5 cm, repère carte) déjà couvertes par la carrosserie
-        self.visited_last = None
+        self.recovery_odom_pose = None
         self.straight_rev = self.straight_tried = False
         self.turn_commit = None
         self.recovery = ReverseRecovery()
@@ -195,8 +191,6 @@ class LocalNavigator:
             info['side_dir'] = float(strips.headings[k])
         self.points = points
         self.pose, self.gridmap = pose, gridmap
-        if gridmap is not None:  # pose dans le repère de la carte
-            self._mark_visited(pose)
 
         backup = self._recovery_command(points, fc, strips, info, dt, odom_pose, recovery_map_fresh)
         if backup is not None:
@@ -273,6 +267,7 @@ class LocalNavigator:
         if not self.p.reverse_recovery_enabled or getattr(points, 'observation', None) is None:
             return None
         maneuver = self.recovery
+        self.recovery_odom_pose = odom_pose
         maneuver.reset_if_progressed(odom_pose)
         map_room = self._reverse_map_room if map_fresh and self.gridmap is not None and self.pose is not None else None
         # Après un recul, le nez peut être dégagé alors que le coin opposé
@@ -303,7 +298,9 @@ class LocalNavigator:
                 return None
 
         rear_observation = (
-            RearMapObservation(points.observation, self.gridmap, self.pose) if map_room is not None else None
+            RearMapObservation(points.observation, self.gridmap, self.pose,
+                               traversed=self._recently_traversed)
+            if map_room is not None else None
         )
         outcome = maneuver.step(points, self.veh, self.p, odom_pose, dt, map_room, rear_observation,
                                 forward_allowed=front >= forward_stop_distance(self.p.v_narrow))
@@ -327,6 +324,20 @@ class LocalNavigator:
         p, veh = self.p, self.veh
         x, y, yaw = odom_pose
         front = info['front_clear']
+        departure = self.recovery.departure
+        target = self.recovery.departure_curvature
+        if (departure is not None and target is not None
+                and math.dist((x, y), departure) < .12):
+            # Après le recul, reprendre sur l'arc déjà choisi tant qu'il
+            # laisse assez d'espace sur le nouveau scan.
+            room = arc_free(
+                points, veh, target, p.arc_horizon, p.safety_margin,
+                extra_lateral_margin=p.extra_lateral_margin,
+            )
+            if room >= .20:
+                info['mode'] = 'recovery_departure'
+                return target, room
+            self.recovery.departure_curvature = None
         if self.turn_commit is None:
             side = math.copysign(1., curvature)
             limit = veh.curvature_limit(side)
@@ -548,26 +559,13 @@ class LocalNavigator:
         xr = -veh.rear_overhang - p.reverse_map_margin
         pts = [(xr, v) for v in np.linspace(-hw, hw, 5)]
         return self.gridmap.reverse_free_distance(
-            self.pose, kappa, 0.3, pts, visited=self.visited, cell=VISITED_CELL
+            self.pose, kappa, 0.3, pts, traversed=self._recently_traversed
         )
 
-    def _mark_visited(self, pose):
-        """Mémorise l'emprise de la carrosserie : ce chemin est libre, on peut y reculer."""
-        if pose is None:
-            return
-        x, y, yaw = pose
-        if self.visited_last is not None:
-            lx, ly, lyaw = self.visited_last
-            if math.hypot(x - lx, y - ly) < 0.02 and abs(math.remainder(yaw - lyaw, 2 * math.pi)) < 0.05:
-                return
-        self.visited_last = pose
-        veh, h = self.veh, VISITED_CELL / 2
-        c, s = math.cos(yaw), math.sin(yaw)
-        for u in np.arange(-veh.rear_overhang + h, veh.front_overhang, h):
-            for v in np.arange(-veh.width / 2 + h, veh.width / 2, h):
-                self.visited.add(
-                    (math.floor((x + u * c - v * s) / VISITED_CELL), math.floor((y + u * s + v * c) / VISITED_CELL))
-                )
+    def _recently_traversed(self, xy):
+        if self.recovery_odom_pose is None:
+            return np.zeros(len(xy), dtype=bool)
+        return self.recovery.traversed(xy, self.veh, self.pose, self.recovery_odom_pose)
 
     def _turnaround(self, points, passages, fc, rc, dt, info):
         """Demi-tour en plusieurs manœuvres (voiture Ackermann:pas de rotation sur place)."""

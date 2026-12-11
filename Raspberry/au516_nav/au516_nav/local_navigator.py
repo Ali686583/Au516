@@ -209,8 +209,6 @@ class LocalNavigatorNode(Node):
         if frame != self.last_pose_frame and self.last_pose_frame is not None:
             self.get_logger().warn(f'Repère de pose : {self.last_pose_frame} -> {frame}')
             self.memory.points.clear()  # mémoire d'impasses liée au repère courant
-            self.nav.visited.clear()
-            self.nav.visited_last = None
         self.last_pose_frame = frame
         gm = self.gridmap if frame == self.map_frame else None
         factor = (
