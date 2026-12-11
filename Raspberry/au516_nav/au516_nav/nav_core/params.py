@@ -49,7 +49,7 @@ class VehicleParams:
 class NavParams:
     # --- encombrement et sécurité -------------------------------------------
     safety_margin: float = 0.07  # marge de chaque côté du robot (configurable)
-    extra_lateral_margin: float = 0.0  # m ajoutés de chaque côté
+    extra_lateral_margin: float = 0.0  # ajustement signé par côté, en m
     # --- analyse des directions ---------------------------------------------
     heading_span: float = math.radians(100)  # on évalue θ dans [-span, +span]
     heading_step: float = math.radians(2)

@@ -172,7 +172,7 @@ def arc_free(points, vehicle, kappa, horizon, margin, reverse=False, ds=0.03,
     """Distance (m, ≤ horizon) que l'essieu arrière peut parcourir sur l'arc de courbure `kappa`
     avant que l'empreinte de la voiture, élargie de `margin`, ne touche un point du scan.
 
-    Le supplément latéral s’applique à la marge nominale, même en couloir étroit.
+    L’ajustement latéral s’applique à la marge nominale, même en couloir étroit.
 
     Repère base_link (essieu arrière, x devant). `reverse` : marche arrière sur le même arc.
     """
@@ -206,7 +206,7 @@ def arc_free(points, vehicle, kappa, horizon, margin, reverse=False, ds=0.03,
             horizon = min(horizon, float(bad[0] * ds))
     if points.shape[0] == 0:
         return horizon if obs is not None else 0.0
-    reach = horizon + vehicle.front_overhang + vehicle.width + lateral_margin
+    reach = horizon + vehicle.front_overhang + vehicle.width + max(margin, lateral_margin)
     pts = points[np.hypot(points[:, 0], points[:, 1]) < reach]
     if pts.shape[0] == 0:
         return horizon

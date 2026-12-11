@@ -206,3 +206,18 @@ def test_observed_arc_uses_preferred_side_clearance_before_safety_limit(monkeypa
     curvature, verified = nav._choose_observed_arc(points, .49, .96)
     assert curvature <= .25
     assert verified == .93  # freinage fondé sur la marge de sécurité
+
+
+def test_one_cm_lateral_margin_with_two_cm_longitudinal_margin():
+    for reverse in (False, True):
+        for side in (-1, 1):
+            points = np.array([[.10, side * (V.width / 2 + .015)]])
+            assert arc_free(points, V, 0., .18, .02, reverse=reverse,
+                            extra_lateral_margin=-.01) == .18
+            points[0, 1] = side * (V.width / 2 + .008)
+            assert arc_free(points, V, 0., .18, .02, reverse=reverse,
+                            extra_lateral_margin=-.01) == 0.
+        x = -.12 if reverse else .36
+        ahead = np.array([[x, 0.]])
+        assert arc_free(ahead, V, 0., .18, .02, reverse=reverse,
+                        extra_lateral_margin=-.01) == arc_free(ahead, V, 0., .18, .02, reverse=reverse)

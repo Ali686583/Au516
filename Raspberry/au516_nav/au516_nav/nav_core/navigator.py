@@ -166,6 +166,7 @@ class LocalNavigator:
             'safety_margin': p.safety_margin,
             'maneuver_margin': p.maneuver_margin,
             'extra_lateral_margin': p.extra_lateral_margin,
+            'lateral_margin': p.safety_margin + p.extra_lateral_margin,
             'front_clear': fc,
             'rear_clear': rc,
             'left_space': float(strips.left[mid]),

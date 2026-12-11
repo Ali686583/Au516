@@ -17,7 +17,7 @@ local_navigator:
     nav:
       # Réglages piste étroite (~50 cm), validés en simulation (scratchpad narrow_track.py) le 2026-12-03
       safety_margin: 0.02                   # 2026-12-10 : marges réduites (0.03), la voiture peut s'approcher plus
-      extra_lateral_margin: 0.03           # m par côté, en plus de la marge nominale
+      extra_lateral_margin: -0.01          # 0.02 - 0.01 = 1 cm de marge par côté
       heading_span: 1.74533                   # rad (100°)
       heading_step: 0.03491                   # rad (2°)
       lookahead_cap: 2.5
