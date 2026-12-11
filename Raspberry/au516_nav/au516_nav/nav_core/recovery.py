@@ -3,6 +3,8 @@
 import math
 from dataclasses import dataclass
 
+import numpy as np
+
 from .geometry import arc_free
 
 
@@ -13,6 +15,24 @@ class RecoveryCommand:
     speed: float = 0.0
     curvature: float = 0.0
     rear_free: float = 0.0
+
+
+class RearMapObservation:
+    """Complète seulement l'ombre du châssis avec des cellules libres du SLAM."""
+
+    def __init__(self, lidar, grid, map_pose):
+        self.lidar, self.grid, self.map_pose = lidar, grid, map_pose
+
+    def observed(self, xy):
+        xy = np.asarray(xy)
+        known = self.lidar.observed(xy)
+        shadow = ~known & self.lidar.chassis_shadow(xy)
+        if np.any(shadow):
+            x, y, yaw = self.map_pose
+            c, s = math.cos(yaw), math.sin(yaw)
+            world = xy[shadow] @ np.array([[c, s], [-s, c]]) + [x, y]
+            known[shadow] = self.grid.known_free(world)
+        return known
 
 
 class ReverseRecovery:
@@ -51,7 +71,7 @@ class ReverseRecovery:
         self.reason, self.phase = reason, 'BACKUP_BLOCKED'
         return RecoveryCommand(self.phase, reason)
 
-    def step(self, points, vehicle, params, odom_pose, dt, map_room):
+    def step(self, points, vehicle, params, odom_pose, dt, map_room, rear_observation=None):
         if self.phase == 'BACKUP_BLOCKED':
             return RecoveryCommand(self.phase, self.reason)
         if odom_pose is None or self.previous is None or map_room is None:
@@ -91,7 +111,8 @@ class ReverseRecovery:
 
         def reverse_room(curvature):
             return min(map_room(curvature), arc_free(
-                points, vehicle, curvature, .22, params.maneuver_margin, reverse=True, ds=.02
+                points, vehicle, curvature, .22, params.maneuver_margin, reverse=True, ds=.02,
+                rear_observation=rear_observation,
             ))
 
         if self.phase == 'BACKUP_WAIT':

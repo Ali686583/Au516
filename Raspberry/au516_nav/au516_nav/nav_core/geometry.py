@@ -167,14 +167,16 @@ def arc_margin(points, vehicle, horizon, margin):
     return min(margin, max(0.0, float(gaps[index]) - .005)), [float(x) for x in pts[index]]
 
 
-def arc_free(points, vehicle, kappa, horizon, margin, reverse=False, ds=0.03):
+def arc_free(points, vehicle, kappa, horizon, margin, reverse=False, ds=0.03, rear_observation=None):
     """Distance (m, ≤ horizon) que l'essieu arrière peut parcourir sur l'arc de courbure `kappa`
     avant que l'empreinte de la voiture, élargie de `margin`, ne touche un point du scan.
 
     Repère base_link (essieu arrière, x devant). `reverse` : marche arrière sur le même arc.
     """
     obs = getattr(points, 'observation', None)
-    if not reverse:
+    if reverse and obs is not None and rear_observation is not None:
+        obs = rear_observation
+    elif not reverse:
         obs = getattr(points, 'forward_observation', None) or obs
     if obs is not None:
         # Vérifier le périmètre balayé, y compris les coins ; une zone masquée

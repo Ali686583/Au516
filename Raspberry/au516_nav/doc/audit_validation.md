@@ -10,12 +10,13 @@ Il recalcule un arc avant à chaque pause et reprend à zéro lorsque cet arc at
 32 cm de dégagement. La manœuvre est bornée à 20 cm et 5 secondes. Un nouveau recul
 exige au moins 35 cm de progression après la reprise.
 
-Un recul exige une carte récente et la couverture LiDAR actuelle de l'empreinte
-balayée sur au moins 8 cm. Entre 8 et 12 cm, la consigne de recul est limitée à
-0,03 m/s. Un arrière masqué, une case inconnue, un obstacle,
-l'absence de progression ou un saut d'odométrie commandent l'arrêt. Le cache des
-scans précédents qui aide en marche avant ne certifie pas le recul. Tester au
-banc puis en présence d'un opérateur avant toute activation sur la piste.
+Un recul exige une carte récente et au moins 8 cm de dégagement confirmé. Dans
+l'ombre arrière du châssis, le contrôle peut utiliser les seules cellules déjà
+observées libres dans cette carte. Un impact actuel, une cellule inconnue ou
+occupée, une carte périmée, l'absence de progression et un saut d'odométrie
+commandent l'arrêt. Entre 8 et 12 cm, la consigne est limitée à 0,03 m/s. La carte
+ne voit pas une personne qui entre dans l'angle mort : surveiller l'arrière lors
+des essais sur piste.
 
 Les trois rosbag d'approche montrent un groupe d'échos fixe vers `x=0,15 m`
 dans `base_link`, environ 7 cm derrière le LiDAR et dans l'empreinte du châssis.

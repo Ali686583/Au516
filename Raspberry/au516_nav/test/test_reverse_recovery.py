@@ -9,7 +9,7 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from au516_nav.nav_core import GridMap, LocalNavigator, NavParams, VehicleParams, scan_to_points
-from au516_nav.nav_core.recovery import ReverseRecovery
+from au516_nav.nav_core.recovery import RearMapObservation, ReverseRecovery
 
 
 V = VehicleParams()
@@ -100,3 +100,36 @@ def test_node_transition_needs_fresh_map_and_stops_if_it_disappears():
     assert result.v < 0 and result.info['backup_rear_free'] >= .12
     result = nav.step(points, .1, pose=odom, gridmap=grid, odom_pose=odom)
     assert result.v == 0 and result.info['reason'] == 'BACKUP_NEEDS_POSE_AND_MAP'
+
+
+def test_reuses_known_free_map_for_blind_rear_only():
+    pose = (0., 0., 0.)
+    points = wall_ahead(rear_blind=True)
+
+    def try_map(fill):
+        nav = LocalNavigator(V, P)
+        data = np.zeros((80, 80))
+        data[:, :36] = fill  # obstacle ou inconnu à moins de 8 cm derrière le pare-chocs
+        grid = GridMap(data.ravel(), 80, 80, .025, -1., -1.)
+        nav.recovery.start(-1., pose)
+        return nav.step(points, .4, pose=pose, gridmap=grid, odom_pose=pose, recovery_map_fresh=True)
+
+    assert try_map(0).v < 0
+    assert try_map(-1).v == 0
+    assert try_map(100).v == 0
+
+
+def test_clear_map_does_not_override_a_live_obstacle():
+    grid = GridMap(np.zeros((80, 80)).ravel(), 80, 80, .025, -1., -1.)
+    increment = math.tau / 720
+    ranges = np.full(720, np.inf)
+    ranges[345:375] = .34  # à x≈-0,12 m, juste derrière le pare-chocs arrière
+    points = scan_to_points(ranges, -math.pi, increment, .05, 12., V, observed=True)
+    observation = RearMapObservation(points.observation, grid, (0., 0., 0.))
+    assert not observation.observed(np.array([[-.17, 0.]]))[0]
+    recovery = ReverseRecovery()
+    recovery.start(-1., (0., 0., 0.))
+    blocked = wall_ahead()
+    blocked.observation = points.observation
+    out = recovery.step(blocked, V, P, (0., 0., 0.), .4, lambda _: .22, observation)
+    assert out.reason == 'BACKUP_REAR_UNVERIFIED' and out.speed == 0

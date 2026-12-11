@@ -9,7 +9,7 @@ import numpy as np
 
 from .geometry import analyse_strips, arc_free, arc_margin, front_clearance, rear_clearance
 from .control import SpeedController, clamp
-from .recovery import ReverseRecovery
+from .recovery import RearMapObservation, ReverseRecovery
 
 DRIVE, STOPPING, TURN_REVERSE, TURN_FORWARD, STOPPED = (
     'DRIVE',
@@ -286,7 +286,10 @@ class LocalNavigator:
             if room >= maneuver.forward_required or not maneuver.start(side, odom_pose):
                 return None
 
-        outcome = maneuver.step(points, self.veh, self.p, odom_pose, dt, map_room)
+        rear_observation = (
+            RearMapObservation(points.observation, self.gridmap, self.pose) if map_room is not None else None
+        )
+        outcome = maneuver.step(points, self.veh, self.p, odom_pose, dt, map_room, rear_observation)
         self.ctrl.reset()
         if outcome.state == 'BACKUP_RESUME':
             self.theta = math.copysign(max(abs(self.theta), math.radians(20)), outcome.curvature)
