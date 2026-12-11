@@ -50,7 +50,9 @@ def test_shared_physical_values_and_real_simulation_config():
     assert vehicle_parameters(c)['vehicle.laser_x'] == .22
     args = laser_arguments(c)
     assert float(args[args.index('--yaw') + 1]) == v.laser_yaw
-    assert v.max_steer_right == .2548
+    observed_right = math.atan(v.wheelbase * math.radians(55.4) / .606)
+    assert v.max_steer_right == pytest.approx(observed_right, abs=.0001)
+    assert calibration().angle(2000) == -v.max_steer_right
     assert p.reverse_needs_map and p.safety_margin == .02 and p.v_max == .3
 
 
