@@ -50,8 +50,14 @@ class ReverseRecovery:
     max_duration = 5.0
     forward_required = .32
     forward_target = .46
-    rear_required = .08
+    rear_required = .06
     normal_speed_clearance = .12
+
+    @classmethod
+    def speed_for_clearance(cls, room):
+        if not math.isfinite(room) or room < cls.rear_required:
+            return 0.0
+        return cls.tight_speed if room < cls.normal_speed_clearance else cls.speed
 
     def __init__(self):
         self.phase = None
@@ -256,5 +262,5 @@ class ReverseRecovery:
                               else 'BACKUP_RECHECK_CURVED')
                     return RecoveryCommand('BACKUP_WAIT', reason, rear_free=available)
             return self.stop('BACKUP_REAR_UNVERIFIED', rear_free=room)
-        speed = self.tight_speed if room < self.normal_speed_clearance else self.speed
+        speed = self.speed_for_clearance(room)
         return RecoveryCommand('BACKUP', 'BACKUP_CLEAR', -speed, self.reverse_curvature, room)

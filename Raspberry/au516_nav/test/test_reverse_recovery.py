@@ -83,9 +83,9 @@ def test_shorter_verified_clearance_allows_only_a_slow_reverse():
     maneuver = ReverseRecovery()
     maneuver.start(-1., (0., 0., 0.))
     blocked = wall_ahead()
-    result = step(maneuver, blocked, dt=.4, room=lambda _: .08)
+    result = step(maneuver, blocked, dt=.4, room=lambda _: .06)
     assert result.state == 'BACKUP' and result.speed == -.03
-    result = step(maneuver, blocked, room=lambda _: .079)
+    result = step(maneuver, blocked, room=lambda _: .059)
     assert result.state == 'BACKUP_BLOCKED' and result.speed == 0
 
 
@@ -223,14 +223,14 @@ def test_reverse_can_retrace_arrival_curve_when_diagonal_clearance_closes():
     assert initial.speed < 0 and initial.curvature == 0.
 
     def open_curve(k):
-        return .12 if k > 0 else .06
+        return .12 if k > 0 else .04
 
     paused = maneuver.step(points, V, P, pose, .1, open_curve)
     assert paused.reason == 'BACKUP_RECHECK_CURVED' and paused.speed == 0.
     assert maneuver.step(points, V, P, pose, .2, open_curve).speed == 0.
     resumed = maneuver.step(points, V, P, pose, .21, open_curve)
     assert resumed.speed < 0 and resumed.curvature == pytest.approx(curvature, abs=.005)
-    blocked = maneuver.step(points, V, P, pose, .1, lambda k: .06)
+    blocked = maneuver.step(points, V, P, pose, .1, lambda k: .04)
     assert blocked.speed == 0 and blocked.reason == 'BACKUP_REAR_UNVERIFIED'
 
 
