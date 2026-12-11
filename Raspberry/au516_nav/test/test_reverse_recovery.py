@@ -207,3 +207,28 @@ def test_clear_map_does_not_override_a_live_obstacle():
     blocked.observation = points.observation
     out = recovery.step(blocked, V, P, (0., 0., 0.), .4, lambda _: .22, observation)
     assert out.reason == 'BACKUP_REAR_UNVERIFIED' and out.speed == 0
+
+
+def test_reverse_can_retrace_arrival_curve_when_diagonal_clearance_closes():
+    maneuver = ReverseRecovery()
+    curvature = 1.1
+    for distance in np.linspace(0., .20, 21):
+        yaw = curvature * distance
+        pose = (math.sin(yaw) / curvature, (1. - math.cos(yaw)) / curvature, yaw)
+        maneuver.observe_arrival(pose, .1)
+    assert maneuver.arrival_curvature == pytest.approx(curvature, abs=.005)
+    maneuver.start(1., pose)
+    points = wall_ahead()
+    initial = maneuver.step(points, V, P, pose, .4, lambda k: .12 if k == 0. else .03)
+    assert initial.speed < 0 and initial.curvature == 0.
+
+    def open_curve(k):
+        return .12 if k > 0 else .06
+
+    paused = maneuver.step(points, V, P, pose, .1, open_curve)
+    assert paused.reason == 'BACKUP_RECHECK_CURVED' and paused.speed == 0.
+    assert maneuver.step(points, V, P, pose, .2, open_curve).speed == 0.
+    resumed = maneuver.step(points, V, P, pose, .21, open_curve)
+    assert resumed.speed < 0 and resumed.curvature == pytest.approx(curvature, abs=.005)
+    blocked = maneuver.step(points, V, P, pose, .1, lambda k: .06)
+    assert blocked.speed == 0 and blocked.reason == 'BACKUP_REAR_UNVERIFIED'

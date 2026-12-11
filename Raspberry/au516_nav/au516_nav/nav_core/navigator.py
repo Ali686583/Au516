@@ -282,6 +282,7 @@ class LocalNavigator:
             points.forward_observation = RearMapObservation(
                 points.observation, self.gridmap, self.pose, points.forward_observation)
         if maneuver.phase is None:
+            maneuver.observe_arrival(odom_pose, dt)
             side = info.get('turn_dir', 0.)
             if abs(side) < math.radians(30):
                 # La bande la plus profonde peut courir en diagonale devant
