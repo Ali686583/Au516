@@ -1,6 +1,6 @@
 # Corrections de l'audit AU516 — 10 décembre 2026
 
-## Braquage maximal droit mesuré le 11 décembre
+## Braquages maximaux mesurés le 11 décembre
 
 Sur l'essai supervisé `au516-arc60.ejed2z` (branche `e88a18e`), le servo a reçu
 2000 µs pendant 0,606 m mesurés par les encodeurs. La variation de cap estimée
@@ -11,6 +11,12 @@ Le point à 2000 µs et la limite droite partagent désormais cette valeur dans
 `physical.yaml`. Elle décrit cet essai à basse vitesse ; elle ne mesure pas
 directement l'angle des roues ni sa répétabilité. Les points intermédiaires
 de la table restent ceux de la calibration précédente.
+
+Sur l'essai gauche `au516-arc60.jcGJqM` (branche `7ada962`), le servo a reçu
+1000 µs sur 0,605 m mesuré par les encodeurs. Le cap a tourné de +71,5° selon
+le SLAM et de +67,9° dans le modèle odométrique précédent. Cela donne un rayon
+équivalent de 0,485 m et un braquage équivalent de +0,3409 rad (+19,53°).
+Le point à 1000 µs et la limite gauche utilisent désormais cette valeur.
 
 ## Extension après les essais du 11 décembre : recul de dégagement
 
@@ -64,7 +70,7 @@ manquant interdit la commande. Le simulateur partage position et yaw LiDAR avec 
 | D = 0,068 m, L = 0,172 m | Mesures documentées. |
 | 1375 ticks/tour | Calibration du 10/12, 6808 ticks / 1,058 m ; répétabilité à confirmer avec référence indépendante. |
 | Neutre = 1451 µs | Table mesurée du 03/12 ; 1500 µs correspond à −0,0297 rad. |
-| Gauche/droite de référence = +0,3246 / −0,2548 rad | Table avant l'essai roulant du 11/12. Le point droit a depuis été recalé à −0,2678 rad. |
+| Gauche/droite de référence = +0,3246 / −0,2548 rad | Table avant les essais roulants du 11/12. Les deux limites ont été recalées à +0,3409 et −0,2678 rad. |
 
 La compensation historique de jeu de 60 µs n'est **pas transférée** : elle
 changerait la signification de la table. Les deux modes utilisent maintenant la

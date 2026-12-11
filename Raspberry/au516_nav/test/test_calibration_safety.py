@@ -53,6 +53,9 @@ def test_shared_physical_values_and_real_simulation_config():
     observed_right = math.atan(v.wheelbase * math.radians(55.4) / .606)
     assert v.max_steer_right == pytest.approx(observed_right, abs=.0001)
     assert calibration().angle(2000) == -v.max_steer_right
+    observed_left = math.atan(v.wheelbase * math.radians(71.5) / .605)
+    assert v.max_steer == pytest.approx(observed_left, abs=.0001)
+    assert calibration().angle(1000) == v.max_steer
     assert p.reverse_needs_map and p.safety_margin == .02 and p.v_max == .3
 
 
