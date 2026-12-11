@@ -6,6 +6,7 @@ points : une liste d'impacts vide ne suffit jamais à certifier l'espace libre.
 """
 
 import math
+from collections import deque
 import numpy as np
 
 
@@ -17,6 +18,7 @@ class ObservedPoints(np.ndarray):
 
     def __array_finalize__(self, source):
         self.observation = getattr(source, 'observation', None)
+        self.forward_observation = getattr(source, 'forward_observation', None)
 
 
 class ScanObservation:
@@ -47,6 +49,15 @@ class ScanObservation:
         dy = xy[:, 1] - self.vehicle.laser_y
         a = np.arctan2(dy, dx)
         return self._covered(a, np.hypot(dx, dy))
+
+    def blind(self, xy):
+        relative = np.asarray(xy) - (self.vehicle.laser_x, self.vehicle.laser_y)
+        angles = np.arctan2(relative[:, 1], relative[:, 0])
+        return ~self._covered(angles, np.zeros(len(angles)))
+
+    def chassis_shadow(self, xy):
+        delta = np.asarray(xy) - (self.vehicle.laser_x, self.vehicle.laser_y)
+        return (delta[:, 0] < -.5 * np.hypot(delta[:, 0], delta[:, 1])) & self.blind(xy)
 
     def _covered(self, angles, distances):
         middle = (self.angles[0] + self.angles[-1]) / 2
@@ -90,6 +101,64 @@ class ScanGate:
         self.last_valid_time = now
         self.good += 1
         return None if self.good >= self.recovery_scans else 'SCAN_RECOVERING'
+
+
+def _rotation(angle):
+    c, s = math.cos(angle), math.sin(angle)
+    return np.array([[c, s], [-s, c]])
+
+
+class _ForwardObservation:
+    def __init__(self, current, pose, earlier):
+        self.current, self.pose, self.earlier = current, pose, earlier
+
+    def observed(self, xy):
+        known = self.current.observed(xy)
+        if known.all():
+            return known
+        blind = ~known & self.current.chassis_shadow(xy)
+        world = xy[blind] @ _rotation(self.pose[2]) + self.pose[:2]
+        if len(world):
+            votes = np.zeros(len(world), dtype=int)
+            for old_pose, observation in self.earlier:
+                previous = (world - old_pose[:2]) @ _rotation(-old_pose[2])
+                votes += observation.observed(previous)
+            known[blind] = votes >= 2
+        return known
+
+
+class ForwardScanHistory:
+    """Deux observations récentes et distinctes pour le balayage latéral avant.
+
+    Le cache complète uniquement le secteur aveugle actuel. Il ne valide ni le
+    recul, ni un point derrière un impact actuel. Les scans sont conservés dans
+    le repère odom continu, jamais dans la carte corrigée par le SLAM.
+    """
+
+    def __init__(self, max_age=3.0, spacing=0.065):
+        self.max_age, self.spacing = max_age, spacing
+        self.samples = deque(maxlen=64)
+
+    def add(self, points, stamp, pose):
+        if pose is None:
+            self.samples.clear()
+            return
+        if self.samples:
+            last_stamp, previous, _ = self.samples[-1]
+            if (stamp <= last_stamp or math.dist(pose[:2], previous[:2]) > .15
+                    or abs(math.remainder(pose[2] - previous[2], math.tau)) > .35):
+                self.samples.clear()
+        while self.samples and stamp - self.samples[0][0] > self.max_age:
+            self.samples.popleft()
+        earlier = []
+        last = pose
+        for _, previous, observation in reversed(self.samples):
+            if math.dist(last[:2], previous[:2]) >= self.spacing:
+                earlier.append((previous, observation))
+                last = previous
+        if len(earlier) >= 2:
+            points.forward_observation = _ForwardObservation(points.observation, pose, earlier)
+        self.samples.append((stamp, pose, points.observation))
 
 
 def coherent_scan(ranges, angle_min, angle_max, increment, range_min, range_max):

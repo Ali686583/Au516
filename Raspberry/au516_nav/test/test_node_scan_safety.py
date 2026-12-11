@@ -15,7 +15,7 @@ import pytest
 SHARE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(SHARE))
 from au516_nav.nav_core import VehicleParams, NavParams, LocalNavigator, DeadEndMemory, scan_to_points
-from au516_nav.nav_core.scan_quality import ScanGate, coherent_scan
+from au516_nav.nav_core.scan_quality import ForwardScanHistory, ScanGate, coherent_scan
 
 
 class ClockTime:
@@ -43,7 +43,7 @@ def node():
                  Twist=lambda: NS(linear=NS(x=0.), angular=NS(z=0.)), String=lambda **kw: NS(**kw))
     exec(compile(ast.Module(body=methods, type_ignores=[]), '<callbacks>', 'exec'), space)
     n = NS(veh=VehicleParams(), p=NavParams(), enabled=True, beam_stride=1,
-           inf_is_free=True, min_coverage=.9, scan_gate=ScanGate(), last_scan_t=None,
+           inf_is_free=True, min_coverage=.9, scan_gate=ScanGate(), forward_history=ForwardScanHistory(), last_scan_t=None,
            last_pose_frame=None, base_frame='base_link', map_frame='map', odom_frame='odom',
            use_map=True, gridmap=None, now=10., commands=[], states=[], diagnostics=[], outputs=[])
     n.memory = DeadEndMemory(.8)

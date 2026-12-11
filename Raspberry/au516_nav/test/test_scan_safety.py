@@ -8,7 +8,7 @@ import pytest
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from au516_nav.nav_core import VehicleParams, NavParams, LocalNavigator
 from au516_nav.nav_core.geometry import scan_to_points, analyse_strips, arc_free, front_clearance, rear_clearance
-from au516_nav.nav_core.scan_quality import ScanGate, coherent_scan
+from au516_nav.nav_core.scan_quality import ForwardScanHistory, ScanGate, coherent_scan
 
 V, P = VehicleParams(), NavParams()
 
@@ -93,3 +93,42 @@ def test_scan_geometry_consistency():
     assert not coherent_scan([], 0., 1., .01, .05, 12.)
     assert not coherent_scan([1.] * 720, -math.pi, math.pi, 0., .05, 12.)
     assert not coherent_scan([1.] * 720, -math.pi, 0., .01, .05, 12.)
+
+
+def test_forward_history_only_covers_blind_area_from_two_recent_distinct_poses():
+    clear = [math.inf] * 720
+    history = ForwardScanHistory()
+    target = np.array([[-.15, .0]])
+    hidden = np.array(clear)
+    hidden[345:375] = np.nan
+    history.add(cloud(clear), 1.0, (0.0, 0.0, 0.0))
+    current = cloud(hidden)
+    history.add(current, 1.1, (.07, 0.0, 0.0))
+    assert current.forward_observation is None
+    history.add(cloud(clear), 1.2, (.10, 0.0, 0.0))
+    current = cloud(hidden)
+    history.add(current, 1.3, (.17, 0.0, 0.0))
+    assert not current.observation.observed(target)[0]
+    assert current.forward_observation.observed(target)[0]
+
+    arc_obstructed = np.array(clear)
+    arc_obstructed[345:375] = .31
+    obstacle = cloud(arc_obstructed)
+    history.add(obstacle, 1.4, (.18, 0.0, 0.0))
+    assert not obstacle.forward_observation.observed(target)[0]
+
+    expired = cloud(hidden)
+    history.add(expired, 5., (.20, 0.0, 0.0))
+    assert expired.forward_observation is None
+
+
+def test_forward_history_does_not_certify_reversing_with_blind_rear():
+    history = ForwardScanHistory()
+    for t, x in [(1., 0.), (1.1, .07)]:
+        history.add(cloud([math.inf]*720), t, (x, 0., 0.))
+    r = np.full(720, np.inf)
+    r[220:500] = np.nan
+    pts = cloud(r)
+    history.add(pts, 1.2, (.14, 0., 0.))
+    assert pts.forward_observation is not None
+    assert arc_free(pts, V, 0., .30, .02, reverse=True) == 0

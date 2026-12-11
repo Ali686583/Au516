@@ -174,6 +174,8 @@ def arc_free(points, vehicle, kappa, horizon, margin, reverse=False, ds=0.03):
     Repère base_link (essieu arrière, x devant). `reverse` : marche arrière sur le même arc.
     """
     obs = getattr(points, 'observation', None)
+    if not reverse:
+        obs = getattr(points, 'forward_observation', None) or obs
     if obs is not None:
         # Vérifier le périmètre balayé, y compris les coins ; une zone masquée
         # n'est pas libérée par l'absence de points. Pas d'extrapolation derrière un impact.

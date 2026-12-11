@@ -34,7 +34,7 @@ from au516_nav.nav_core import (
     differential_wheel_speeds,
     update_dataclass,
 )
-from au516_nav.nav_core.scan_quality import ScanGate, coherent_scan
+from au516_nav.nav_core.scan_quality import ForwardScanHistory, ScanGate, coherent_scan
 from au516_nav.calibration import load_physical
 from ament_index_python.packages import get_package_share_directory
 
@@ -74,6 +74,7 @@ class LocalNavigatorNode(Node):
         self.inf_is_free = dp('scan_inf_is_free', True).value
         self.min_coverage = dp('scan_min_front_coverage', 0.9).value
         self.scan_gate = ScanGate(self.p.scan_timeout, int(dp('scan_recovery_count', 3).value))
+        self.forward_history = ForwardScanHistory()
         if not 0 < self.min_coverage <= 1 or self.scan_gate.recovery_scans < 1:
             raise ValueError('Seuils de qualité LiDAR invalides')
 
@@ -127,9 +128,9 @@ class LocalNavigatorNode(Node):
             quat_to_yaw(o.orientation),
         )
 
-    def lookup_pose(self, stamp):
+    def lookup_pose(self, stamp, frames=None):
         """Pose interpolée, ou dernière pose antérieure si la TF est en transit."""
-        for frame in (self.map_frame, self.odom_frame):
+        for frame in (self.map_frame, self.odom_frame) if frames is None else frames:
             try:
                 try:
                     tf = self.tf_buffer.lookup_transform(frame, self.base_frame, stamp)
@@ -218,6 +219,9 @@ class LocalNavigatorNode(Node):
             self.stop('POSE_STALE')
             return
 
+        _, odom_pose = (frame, pose) if frame == self.odom_frame else self.lookup_pose(stamp, (self.odom_frame,))
+        self.forward_history.add(pts, stamp.nanoseconds * 1e-9, odom_pose)
+
         out = self.nav.step(pts, dt, pose=pose, gridmap=gm, speed_factor=factor)
         self.publish(out, frame, pose, msg.header.stamp)
 
@@ -236,6 +240,7 @@ class LocalNavigatorNode(Node):
     def stop(self, reason):
         self.cmd_pub.publish(Twist())
         self.last_scan_t = None
+        self.forward_history.samples.clear()
         self.nav = LocalNavigator(self.veh, self.p, self.memory)
         self.state_pub.publish(String(data=f'SAFE_STOP: {reason}'))
         self.diagnostic_pub.publish(String(data=json.dumps({'reason': reason, 'v': 0.0})))

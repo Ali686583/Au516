@@ -237,6 +237,9 @@ class LocalNavigator:
         if k_lock is not None:
             kappa, free = k_lock, f_lock
             info['mode'] = 'full_lock'
+            if getattr(points, 'forward_observation', None) is not None:
+                target = info.get('turn_dir', info.get('side_dir', self.theta))
+                self.theta += clamp(target - self.theta, -p.theta_rate * dt, p.theta_rate * dt)
         v, omega, kappa = self.ctrl.compute(
             self.theta, sel.depth, free, narrow, dt, speed_factor, kappa=kappa
         )
@@ -262,10 +265,17 @@ class LocalNavigator:
         td = info.get('turn_dir')
         if td is None or abs(td) < p.wall_turn_min_dir:
             td = info.get('side_dir')
-        if td is None or info.get('front_clear', 10.0) > p.wall_turn_dist:
+        if td is None:
             return None, None
         side = 1.0 if td > 0 else -1.0
         k = side * veh.curvature_limit(side)
+        # Sur un scan réel, engager le virage pendant l'approche lorsque
+        # l'arc est vérifié et que le rayon impose de commencer plus tôt.
+        approach = p.wall_turn_dist
+        if getattr(points, 'forward_observation', None) is not None:
+            approach = max(approach, 1 / abs(k) + veh.front_overhang)
+        if info.get('front_clear', 10.0) > approach:
+            return None, None
         f = arc_free(points, veh, k, p.arc_horizon, p.safety_margin)
         if f >= p.escape_min_free and f > free_now + 0.05:
             return float(k), float(f)
