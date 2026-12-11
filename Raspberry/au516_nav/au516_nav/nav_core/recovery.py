@@ -87,8 +87,10 @@ class ReverseRecovery:
         """Arc le plus long vers l'ouverture, avec priorité au braquage utile."""
         full = self.side * vehicle.curvature_limit(self.side)
         options = [
-            (factor * full, arc_free(points, vehicle, factor * full, self.forward_target,
-                                    params.safety_margin, ds=.02))
+            (factor * full, arc_free(
+                points, vehicle, factor * full, self.forward_target, params.safety_margin,
+                ds=.02, extra_lateral_margin=params.extra_lateral_margin,
+            ))
             for factor in (1., .85, .70, .55)
         ]
         return max(options, key=lambda arc: arc[1])
@@ -137,6 +139,7 @@ class ReverseRecovery:
             return min(map_room(curvature), arc_free(
                 points, vehicle, curvature, .22, params.maneuver_margin, reverse=True, ds=.02,
                 rear_observation=rear_observation,
+                extra_lateral_margin=params.extra_lateral_margin,
             ))
 
         if self.phase == 'BACKUP_WAIT':

@@ -50,7 +50,7 @@ def analyse_strips(points, vehicle, params):
     mid = int(np.argmin(abs(headings)))
     if abs(headings[mid]) < params.heading_step / 2:
         headings[mid] = 0.0
-    half_w = vehicle.width / 2 + params.safety_margin
+    half_w = vehicle.width / 2 + params.safety_margin + params.extra_lateral_margin
     cap = params.lookahead_cap * 2
     H = headings.size
     observation = getattr(points, 'observation', None)
@@ -167,12 +167,16 @@ def arc_margin(points, vehicle, horizon, margin):
     return min(margin, max(0.0, float(gaps[index]) - .005)), [float(x) for x in pts[index]]
 
 
-def arc_free(points, vehicle, kappa, horizon, margin, reverse=False, ds=0.03, rear_observation=None):
+def arc_free(points, vehicle, kappa, horizon, margin, reverse=False, ds=0.03,
+             rear_observation=None, *, extra_lateral_margin=0.0):
     """Distance (m, ≤ horizon) que l'essieu arrière peut parcourir sur l'arc de courbure `kappa`
     avant que l'empreinte de la voiture, élargie de `margin`, ne touche un point du scan.
 
+    Le supplément latéral s’applique à la marge nominale, même en couloir étroit.
+
     Repère base_link (essieu arrière, x devant). `reverse` : marche arrière sur le même arc.
     """
+    lateral_margin = margin + extra_lateral_margin
     obs = getattr(points, 'observation', None)
     if reverse and obs is not None and rear_observation is not None:
         obs = rear_observation
@@ -181,7 +185,7 @@ def arc_free(points, vehicle, kappa, horizon, margin, reverse=False, ds=0.03, re
     if obs is not None:
         # Vérifier le périmètre balayé, y compris les coins ; une zone masquée
         # n'est pas libérée par l'absence de points. Pas d'extrapolation derrière un impact.
-        hw = vehicle.width / 2 + margin
+        hw = vehicle.width / 2 + lateral_margin
         ux = np.linspace(-vehicle.rear_overhang - margin, vehicle.front_overhang + margin,
                          math.ceil((vehicle.length + 2 * margin) / ds) + 1)
         uy = np.linspace(-hw, hw, math.ceil(2 * hw / ds) + 1)
@@ -202,13 +206,15 @@ def arc_free(points, vehicle, kappa, horizon, margin, reverse=False, ds=0.03, re
             horizon = min(horizon, float(bad[0] * ds))
     if points.shape[0] == 0:
         return horizon if obs is not None else 0.0
-    reach = horizon + vehicle.front_overhang + vehicle.width + margin
+    reach = horizon + vehicle.front_overhang + vehicle.width + lateral_margin
     pts = points[np.hypot(points[:, 0], points[:, 1]) < reach]
     if pts.shape[0] == 0:
         return horizon
     # Mur déjà dans la marge (couloir étroit) : la marge se réduit à l'écart actuel, sinon
     # tous les arcs seraient bloqués et la voiture ne pourrait même plus s'écarter du mur.
     margin, _ = arc_margin(pts, vehicle, horizon, margin)
+    if extra_lateral_margin == 0.0:
+        lateral_margin = margin
     s = np.arange(ds, horizon + 1e-9, ds) * (-1.0 if reverse else 1.0)
     if abs(kappa) < 1e-6:
         x, y, yaw = s, np.zeros_like(s), np.zeros_like(s)
@@ -221,7 +227,7 @@ def arc_free(points, vehicle, kappa, horizon, margin, reverse=False, ds=0.03, re
     inside = (
         (u > -vehicle.rear_overhang - margin)
         & (u < vehicle.front_overhang + margin)
-        & (np.abs(v) < vehicle.width / 2 + margin)
+        & (np.abs(v) < vehicle.width / 2 + lateral_margin)
     ).any(axis=1)
     hit = np.nonzero(inside)[0]
     return float(horizon if hit.size == 0 else hit[0] * ds)

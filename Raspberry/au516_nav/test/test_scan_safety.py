@@ -166,16 +166,26 @@ def test_prioritizes_open_arc_but_keeps_heading_when_similarly_clear(monkeypatch
     points = cloud([math.inf]*720)
     import au516_nav.nav_core.navigator as navigator
 
-    def measured_arc(_points, _vehicle, curvature, _horizon, _margin):
+    def measured_arc(_points, _vehicle, curvature, _horizon, _margin, *, extra_lateral_margin=0.0):
         return .85 if curvature < -.9 else .83
 
     monkeypatch.setattr(navigator, 'arc_free', measured_arc)
     kappa, free = nav._choose_arc(points, -.5)
     assert abs(kappa) <= .22 * V.curvature_limit(1) and free == .83
 
-    def blocked_forward(_points, _vehicle, curvature, _horizon, _margin):
+    def blocked_forward(_points, _vehicle, curvature, _horizon, _margin, **_kwargs):
         return .90 if curvature < -.9 else .20
 
     monkeypatch.setattr(navigator, 'arc_free', blocked_forward)
     kappa, free = nav._choose_arc(points, 0.)
     assert kappa < -.9 and free == .90
+
+
+def test_extra_arc_margin_checks_both_sides_in_forward_and_reverse():
+    near_side = V.width / 2 + .04
+    for reverse in (False, True):
+        for side in (-1, 1):
+            points = np.array([[.10, side * near_side]])
+            assert arc_free(points, V, 0., .18, .02, reverse=reverse) == .18
+            assert arc_free(points, V, 0., .18, .02, reverse=reverse,
+                            extra_lateral_margin=.03) == 0.

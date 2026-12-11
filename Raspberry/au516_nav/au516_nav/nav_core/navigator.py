@@ -169,6 +169,7 @@ class LocalNavigator:
         info = {
             'safety_margin': p.safety_margin,
             'maneuver_margin': p.maneuver_margin,
+            'extra_lateral_margin': p.extra_lateral_margin,
             'front_clear': fc,
             'rear_clear': rc,
             'left_space': float(strips.left[mid]),
@@ -293,7 +294,10 @@ class LocalNavigator:
             if deep < .5:
                 return None
             kappa = math.copysign(self.veh.curvature_limit(side), side)
-            room = arc_free(points, self.veh, kappa, maneuver.forward_required, self.p.safety_margin)
+            room = arc_free(
+                points, self.veh, kappa, maneuver.forward_required, self.p.safety_margin,
+                extra_lateral_margin=self.p.extra_lateral_margin,
+            )
             if (room >= maneuver.forward_required and front >= forward_stop_distance(self.p.v_narrow)) or not maneuver.start(side, odom_pose):
                 return None
 
@@ -340,7 +344,8 @@ class LocalNavigator:
         target = side * veh.curvature_limit(side)
         if side * curvature >= abs(target) * .85:
             return curvature, free
-        room = arc_free(points, veh, target, p.arc_horizon, p.safety_margin)
+        room = arc_free(points, veh, target, p.arc_horizon, p.safety_margin,
+                        extra_lateral_margin=p.extra_lateral_margin)
         if room >= .32 and room + .15 >= free:
             info['mode'] = 'continue_turn'
             return target, room
@@ -365,7 +370,8 @@ class LocalNavigator:
             approach = max(approach, 1 / abs(k) + veh.front_overhang)
         if info.get('front_clear', 10.0) > approach:
             return None, None
-        f = arc_free(points, veh, k, p.arc_horizon, p.safety_margin)
+        f = arc_free(points, veh, k, p.arc_horizon, p.safety_margin,
+                     extra_lateral_margin=p.extra_lateral_margin)
         if f >= p.escape_min_free and f > free_now + 0.05:
             return float(k), float(f)
         return None, None
@@ -375,14 +381,16 @@ class LocalNavigator:
         la courbure atteignable qui avance le plus loin, au plus près de celle voulue."""
         p, veh = self.p, self.veh
         kd = self.ctrl.kappa_for(self.theta if theta is None else theta)
-        free = arc_free(points, veh, kd, p.arc_horizon, p.safety_margin)
+        free = arc_free(points, veh, kd, p.arc_horizon, p.safety_margin,
+                        extra_lateral_margin=p.extra_lateral_margin)
         if getattr(points, 'observation', None) is not None:
             return self._choose_observed_arc(points, kd, free)
         if free >= p.arc_horizon:
             return kd, free
         best = (free - p.arc_w_dev * 0.0, kd, free)
         for kc in np.linspace(-veh.curvature_limit(-1), veh.curvature_limit(1), 15):
-            fc = arc_free(points, veh, kc, p.arc_horizon, p.safety_margin)
+            fc = arc_free(points, veh, kc, p.arc_horizon, p.safety_margin,
+                          extra_lateral_margin=p.extra_lateral_margin)
             sc = fc - p.arc_w_dev * abs(kc - kd)
             if sc > best[0] + 0.02:
                 best = (sc, float(kc), fc)
@@ -405,7 +413,8 @@ class LocalNavigator:
         candidates = [0., clamp(self.last_kappa, -right, left), *np.linspace(-right, left, 15)]
         for candidate in candidates:
             candidate = float(candidate)
-            free = arc_free(points, veh, candidate, p.arc_horizon, p.safety_margin)
+            free = arc_free(points, veh, candidate, p.arc_horizon, p.safety_margin,
+                            extra_lateral_margin=p.extra_lateral_margin)
             score = rank(candidate, free)
             if score > best[0] + .005:
                 best = (score, candidate, free)
@@ -470,7 +479,8 @@ class LocalNavigator:
             if q.deadend < 0.5 and abs(q.direction) < math.radians(60):
                 k = self.ctrl.kappa_for(q.direction)
                 need = min(self.p.arc_horizon, self.p.resume_min_free)
-                if arc_free(points, self.veh, k, self.p.arc_horizon, self.p.safety_margin) >= need:
+                if arc_free(points, self.veh, k, self.p.arc_horizon, self.p.safety_margin,
+                            extra_lateral_margin=self.p.extra_lateral_margin) >= need:
                     self.theta = q.direction
                     return True
         return False
@@ -484,7 +494,8 @@ class LocalNavigator:
 
         def room(delta):
             k = math.tan(delta) / veh.wheelbase
-            scan = arc_free(points, veh, k, 0.3, p.maneuver_margin, reverse=True)
+            scan = arc_free(points, veh, k, 0.3, p.maneuver_margin, reverse=True,
+                            extra_lateral_margin=p.extra_lateral_margin)
             return min(scan, self._reverse_map_room(k), 0.3)
 
         r0 = room(planned)
@@ -555,7 +566,8 @@ class LocalNavigator:
                     points, veh, rear=True, side=math.copysign(1.0, delta), margin=p.corner_margin
                 )
             k_rev = math.tan(delta) / veh.wheelbase
-            room = arc_free(points, veh, k_rev, 0.3, p.maneuver_margin, reverse=True)
+            room = arc_free(points, veh, k_rev, 0.3, p.maneuver_margin, reverse=True,
+                            extra_lateral_margin=p.extra_lateral_margin)
             map_room = self._reverse_map_room(k_rev)
             info['reverse_map_room'] = map_room
             if (
@@ -577,7 +589,8 @@ class LocalNavigator:
                 q for q in passages if abs(q.direction) < math.radians(40) and q.deadend < 0.5
             ]
             k_fwd = math.tan(delta) / veh.wheelbase
-            room = arc_free(points, veh, k_fwd, 0.3, p.maneuver_margin)
+            room = arc_free(points, veh, k_fwd, 0.3, p.maneuver_margin,
+                            extra_lateral_margin=p.extra_lateral_margin)
             if self._can_resume(points, passages):
                 self.state = DRIVE
                 self.ctrl.reset()
