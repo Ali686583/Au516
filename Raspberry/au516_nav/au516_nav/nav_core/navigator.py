@@ -10,6 +10,7 @@ import numpy as np
 from .geometry import analyse_strips, arc_free, arc_margin, front_clearance, rear_clearance
 from .control import SpeedController, clamp
 from .recovery import RearMapObservation, ReverseRecovery
+from .lap_guard import forward_stop_distance
 
 DRIVE, STOPPING, TURN_REVERSE, TURN_FORWARD, STOPPED = (
     'DRIVE',
@@ -281,6 +282,10 @@ class LocalNavigator:
                 points.observation, self.gridmap, self.pose, points.forward_observation)
         if maneuver.phase is None:
             side = info.get('turn_dir', 0.)
+            if abs(side) < math.radians(30):
+                # La bande la plus profonde peut courir en diagonale devant
+                # un mur ; vérifier aussi l'ouverture réellement latérale.
+                side = info.get('side_dir', 0.)
             if not (.0 < front <= .23 and abs(side) >= math.radians(30) and odom_pose is not None
                     and map_room is not None):
                 return None
@@ -289,13 +294,14 @@ class LocalNavigator:
                 return None
             kappa = math.copysign(self.veh.curvature_limit(side), side)
             room = arc_free(points, self.veh, kappa, maneuver.forward_required, self.p.safety_margin)
-            if room >= maneuver.forward_required or not maneuver.start(side, odom_pose):
+            if (room >= maneuver.forward_required and front >= forward_stop_distance(self.p.v_narrow)) or not maneuver.start(side, odom_pose):
                 return None
 
         rear_observation = (
             RearMapObservation(points.observation, self.gridmap, self.pose) if map_room is not None else None
         )
-        outcome = maneuver.step(points, self.veh, self.p, odom_pose, dt, map_room, rear_observation)
+        outcome = maneuver.step(points, self.veh, self.p, odom_pose, dt, map_room, rear_observation,
+                                forward_allowed=front >= forward_stop_distance(self.p.v_narrow))
         self.ctrl.reset()
         if outcome.state == 'BACKUP_RESUME':
             self.theta = math.copysign(max(abs(self.theta), math.radians(20)), outcome.curvature)

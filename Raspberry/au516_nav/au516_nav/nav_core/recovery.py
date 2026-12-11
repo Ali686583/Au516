@@ -95,7 +95,8 @@ class ReverseRecovery:
         self.reason, self.phase = reason, 'BACKUP_BLOCKED'
         return RecoveryCommand(self.phase, reason)
 
-    def step(self, points, vehicle, params, odom_pose, dt, map_room, rear_observation=None):
+    def step(self, points, vehicle, params, odom_pose, dt, map_room, rear_observation=None,
+             forward_allowed=True):
         if self.phase == 'BACKUP_BLOCKED':
             return RecoveryCommand(self.phase, self.reason)
         if odom_pose is None or self.previous is None or map_room is None:
@@ -144,7 +145,7 @@ class ReverseRecovery:
             curved_room = reverse_room(countersteer)
             straight_room = reverse_room(0.0)
             rear_available = max(curved_room, straight_room)
-            if (front_room >= self.forward_target
+            if forward_allowed and (front_room >= self.forward_target
                     or (front_room >= self.forward_required and (reached_limit or rear_available < self.rear_required))):
                 self.phase = None
                 self.departure = odom_pose[:2]

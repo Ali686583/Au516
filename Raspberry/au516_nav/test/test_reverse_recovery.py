@@ -3,6 +3,7 @@
 import math
 from pathlib import Path
 import sys
+from types import SimpleNamespace
 
 import numpy as np
 import pytest
@@ -137,6 +138,26 @@ def test_node_transition_needs_fresh_map_and_stops_if_it_disappears():
     assert result.v < 0 and result.info['backup_rear_free'] >= .12
     result = nav.step(points, .1, pose=odom, gridmap=grid, odom_pose=odom)
     assert result.v == 0 and result.info['reason'] == 'BACKUP_NEEDS_POSE_AND_MAP'
+
+
+def test_recovery_can_aim_for_side_opening_when_best_strip_is_near_straight():
+    nav = LocalNavigator(V, P)
+    nav.pose = (0., 0., 0.)
+    nav.gridmap = GridMap(np.zeros((80, 80)).ravel(), 80, 80, .025, -1., -1.)
+    scan = wall_ahead(.43)
+    strips = SimpleNamespace(headings=np.array([-.8, -.35, 0.]), depth=np.array([.8, 1.77, .14]))
+    result = nav._recovery_command(scan, .07, strips, {'turn_dir': -.35, 'side_dir': -.8}, .1,
+                                   (0., 0., 0.), True)
+    assert result is not None and result.state == 'BACKUP_WAIT' and result.v == 0.
+    assert nav.recovery.side == -1.
+
+
+def test_clear_side_arc_does_not_end_recovery_while_forward_is_still_blocked():
+    maneuver = ReverseRecovery()
+    maneuver.start(-1., (0., 0., 0.))
+    outcome = maneuver.step(wall_ahead(.90), V, P, (0., 0., 0.), .4, lambda _: .22,
+                            forward_allowed=False)
+    assert outcome.state == 'BACKUP' and outcome.speed < 0.
 
 
 def test_reuses_known_free_map_for_blind_rear_only():
