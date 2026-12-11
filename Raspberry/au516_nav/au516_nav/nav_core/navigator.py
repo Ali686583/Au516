@@ -304,7 +304,8 @@ class LocalNavigator:
         else:
             self.turn_commit = None
         info.update(reason=outcome.reason, backup_rear_free=outcome.rear_free,
-                    backup_distance=maneuver.distance, kappa=outcome.curvature)
+                    backup_forward_free=outcome.forward_free, backup_distance=maneuver.distance,
+                    kappa=outcome.curvature)
         return NavOutput(outcome.speed, outcome.speed * outcome.curvature, self.theta, outcome.state, info=info)
 
     def _continue_turn(self, points, curvature, free, info, odom_pose):

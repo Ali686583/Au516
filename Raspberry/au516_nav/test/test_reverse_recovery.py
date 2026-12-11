@@ -100,6 +100,31 @@ def test_distance_limit_pauses_then_allows_only_verified_forward_resume():
     assert resumed.reason == 'BACKUP_FOUND_FORWARD_ARC' and resumed.speed == 0
 
 
+def test_uses_extra_reverse_distance_only_while_it_has_verified_room(monkeypatch):
+    import au516_nav.nav_core.recovery as recovery_module
+    observed_forward = .37
+
+    def measured_arc(_pts, _vehicle, _curvature, horizon, _margin, reverse=False, **_kw):
+        return horizon if reverse else min(horizon, observed_forward)
+
+    monkeypatch.setattr(recovery_module, 'arc_free', measured_arc)
+    points = wall_ahead()
+    maneuver = ReverseRecovery()
+    maneuver.start(-1., (0., 0., 0.))
+    assert step(maneuver, points, dt=.4).speed < 0  # .37 m est utilisable, mais le recul reste possible
+    maneuver.interrupt()
+    assert step(maneuver, points, (-.01, 0., 0.)).speed == 0
+    assert maneuver.distance == pytest.approx(.01)  # limite conservée après la pause
+    result = step(maneuver, points, (-.01, 0., 0.), dt=.4, room=lambda _: 0.)
+    assert result.state == 'BACKUP_RESUME' and result.forward_free == .37 and result.speed == 0
+
+    observed_forward = .50
+    maneuver = ReverseRecovery()
+    maneuver.start(-1., (0., 0., 0.))
+    result = step(maneuver, points, dt=.4)
+    assert result.state == 'BACKUP_RESUME' and result.forward_free == .46
+
+
 def test_node_transition_needs_fresh_map_and_stops_if_it_disappears():
     nav = LocalNavigator(V, P)
     points = wall_ahead(.45)

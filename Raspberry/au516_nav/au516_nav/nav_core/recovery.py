@@ -15,6 +15,7 @@ class RecoveryCommand:
     speed: float = 0.0
     curvature: float = 0.0
     rear_free: float = 0.0
+    forward_free: float = 0.0
 
 
 class RearMapObservation:
@@ -46,6 +47,7 @@ class ReverseRecovery:
     stop_time = .40
     max_duration = 5.0
     forward_required = .32
+    forward_target = .46
     rear_required = .08
     normal_speed_clearance = .12
 
@@ -56,6 +58,7 @@ class ReverseRecovery:
         self.side = self.reverse_curvature = 0.0
         self.reason = ''
         self.departure = None
+        self.interrupted_reversing = False
 
     def reset_if_progressed(self, pose):
         if self.departure is not None and pose is not None and math.dist(pose[:2], self.departure) > .35:
@@ -68,7 +71,25 @@ class ReverseRecovery:
         self.elapsed = self.phase_time = self.distance = self.step_start = 0.0
         self.previous = pose
         self.side = math.copysign(1.0, direction)
+        self.interrupted_reversing = False
         return True
+
+    def interrupt(self):
+        """Suspend la marche arrière sans effacer la distance déjà parcourue."""
+        if self.phase == 'BACKUP':
+            self.interrupted_reversing = True
+            self.phase = 'BACKUP_WAIT'
+            self.phase_time = 0.0
+
+    def forward_options(self, points, vehicle, params):
+        """Arc le plus long vers l'ouverture, avec priorité au braquage utile."""
+        full = self.side * vehicle.curvature_limit(self.side)
+        options = [
+            (factor * full, arc_free(points, vehicle, factor * full, self.forward_target,
+                                    params.safety_margin, ds=.02))
+            for factor in (1., .85, .70, .55)
+        ]
+        return max(options, key=lambda arc: arc[1])
 
     def stop(self, reason):
         self.reason, self.phase = reason, 'BACKUP_BLOCKED'
@@ -88,11 +109,12 @@ class ReverseRecovery:
         self.phase_time += dt
         if self.phase == 'BACKUP_WAIT' and math.hypot(dx, dy) > .004:
             self.phase_time = 0.0
-        if self.phase == 'BACKUP':
+        if self.phase == 'BACKUP' or self.interrupted_reversing:
             backwards = -(dx * math.cos(yaw) + dy * math.sin(yaw))
             if backwards < -.01:
                 return self.stop('BACKUP_WRONG_DIRECTION')
             self.distance += math.hypot(dx, dy)
+            self.interrupted_reversing = False
         reached_limit = self.elapsed >= self.max_duration or self.distance >= self.max_distance
         if self.elapsed > self.max_duration + 1.0:
             return self.stop('BACKUP_LIMIT')
@@ -100,18 +122,8 @@ class ReverseRecovery:
             self.phase, self.phase_time = 'BACKUP_WAIT', 0.0
             return RecoveryCommand(self.phase, 'BACKUP_RECHECK_LIMIT')
 
-        forward = self.side * vehicle.curvature_limit(self.side)
         if self.phase == 'BACKUP_WAIT' and self.phase_time < self.stop_time:
             return RecoveryCommand(self.phase, 'BACKUP_SETTLING')
-        if self.phase == 'BACKUP_WAIT' and arc_free(
-            points, vehicle, forward, self.forward_required, params.safety_margin
-        ) >= self.forward_required:
-            self.phase = None
-            self.departure = odom_pose[:2]
-            return RecoveryCommand('BACKUP_RESUME', 'BACKUP_FOUND_FORWARD_ARC', curvature=forward)
-        if reached_limit:
-            return self.stop('BACKUP_LIMIT')
-
         if self.phase == 'BACKUP' and self.distance - self.step_start >= self.step_distance:
             self.phase, self.phase_time = 'BACKUP_WAIT', 0.0
             return RecoveryCommand(self.phase, 'BACKUP_RECHECK')
@@ -125,11 +137,21 @@ class ReverseRecovery:
             ))
 
         if self.phase == 'BACKUP_WAIT':
+            forward, front_room = self.forward_options(points, vehicle, params)
             # Braquer du côté opposé durant le recul fait pivoter le nez vers
             # l'ouverture. Garder les roues droites si ce balayage est trop court.
             countersteer = -.65 * self.side * vehicle.curvature_limit(-self.side)
             curved_room = reverse_room(countersteer)
             straight_room = reverse_room(0.0)
+            rear_available = max(curved_room, straight_room)
+            if (front_room >= self.forward_target
+                    or (front_room >= self.forward_required and (reached_limit or rear_available < self.rear_required))):
+                self.phase = None
+                self.departure = odom_pose[:2]
+                return RecoveryCommand('BACKUP_RESUME', 'BACKUP_FOUND_FORWARD_ARC', curvature=forward,
+                                       forward_free=front_room)
+            if reached_limit:
+                return self.stop('BACKUP_LIMIT')
             self.reverse_curvature = countersteer if (
                 curved_room >= self.normal_speed_clearance
                 or (curved_room >= self.rear_required and curved_room >= straight_room)

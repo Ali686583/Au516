@@ -24,9 +24,13 @@ Le point à 1000 µs et la limite gauche utilisent désormais cette valeur.
 permet au navigateur de se dégager devant un mur si une ouverture latérale est
 visible et que l'arc avant vers cette ouverture est trop court. Le robot marque
 un arrêt, puis recule à 0,06 m/s par étapes de 8 cm mesurées par l'odométrie.
-Il recalcule un arc avant à chaque pause et reprend à zéro lorsque cet arc atteint
-32 cm de dégagement. La manœuvre est bornée à 20 cm et 5 secondes. Un nouveau recul
-exige au moins 35 cm de progression après la reprise.
+Il recalcule plusieurs arcs avant vers l'ouverture à chaque pause. Il cherche
+46 cm de dégagement tant qu'un recul vérifié reste possible. Si le recul atteint
+sa limite, ou si l'arrière n'est plus confirmé, la reprise reste possible à
+l'arrêt à partir de 32 cm de dégagement. La marche arrière est bornée à 20 cm
+et 5 secondes avant une dernière vérification immobile. Un nouveau recul exige
+au moins 35 cm de progression après la reprise. Une brève perte de pose suspend
+le mouvement et conserve la distance de recul déjà comptabilisée.
 
 Un recul exige une carte récente et au moins 8 cm de dégagement confirmé. Dans
 l'ombre arrière du châssis, le contrôle peut utiliser les seules cellules déjà

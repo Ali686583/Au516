@@ -245,7 +245,11 @@ class LocalNavigatorNode(Node):
         self.cmd_pub.publish(Twist())
         self.last_scan_t = None
         self.forward_history.samples.clear()
+        recovery = self.nav.recovery
         self.nav = LocalNavigator(self.veh, self.p, self.memory)
+        if reason == 'POSE_STALE' or reason.startswith('SCAN_RECOVERING:'):
+            recovery.interrupt()
+            self.nav.recovery = recovery
         self.state_pub.publish(String(data=f'SAFE_STOP: {reason}'))
         self.diagnostic_pub.publish(String(data=json.dumps({'reason': reason, 'v': 0.0})))
         self.get_logger().warn(f'Arrêt de sécurité : {reason}', throttle_duration_sec=2.0)
