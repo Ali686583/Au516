@@ -34,7 +34,7 @@ def node():
     tree = ast.parse((SHARE/'au516_nav/local_navigator.py').read_text(encoding='utf-8'))
     cls = next(n for n in tree.body if isinstance(n, ast.ClassDef))
     methods = [n for n in cls.body if isinstance(n, ast.FunctionDef) and n.name in
-               ('scan_cb', 'watchdog', 'stop', 'enable_cb')]
+               ('scan_cb', 'watchdog', 'stop', 'enable_cb', 'lookup_pose')]
     space = dict(math=math, json=json, Time=ClockTime, replace=replace,
                  LocalNavigator=LocalNavigator, coherent_scan=coherent_scan,
                  scan_to_points=scan_to_points, quat_to_yaw=lambda q: q.yaw,
@@ -55,11 +55,30 @@ def node():
     n.diagnostic_pub = NS(publish=n.diagnostics.append)
     n.tf_buffer = NS(lookup_transform=lambda *a: NS(transform=NS(
         translation=NS(x=.22, y=0.), rotation=NS(yaw=math.pi))))
-    n.lookup_pose = lambda stamp: ('odom', (0., 0., 0.))
     n.publish = lambda *a: n.outputs.append(a[0])
     for m in methods:
         setattr(n, m.name, MethodType(space[m.name], n))
+    n.lookup_pose_with_tf = n.lookup_pose
+    n.lookup_pose = lambda stamp: ('odom', (0., 0., 0.))
     return n
+
+
+@pytest.mark.parametrize('lag,accepted', [(0.019, True), (0.051, False), (-0.001, False)])
+def test_pose_fallback_is_bounded_and_never_uses_future_tf(lag, accepted):
+    n = node()
+    n.pose_fallback_max_age = .05
+
+    def lookup(frame, _base, stamp):
+        if frame == 'map':
+            raise LookupError()
+        if stamp.nanoseconds:
+            raise TimeoutError()
+        return NS(header=NS(stamp=10. - lag), transform=NS(
+            translation=NS(x=1., y=2.), rotation=NS(yaw=0.)))
+
+    n.tf_buffer.lookup_transform = lookup
+    frame, pose = n.lookup_pose_with_tf(ClockTime(10.))
+    assert (frame, pose) == (('odom', (1., 2., 0.)) if accepted else (None, None))
 
 
 def scan(t=10., fill=math.inf):

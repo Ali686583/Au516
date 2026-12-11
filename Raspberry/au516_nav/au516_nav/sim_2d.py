@@ -93,14 +93,14 @@ class Sim2D(Node):
                 self.get_logger().error('COLLISION !')
             self.collided = True
         self.coll_pub.publish(Bool(data=self.collided))
-        self.publish_odom(v, v * math.tan(self.delta) / self.veh.wheelbase)
+        stamp = self.get_clock().now().to_msg()
+        self.publish_odom(v, v * math.tan(self.delta) / self.veh.wheelbase, stamp)
         self.scan_acc += self.dt
         if self.scan_acc >= self.scan_period:
             self.scan_acc = 0.0
-            self.publish_scan()
+            self.publish_scan(stamp)
 
-    def publish_odom(self, v, omega):
-        stamp = self.get_clock().now().to_msg()
+    def publish_odom(self, v, omega, stamp):
         x, y, yaw = self.odom
         od = Odometry()
         od.header.stamp, od.header.frame_id, od.child_frame_id = stamp, 'odom', 'base_link'
@@ -116,13 +116,13 @@ class Sim2D(Node):
         tf.transform.rotation.z, tf.transform.rotation.w = math.sin(yaw / 2), math.cos(yaw / 2)
         self.tf.sendTransform(tf)
 
-    def publish_scan(self):
+    def publish_scan(self, stamp):
         lx, ly, lyaw = self.car.laser_pose()
         r, amin, inc = self.world.raycast(
             lx, ly, lyaw, n_beams=self.beams, noise=self.noise, rng=self.rng
         )
         msg = LaserScan()
-        msg.header.stamp, msg.header.frame_id = self.get_clock().now().to_msg(), 'laser'
+        msg.header.stamp, msg.header.frame_id = stamp, 'laser'
         msg.angle_min, msg.angle_increment = amin, inc
         msg.angle_max = amin + inc * (self.beams - 1)
         msg.range_min, msg.range_max = 0.05, 12.0

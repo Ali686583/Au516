@@ -68,8 +68,9 @@ class LocalNavigatorNode(Node):
         self.use_map = dp('use_map', True).value
         self.enabled = dp('autostart', False).value
         self.beam_stride = int(dp('beam_stride', 1).value)  # sous-échantillonnage si CPU limité
-        if self.beam_stride < 1:
-            raise ValueError('beam_stride doit être >= 1')
+        self.pose_fallback_max_age = dp('pose_fallback_max_age', 0.05).value
+        if self.beam_stride < 1 or not 0 <= self.pose_fallback_max_age <= self.p.pose_timeout:
+            raise ValueError('Sous-échantillonnage ou tolérance de pose invalide')
         self.inf_is_free = dp('scan_inf_is_free', True).value
         self.min_coverage = dp('scan_min_front_coverage', 0.9).value
         self.scan_gate = ScanGate(self.p.scan_timeout, int(dp('scan_recovery_count', 3).value))
@@ -127,15 +128,25 @@ class LocalNavigatorNode(Node):
         )
 
     def lookup_pose(self, stamp):
-        """Pose dans map (SLAM) si disponible, sinon dans odom (mode dégradé)."""
+        """Pose interpolée, ou dernière pose antérieure si la TF est en transit."""
         for frame in (self.map_frame, self.odom_frame):
             try:
-                tf = self.tf_buffer.lookup_transform(frame, self.base_frame, stamp)
+                try:
+                    tf = self.tf_buffer.lookup_transform(frame, self.base_frame, stamp)
+                except tf2_ros.ExtrapolationException:
+                    # Les topics TF et scan sont indépendants. Une TF légèrement
+                    # antérieure est exploitable même si la suivante est en transit.
+                    tf = self.tf_buffer.lookup_transform(frame, self.base_frame, Time())
+                    lag = (stamp - Time.from_msg(tf.header.stamp)).nanoseconds * 1e-9
+                    if not 0 <= lag <= self.pose_fallback_max_age:
+                        continue
                 age = (stamp - Time.from_msg(tf.header.stamp)).nanoseconds * 1e-9
                 if age < -0.05 or age > self.p.pose_timeout:
                     continue
                 t, q = tf.transform.translation, tf.transform.rotation
-                return frame, (t.x, t.y, quat_to_yaw(q))
+                pose = (t.x, t.y, quat_to_yaw(q))
+                if all(math.isfinite(value) for value in pose):
+                    return frame, pose
             except (
                 tf2_ros.LookupException,
                 tf2_ros.ConnectivityException,
@@ -361,7 +372,8 @@ def main():
     except KeyboardInterrupt:
         pass
     finally:
-        node.cmd_pub.publish(Twist())
+        if rclpy.ok():
+            node.cmd_pub.publish(Twist())
         node.destroy_node()
         if rclpy.ok():
             rclpy.shutdown()
