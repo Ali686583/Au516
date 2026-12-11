@@ -295,3 +295,56 @@ def test_rearms_after_net_forward_progress_even_below_old_fixed_threshold():
     assert not maneuver.start(1., (.16, 0., 0.))
     maneuver.reset_if_progressed((.32, 0., 0.))
     assert maneuver.start(1., (.32, 0., 0.))
+
+
+def test_slow_reverse_reaches_distance_limit_even_after_five_seconds():
+    maneuver = ReverseRecovery()
+    maneuver.start(1., (0., 0., 0.))
+    cloud = wall_ahead()
+    x = 0.
+    speeds = []
+    for _ in range(100):
+        output = maneuver.step(cloud, V, P, (x, 0., 0.), .1, lambda _: .08,
+                               forward_allowed=False)
+        speeds.append(output.speed)
+        x += output.speed * .1
+        if output.state == 'BACKUP_BLOCKED':
+            break
+    assert any(speed < 0. for speed in speeds[50:])
+    assert output.reason == 'BACKUP_DISTANCE_LIMIT'
+    assert .20 <= -x <= .204
+    assert output.speed == 0.
+
+
+def test_stalled_reverse_stops_after_prior_progress():
+    maneuver = ReverseRecovery()
+    maneuver.start(1., (0., 0., 0.))
+    cloud = wall_ahead()
+    assert step(maneuver, cloud, dt=.4).speed < 0.
+    for i in range(1, 5):
+        assert step(maneuver, cloud, (-i * .005, 0., 0.)).speed < 0.
+    for _ in range(16):
+        output = step(maneuver, cloud, (-.020, 0., 0.))
+    assert output.reason == 'BACKUP_NO_ODOM_PROGRESS'
+    assert output.speed == 0.
+
+
+def test_reverse_counts_coasting_before_the_next_distance_check():
+    maneuver = ReverseRecovery()
+    maneuver.start(1., (0., 0., 0.))
+    cloud = wall_ahead()
+    assert step(maneuver, cloud, dt=.4).speed < 0.
+    assert step(maneuver, cloud, (-.081, 0., 0.)).reason == 'BACKUP_RECHECK'
+    assert step(maneuver, cloud, (-.087, 0., 0.)).speed == 0.
+    assert step(maneuver, cloud, (-.090, 0., 0.)).speed == 0.
+    assert maneuver.distance == pytest.approx(.090)
+
+
+def test_reverse_aborts_if_robot_keeps_moving_while_commanded_to_stop():
+    maneuver = ReverseRecovery()
+    maneuver.start(1., (0., 0., 0.))
+    cloud = wall_ahead()
+    for i in range(1, 5):
+        output = step(maneuver, cloud, (i * .011, 0., 0.))
+        assert output.speed == 0.
+    assert output.reason == 'BACKUP_FAILED_TO_SETTLE'

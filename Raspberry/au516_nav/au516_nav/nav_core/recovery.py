@@ -47,7 +47,9 @@ class ReverseRecovery:
     step_distance = .08
     max_distance = .20
     stop_time = .40
-    max_duration = 5.0
+    progress_timeout = 1.5
+    progress_min_distance = .012
+    settling_max_drift = .04
     forward_required = .32
     forward_target = .46
     rear_required = .06
@@ -61,7 +63,8 @@ class ReverseRecovery:
 
     def __init__(self):
         self.phase = None
-        self.elapsed = self.phase_time = self.distance = self.step_start = 0.0
+        self.phase_time = self.distance = self.step_start = 0.0
+        self.progress_time = self.progress_distance = self.settling_drift = 0.0
         self.previous = None
         self.side = self.reverse_curvature = 0.0
         self.reason = ''
@@ -137,7 +140,8 @@ class ReverseRecovery:
         if self.phase is not None or self.departure is not None:
             return False
         self.phase = 'BACKUP_WAIT'
-        self.elapsed = self.phase_time = self.distance = self.step_start = 0.0
+        self.phase_time = self.distance = self.step_start = 0.0
+        self.progress_time = self.progress_distance = self.settling_drift = 0.0
         self.previous = pose
         self.side = math.copysign(1.0, direction)
         self.interrupted_reversing = False
@@ -149,7 +153,7 @@ class ReverseRecovery:
         if self.phase == 'BACKUP':
             self.interrupted_reversing = True
             self.phase = 'BACKUP_WAIT'
-            self.phase_time = 0.0
+            self.phase_time = self.settling_drift = 0.0
 
     def forward_options(self, points, vehicle, params):
         """Arc le plus long vers l'ouverture, avec priorité au braquage utile."""
@@ -176,33 +180,41 @@ class ReverseRecovery:
         x, y, yaw = self.previous
         dx, dy = odom_pose[0] - x, odom_pose[1] - y
         self.previous = odom_pose
-        if math.hypot(dx, dy) > .10 or abs(math.remainder(odom_pose[2] - yaw, math.tau)) > .2:
+        movement = math.hypot(dx, dy)
+        if movement > .10 or abs(math.remainder(odom_pose[2] - yaw, math.tau)) > .2:
             return self.stop('BACKUP_ODOM_JUMP')
-        self.elapsed += dt
         self.phase_time += dt
         self._prune_arrival(dt)
-        if self.phase == 'BACKUP_WAIT' and math.hypot(dx, dy) > .004:
+        if self.phase == 'BACKUP_WAIT' and movement > .004:
             self.phase_time = 0.0
+            self.settling_drift += movement
+            if self.settling_drift >= self.settling_max_drift:
+                return self.stop('BACKUP_FAILED_TO_SETTLE')
+
         if self.phase == 'BACKUP' or self.interrupted_reversing:
             backwards = -(dx * math.cos(yaw) + dy * math.sin(yaw))
             if backwards < -.01:
                 return self.stop('BACKUP_WRONG_DIRECTION')
-            self.distance += math.hypot(dx, dy)
-            self.interrupted_reversing = False
-        reached_limit = self.elapsed >= self.max_duration or self.distance >= self.max_distance
-        if self.elapsed > self.max_duration + 1.0:
-            return self.stop('BACKUP_LIMIT')
-        if reached_limit and self.phase == 'BACKUP':
-            self.phase, self.phase_time = 'BACKUP_WAIT', 0.0
-            return RecoveryCommand(self.phase, 'BACKUP_RECHECK_LIMIT')
+            if backwards > 0.:
+                self.distance += movement
+            if self.phase == 'BACKUP':
+                self.progress_time += dt
+                self.progress_distance += backwards
+                if self.progress_distance >= self.progress_min_distance:
+                    self.progress_time = self.progress_distance = 0.0
+                elif self.progress_time >= self.progress_timeout:
+                    return self.stop('BACKUP_NO_ODOM_PROGRESS')
 
+        reached_limit = self.distance >= self.max_distance
+        if self.phase == 'BACKUP':
+            if reached_limit:
+                self.interrupt()
+                return RecoveryCommand(self.phase, 'BACKUP_RECHECK_LIMIT')
+            if self.distance - self.step_start >= self.step_distance:
+                self.interrupt()
+                return RecoveryCommand(self.phase, 'BACKUP_RECHECK')
         if self.phase == 'BACKUP_WAIT' and self.phase_time < self.stop_time:
             return RecoveryCommand(self.phase, 'BACKUP_SETTLING')
-        if self.phase == 'BACKUP' and self.distance - self.step_start >= self.step_distance:
-            self.phase, self.phase_time = 'BACKUP_WAIT', 0.0
-            return RecoveryCommand(self.phase, 'BACKUP_RECHECK')
-        if self.phase == 'BACKUP' and self.phase_time > 1.5 and self.distance - self.step_start < .012:
-            return self.stop('BACKUP_NO_ODOM_PROGRESS')
 
         def reverse_room(curvature):
             return min(map_room(curvature), arc_free(
@@ -252,8 +264,10 @@ class ReverseRecovery:
                 return RecoveryCommand('BACKUP_RESUME', 'BACKUP_FOUND_FORWARD_ARC', curvature=forward,
                                        forward_free=front_room)
             if reached_limit:
-                return self.stop('BACKUP_LIMIT')
+                return self.stop('BACKUP_DISTANCE_LIMIT')
             self.reverse_curvature = curvature
+            self.interrupted_reversing = False
+            self.progress_time = self.progress_distance = 0.0
             self.phase, self.phase_time, self.step_start = 'BACKUP', 0.0, self.distance
         room = reverse_room(self.reverse_curvature)
         if room < self.rear_required:
