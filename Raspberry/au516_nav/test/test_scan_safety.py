@@ -148,3 +148,23 @@ def test_keeps_turn_while_arc_is_observed_but_releases_after_heading_change():
     unknown = cloud([math.nan]*720)
     assert nav._continue_turn(unknown, -.25, .10, continuation, (.45, -.1, -.68)) == (-.25, .10)
     assert nav._continue_turn(points, -.25, .50, continuation, (.55, -.2, -1.2)) == (-.25, .50)
+
+
+def test_prioritizes_open_arc_but_keeps_heading_when_similarly_clear(monkeypatch):
+    nav = LocalNavigator(V, P)
+    points = cloud([math.inf]*720)
+    import au516_nav.nav_core.navigator as navigator
+
+    def measured_arc(_points, _vehicle, curvature, _horizon, _margin):
+        return .85 if curvature < -.9 else .83
+
+    monkeypatch.setattr(navigator, 'arc_free', measured_arc)
+    kappa, free = nav._choose_arc(points, -.5)
+    assert abs(kappa) <= .22 * V.curvature_limit(1) and free == .83
+
+    def blocked_forward(_points, _vehicle, curvature, _horizon, _margin):
+        return .90 if curvature < -.9 else .20
+
+    monkeypatch.setattr(navigator, 'arc_free', blocked_forward)
+    kappa, free = nav._choose_arc(points, 0.)
+    assert kappa < -.9 and free == .90

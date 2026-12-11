@@ -322,6 +322,8 @@ class LocalNavigator:
         p, veh = self.p, self.veh
         kd = self.ctrl.kappa_for(self.theta if theta is None else theta)
         free = arc_free(points, veh, kd, p.arc_horizon, p.safety_margin)
+        if getattr(points, 'observation', None) is not None:
+            return self._choose_observed_arc(points, kd, free)
         if free >= p.arc_horizon:
             return kd, free
         best = (free - p.arc_w_dev * 0.0, kd, free)
@@ -330,6 +332,29 @@ class LocalNavigator:
             sc = fc - p.arc_w_dev * abs(kc - kd)
             if sc > best[0] + 0.02:
                 best = (sc, float(kc), fc)
+        return best[1], best[2]
+
+    def _choose_observed_arc(self, points, desired, desired_free):
+        """Priorité au trajet vérifié, avec préférence pour le cap actuel à dégagement proche."""
+        p, veh = self.p, self.veh
+        left, right = veh.curvature_limit(1), veh.curvature_limit(-1)
+        scale = max(left, right)
+
+        def rank(curvature, free):
+            # La zone douce laisse le recentrage corriger un petit écart.
+            turning = max(0., abs(curvature) / scale - .22)
+            return free - .23 * turning - .045 * abs(curvature - desired) / scale
+
+        if desired_free >= p.arc_horizon and abs(desired) <= .22 * scale:
+            return desired, desired_free
+        best = (rank(desired, desired_free), desired, desired_free)
+        candidates = [0., clamp(self.last_kappa, -right, left), *np.linspace(-right, left, 15)]
+        for candidate in candidates:
+            candidate = float(candidate)
+            free = arc_free(points, veh, candidate, p.arc_horizon, p.safety_margin)
+            score = rank(candidate, free)
+            if score > best[0] + .005:
+                best = (score, candidate, free)
         return best[1], best[2]
 
     # ------------------------------------------------------------------ cas dégradés
