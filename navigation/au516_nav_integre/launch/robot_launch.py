@@ -54,7 +54,7 @@ ARGUMENTS = [
     ('laser_x', '0.22', 'LiDAR position in base_link (m from the rear axle), TO MEASURE'),
     ('laser_y', '0.0', 'LiDAR lateral offset (m)'),
     ('laser_z', '0.10', 'LiDAR height (m)'),
-    ('laser_yaw', '0.0', 'LiDAR yaw (rad), 3.14159 if mounted backwards'),
+    ('laser_yaw', '3.14159', 'LiDAR yaw (rad): 3.14159 = mounted backwards (checked on the car)'),
     ('slam', 'true', 'Run slam_toolbox (map + pose correction)'),
     ('navigation', 'true', 'Run local_navigator and drive_mux'),
     ('autostart', 'false', 'Navigation drives right away (false: wait for /nav/enable)'),

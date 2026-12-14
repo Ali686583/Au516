@@ -18,7 +18,7 @@ class VehicleParams:
     max_steer: float = 0.37350  # braquage max (rad) = 21,4°, le plus petit des deux côtés mesurés
     laser_x: float = 0.22  # position du LiDAR dans base_link
     laser_y: float = 0.0
-    laser_yaw: float = 0.0  # mettre pi si le LiDAR est monté "à l'envers"
+    laser_yaw: float = 3.14159  # LiDAR monté "à l'envers" (vérifié sur la voiture)
 
     @property
     def length(self):

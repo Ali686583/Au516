@@ -123,7 +123,7 @@ class Sim2D(Node):
             max_steer=dp('vehicle.max_steer', 0.37350).value,
             laser_x=dp('vehicle.laser_x', 0.22).value,
             laser_y=dp('vehicle.laser_y', 0.0).value,
-            laser_yaw=dp('vehicle.laser_yaw', 0.0).value,
+            laser_yaw=dp('vehicle.laser_yaw', 3.14159).value,
         )
         self.beams = dp('beams', 450).value  # RPLIDAR C1 : ~450-720 points / tour à 10 Hz
         self.noise = dp('range_noise', 0.01).value

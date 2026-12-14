@@ -19,7 +19,7 @@ local_navigator:
       max_steer: 0.37350                  # rad = 21,4° (droite mesurée ; gauche : 26,4°)
       laser_x: 0.22
       laser_y: 0.0
-      laser_yaw: 0.0
+      laser_yaw: 3.14159                  # LiDAR monté à l'envers (vérifié sur la voiture)
 
     nav:
       safety_margin: 0.07
