@@ -29,10 +29,12 @@ par la distance libre dans la direction visée (on doit pouvoir s'arrêter avant
 
 from dataclasses import dataclass, replace
 import math
+import multiprocessing
 
 import numpy as np
 
 from .control import clamp
+from .raceline_opt import curvature_closed, optimize_raceline, resample_closed
 
 RACE = 'RACE'
 
@@ -65,10 +67,45 @@ class RaceParams:
     icp_max_dist: float = 0.25  # appariement scan / mur au-delà de cette distance ignoré (m)
     icp_min_points: int = 40  # en dessous : recalage refusé, on garde le précédent
     icp_max_step: float = 0.05  # correction maximale par scan (m), évite les sauts
+    # Trajectoire optimisée entre les murs du tour 1 (raceline_opt.py).
+    # false : ancienne méthode (chemin du tour 1 lissé puis écarté des murs)
+    optimize: bool = True
+    opt_max_shift: float = 0.8  # écart max au chemin du tour 1 (m)
+    opt_spacing: float = 0.10  # pas des points pendant l'optimisation (m)
+    # compromis courbure / longueur essayés ; on garde le meilleur temps au tour théorique
+    opt_mus: tuple = (1.0, 4.0, 16.0, 64.0)
+    opt_outer: int = 2  # optimisations successives (normales et bornes recalculées)
+    opt_iterations: int = 800  # itérations du gradient projeté par optimisation
 
 
 def _wrap(a):
     return math.atan2(math.sin(a), math.cos(a))
+
+
+def _grip_left(v, curv, a_lat_max):
+    """
+    Part de l'accélération longitudinale encore disponible (cercle d'adhérence).
+
+    Tourner consomme v²·|courbure| de l'adhérence latérale ; freiner ou accélérer ne peut
+    utiliser que le reste : a_long <= a_long_max * sqrt(1 - (a_lat / a_lat_max)²).
+    """
+    ratio = min(1.0, v * v * abs(curv) / a_lat_max)
+    return math.sqrt(1.0 - ratio * ratio)
+
+
+def _reachable(v_from, curv, a_long_max, a_lat_max, ds):
+    """
+    Vitesse atteignable après ds en partant de v_from, en respectant le cercle d'adhérence.
+
+    L'adhérence latérale est évaluée à la plus grande des deux vitesses (celle de départ ou
+    d'arrivée) : quelques itérations, en gardant la valeur la plus prudente.
+    """
+    best = v_to = v_from
+    for k in range(3):
+        ax = a_long_max * _grip_left(max(v_from, v_to), curv, a_lat_max)
+        v_to = math.sqrt(v_from * v_from + 2.0 * ax * ds)
+        best = v_to if k == 0 else min(best, v_to)
+    return best
 
 
 def _circular_smooth(values, half):
@@ -102,8 +139,19 @@ def depth_along(points, theta, vehicle, half_width):
 class RaceLine:
     """Enregistre le tour 1, construit la trajectoire et calcule la commande de course."""
 
-    def __init__(self, vehicle, nav_params, params):
+    def __init__(self, vehicle, nav_params, params, background=False):
+        """
+        background=True : la trajectoire est calculée dans un processus séparé à la fin du
+        tour 1 (utilisé par local_navigator) : la commande continue pendant le calcul (un fil
+        Python ne suffit pas, le calcul garderait le verrou global de Python).
+        """
         self.veh, self.np, self.p = vehicle, nav_params, params
+        self.background = background
+        self.building = False  # calcul de la trajectoire en cours
+        self._proc = None  # processus de calcul et sa liaison
+        self._conn = None
+        self.v_applied = None  # vitesse envoyée au cycle précédent (course ou réactif)
+        self.opt_info = None
         self.samples = []  # poses (x, y) du tour en cours d'enregistrement
         self.walls = set()  # cases de 5 cm occupées, vues pendant le tour 1 (repère map)
         self.path = None  # (N, 2) trajectoire lissée et fermée
@@ -134,8 +182,10 @@ class RaceLine:
 
         Renvoie la durée du tour s'il vient de finir, sinon None.
         """
+        self.poll()
         x, y, yaw = pose
-        if self.path is None and points is not None and points.shape[0]:
+        recording = self.path is None and not self.building
+        if recording and points is not None and points.shape[0]:
             c, s = math.cos(yaw), math.sin(yaw)
             near = points[np.hypot(points[:, 0], points[:, 1]) < 2.0]  # murs proches, plus précis
             wx = x + c * near[:, 0] - s * near[:, 1]
@@ -151,7 +201,7 @@ class RaceLine:
             self.traveled += d
         self.turned += _wrap(yaw - self.last[2])
         self.last = (x, y, yaw)
-        if self.path is None and d > 0.01:
+        if recording and d > 0.01:
             self.samples.append((x, y))
         back = math.hypot(x - self.start[0], y - self.start[1]) < self.p.close_radius
         if self.traveled > self.p.min_lap_length and back and abs(self.turned) > 1.5 * math.pi:
@@ -159,24 +209,95 @@ class RaceLine:
             self.laps += 1
             self.lap_times.append(lap_time)
             self.lap_t0, self.traveled, self.turned = t, 0.0, 0.0
-            if self.path is None:
-                self.build(np.array(self.samples))
+            if recording:
+                self.start_build()
             return lap_time
         return None
 
-    def build(self, pts):
-        """Construire la trajectoire régulière et son profil de vitesse à partir du tour 1."""
+    def build(self, pts, walls=None):
+        """
+        Construire la trajectoire et son profil de vitesse à partir du tour 1.
+
+        pts : poses (x, y) du tour 1 ; walls : cases de murs vues au tour 1 (self.walls par
+        défaut). Peut tourner dans un fil séparé (background=True) : la trajectoire n'est
+        publiée (self.path) qu'une fois entièrement calculée.
+        """
         p = self.p
-        closed = np.vstack((pts, pts[:1]))
-        s = np.concatenate(([0.0], np.cumsum(np.hypot(*np.diff(closed, axis=0).T))))
-        n = max(16, int(s[-1] / p.spacing))
-        s_new = np.linspace(0.0, s[-1], n, endpoint=False)
-        x, y = np.interp(s_new, s, closed[:, 0]), np.interp(s_new, s, closed[:, 1])
+        ref, _ = resample_closed(np.asarray(pts, dtype=float), p.spacing)
         half = int(p.smooth_window / p.spacing / 2)
         for _ in range(2):
-            x, y = _circular_smooth(x, half), _circular_smooth(y, half)
-        self._build_wall_lookup()
-        if self.lookup is not None:  # on écarte le chemin des murs, puis on relisse légèrement
+            ref = np.column_stack((_circular_smooth(ref[:, 0], half),
+                                   _circular_smooth(ref[:, 1], half)))
+        self._build_wall_lookup(walls)
+        path, self.opt_info = None, None
+        if self.lookup is not None and p.optimize:  # trajectoire optimisée (raceline_opt.py)
+            path, ds, self.opt_info = optimize_raceline(
+                ref, self._wall_distance, p.wall_clearance,
+                lambda q, d: float(np.sum(d / self._profile(q, d)[1])),
+                self.veh.max_curvature, p.spacing, p.opt_spacing, p.opt_max_shift,
+                tuple(p.opt_mus), p.opt_outer, p.opt_iterations)
+        if path is None:  # ancienne méthode, ou aucune trajectoire optimisée acceptable
+            path, ds = self._pushed_from_walls(ref, half)
+        curv, v = self._profile(path, ds)
+        self.ds, self.curv, self.speed = ds, curv, v
+        self.path = path  # en dernier : la trajectoire devient utilisable
+
+    def start_build(self):
+        """Lancer le calcul de la trajectoire à partir du tour 1 enregistré."""
+        pts = np.array(self.samples)
+        if not self.background:
+            self.build(pts)
+            return
+        self.building = True
+        walls = np.array(list(self.walls), dtype=int).reshape(-1, 2)
+        # 'spawn' : nouveau processus Python propre (un fork d'un nœud ROS, qui a ses propres
+        # fils, n'est pas sûr)
+        ctx = multiprocessing.get_context('spawn')
+        self._conn, child_end = ctx.Pipe(duplex=False)
+        self._proc = ctx.Process(target=_compute_raceline, daemon=True,
+                                 args=(child_end, self.veh, self.np, self.p, pts, walls))
+        self._proc.start()
+        child_end.close()
+
+    def poll(self):
+        """Installer la trajectoire calculée en arrière-plan si elle est prête (sans attendre)."""
+        if self._conn is None:
+            return
+        if self._conn.poll():
+            try:
+                result = self._conn.recv()
+            except EOFError:
+                result = ('erreur', 'processus interrompu')
+        elif not self._proc.is_alive():
+            result = ('erreur', f'processus arrêté (code {self._proc.exitcode})')
+        else:
+            return  # calcul en cours
+        self._conn.close()
+        self._proc.join(timeout=0.0)
+        self._conn = self._proc = None
+        try:
+            if result[0] != 'ok':
+                raise RuntimeError(result[1])
+            path, ds, curv, speed, opt_info, lookup, lookup_lo = result[1:]
+            self.lookup, self.lookup_lo = lookup, lookup_lo
+            self.opt_info, self.ds, self.curv, self.speed = opt_info, ds, curv, speed
+            self.path = path
+        except Exception as e:  # le calcul a échoué : ancienne méthode, sur place (rapide)
+            self.status = f'optimisation impossible ({e}) : chemin du tour 1 lissé'
+            optimize, self.p.optimize = self.p.optimize, False
+            try:
+                self.build(np.array(self.samples))
+            finally:
+                self.p.optimize = optimize
+        finally:
+            self.building = False
+
+    def _pushed_from_walls(self, ref, half):
+        """Ancienne méthode : chemin du tour 1 lissé, écarté des murs puis relissé."""
+        p = self.p
+        path, ds = resample_closed(ref, p.spacing)
+        x, y = path[:, 0], path[:, 1]
+        if self.lookup is not None:
             for _ in range(15):
                 path = np.column_stack((x, y))
                 wall = self.nearest_walls(path)
@@ -187,28 +308,33 @@ class RaceLine:
                 x, y = x + push * away[:, 0], y + push * away[:, 1]
                 light = max(1, half // 3)
                 x, y = _circular_smooth(x, light), _circular_smooth(y, light)
-        ds = s[-1] / n
-        dx = (np.roll(x, -1) - np.roll(x, 1)) / (2 * ds)
-        dy = (np.roll(y, -1) - np.roll(y, 1)) / (2 * ds)
-        ddx = (np.roll(x, -1) - 2 * x + np.roll(x, 1)) / ds ** 2
-        ddy = (np.roll(y, -1) - 2 * y + np.roll(y, 1)) / ds ** 2
-        curv = (dx * ddy - dy * ddx) / np.maximum((dx ** 2 + dy ** 2) ** 1.5, 1e-9)
-        curv = _circular_smooth(curv, max(1, half // 2))
+        return np.column_stack((x, y)), ds
+
+    def _profile(self, path, ds):
+        """Courbure et profil de vitesse (cercle d'adhérence, freinage anticipé) d'un chemin."""
+        p = self.p
+        n = len(path)
+        half = int(p.smooth_window / p.spacing / 2)
+        curv = _circular_smooth(curvature_closed(path, ds), max(1, half // 2))
         v = np.minimum(p.v_max, np.sqrt(p.a_lat_max / np.maximum(np.abs(curv), 1e-6)))
         for _ in range(2):  # boucle fermée : deux passages suffisent pour propager
             for i in range(n - 1, -1, -1):  # freinage avant les virages
-                v[i] = min(v[i], math.sqrt(v[(i + 1) % n] ** 2 + 2 * p.d_max * ds))
+                v[i] = min(v[i], _reachable(v[(i + 1) % n], curv[i], p.d_max, p.a_lat_max, ds))
             for i in range(n):  # accélération en sortie de virage
-                v[i] = min(v[i], math.sqrt(v[i - 1] ** 2 + 2 * p.a_max * ds))
-        self.path, self.curv, self.speed = np.column_stack((x, y)), curv, v
-        self.ds = ds
+                v[i] = min(v[i], _reachable(v[i - 1], curv[i - 1], p.a_max, p.a_lat_max, ds))
+        return curv, v
 
-    def _build_wall_lookup(self, reach=8):
+    def _wall_distance(self, xy):
+        """Distance au mur du tour 1 le plus proche (inf au-delà de la portée de la grille)."""
+        return np.hypot(*(xy - self.nearest_walls(xy)).T)
+
+    def _build_wall_lookup(self, walls=None, reach=8):
         """Construire la grille 5 cm du mur du tour 1 le plus proche (jusqu'à reach cases)."""
+        walls = self.walls if walls is None else walls
         self.lookup = None
-        if not self.walls:
+        if not walls:
             return
-        cells = np.array(list(self.walls))
+        cells = np.array(list(walls))
         lo = cells.min(axis=0) - reach - 1
         shape = tuple(cells.max(axis=0) - lo + reach + 2)
         near = np.full(shape + (2,), np.inf)
@@ -358,23 +484,42 @@ class RaceLine:
         return replace(out, v=v, omega=v * kappa, theta=alpha, state=RACE, info=info)
 
 
+def _compute_raceline(conn, vehicle, nav_params, params, pts, walls):
+    """Calcul de la trajectoire dans le processus séparé (voir RaceLine.start_build)."""
+    try:
+        race = RaceLine(vehicle, nav_params, params)
+        race.build(pts, set(map(tuple, walls.tolist())))
+        conn.send(('ok', race.path, race.ds, race.curv, race.speed, race.opt_info,
+                   race.lookup, getattr(race, 'lookup_lo', None)))
+    except Exception as e:
+        conn.send(('erreur', repr(e)))
+    finally:
+        conn.close()
+
+
 def race_step(race, nav, out, points, pose, frame_is_map, dt, t):
     """Choisir entre navigation réactive et course ; renvoie (sortie appliquée, durée de tour)."""
     lap_time = None
     cmd = None
+    # Vitesse réellement envoyée au cycle précédent. nav.step() a déjà été appelé pour ce
+    # cycle et a modifié nav.ctrl.v avec sa propre cible (plus prudente) : partir de
+    # nav.ctrl.v faisait plafonner la vitesse de course bien en dessous du profil.
+    v_now = nav.ctrl.v if race.v_applied is None else race.v_applied
     if frame_is_map and pose is not None:
         lap_time = race.update(pose, t, points)
         if race.ready:
-            cmd = race.command(race.localize(pose, points), points, out, nav.ctrl.v, dt)
+            cmd = race.command(race.localize(pose, points), points, out, v_now, dt)
         else:
-            cmd = race.command(pose, points, out, nav.ctrl.v, dt)
+            cmd = race.command(pose, points, out, v_now, dt)
     else:
         race.status = 'réactif : pas de pose SLAM'
     race.active = cmd is not None
     if cmd is None:
+        race.v_applied = out.v
         return out, lap_time
     # le réactif repart de l'état réel s'il reprend la main
     nav.ctrl.v, nav.theta = cmd.v, cmd.theta
+    race.v_applied = cmd.v
     return cmd, lap_time
 
 

@@ -86,13 +86,46 @@ def test_race_line_is_built_after_lap_1(racing):
     assert race.speed.min() < race.speed.max()  # ralentit dans les virages
 
 
+def test_speed_profile_respects_grip_circle(racing):
+    # freiner ou accélérer en virage : (a_long / a_long_max)² + (a_lat / a_lat_max)² <= 1
+    race, _, _ = racing
+    p = race.p
+    v, k = race.speed, race.curv
+    a_long = (np.roll(v, -1) ** 2 - v ** 2) / (2 * race.ds)
+    lim = np.where(a_long < 0, p.d_max, p.a_max)
+    use = np.hypot(a_long / lim, v ** 2 * np.abs(k) / p.a_lat_max)
+    assert use.max() <= 1.0 + 1e-6
+
+
+def test_race_speed_follows_profile(racing):
+    # la vitesse de course doit suivre le profil : tour réel proche du temps théorique
+    # (avant correction de race_step, la vitesse plafonnait vers 70 % du profil : +48 %)
+    race, _, _ = racing
+    theory = float(np.sum(race.ds / race.speed))
+    assert np.mean(race.lap_times[1:3]) < 1.1 * theory
+
+
+def test_optimized_line_keeps_clearance(racing):
+    # la trajectoire optimisée reste à distance des vrais murs (tolérance : grille de 5 cm)
+    race, _, _ = racing
+    assert race.opt_info is not None and 'mu' in race.opt_info  # optimisation acceptée
+    segs, _ = SCENARIOS['ring']()
+    a, b = np.array([sg[:2] for sg in segs]), np.array([sg[2:] for sg in segs])
+    p = race.path[:, None, :]
+    ab = b - a
+    t = np.clip(((p - a) * ab).sum(axis=2) / (ab * ab).sum(axis=1), 0.0, 1.0)
+    d = np.hypot(*(p - (a + t[..., None] * ab)).transpose(2, 0, 1)).min(axis=1)
+    assert d.min() > race.p.wall_clearance - 0.06
+    assert np.abs(race.curv).max() <= V.max_curvature
+
+
 def test_laps_2_and_more_are_faster(reactive, racing):
     base, _, base_collision = reactive
     race, states, collision = racing
     assert not base_collision and not collision
     base_lap = np.mean(base.lap_times[1:3])
     race_lap = np.mean(race.lap_times[1:3])
-    assert race_lap < 0.9 * base_lap  # au moins 10 % plus rapide (mesuré : environ -21 %)
+    assert race_lap < 0.8 * base_lap  # au moins 20 % plus rapide (mesuré : environ -47 %)
     after = [s for lap, s in states if lap >= 1]
     assert after.count(RACE) / len(after) > 0.9  # la trajectoire est vraiment suivie
 

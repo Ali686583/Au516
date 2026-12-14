@@ -87,4 +87,11 @@ local_navigator:
       icp_max_dist: 0.25
       icp_min_points: 40
       icp_max_step: 0.05
+      optimize: true              # trajectoire optimisée entre les murs du tour 1
+                                  # (false : chemin du tour 1 lissé, comme avant)
+      opt_max_shift: 0.8          # écart max au chemin du tour 1 (m)
+      opt_spacing: 0.1
+      opt_mus: [1.0, 4.0, 16.0, 64.0]   # compromis courbure / longueur essayés
+      opt_outer: 2
+      opt_iterations: 800
 

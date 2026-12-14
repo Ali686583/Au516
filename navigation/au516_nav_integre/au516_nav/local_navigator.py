@@ -76,7 +76,8 @@ class LocalNavigatorNode(Node):
 
         self.memory = DeadEndMemory(self.p.deadend_memory_radius)
         self.nav = LocalNavigator(self.veh, self.p, self.memory)
-        self.race = RaceLine(self.veh, self.p, self.race_p)
+        self.race = RaceLine(self.veh, self.p, self.race_p, background=True)
+        self.race_path_sent = False
         self.gridmap = None
         self.last_scan_t = None
         self.last_pose_frame = None
@@ -191,23 +192,33 @@ class LocalNavigatorNode(Node):
             )
             if lap_time is not None:
                 self.on_lap(lap_time, msg.header.stamp)
+            self.publish_race_path(msg.header.stamp)
             self.race_status_pub.publish(String(data=self.race.status))
         self.publish(out, frame, pose, msg.header.stamp)
 
     def on_lap(self, lap_time, stamp):
         self.lap_pub.publish(Float32(data=float(lap_time)))
-        ready = ' : trajectoire de course prête' if self.race.laps == 1 else ''
-        self.get_logger().info(f'Tour {self.race.laps} en {lap_time:.1f} s{ready}')
-        if self.race.laps == 1:
-            path = Path()
-            path.header.frame_id, path.header.stamp = self.map_frame, stamp
-            for x, y in self.race.path:
-                ps = PoseStamped()
-                ps.header = path.header
-                ps.pose.position.x, ps.pose.position.y = float(x), float(y)
-                ps.pose.orientation.w = 1.0
-                path.poses.append(ps)
-            self.race_path_pub.publish(path)
+        building = ' : calcul de la trajectoire de course' if self.race.building else ''
+        self.get_logger().info(f'Tour {self.race.laps} en {lap_time:.1f} s{building}')
+
+    def publish_race_path(self, stamp):
+        """Publier /race/path une fois, quand le calcul (en arrière-plan) est terminé."""
+        if self.race_path_sent or not self.race.ready:
+            return
+        self.race_path_sent = True
+        info = self.race.opt_info or {}
+        how = (f"optimisée (mu={info['mu']:g}, tour théorique {info['lap_time']:.1f} s)"
+               if 'mu' in info else 'chemin du tour 1 lissé')
+        self.get_logger().info(f'Trajectoire de course prête : {how}')
+        path = Path()
+        path.header.frame_id, path.header.stamp = self.map_frame, stamp
+        for x, y in self.race.path:
+            ps = PoseStamped()
+            ps.header = path.header
+            ps.pose.position.x, ps.pose.position.y = float(x), float(y)
+            ps.pose.orientation.w = 1.0
+            path.poses.append(ps)
+        self.race_path_pub.publish(path)
 
     def watchdog(self):
         """Perte du LiDAR : arrêt immédiat (le Pico s'arrête aussi s'il ne reçoit plus rien)."""
@@ -220,6 +231,7 @@ class LocalNavigatorNode(Node):
     def stop(self, reason):
         self.cmd_pub.publish(Twist())
         self.nav.ctrl.reset()
+        self.race.v_applied = None  # la course repartira de la voiture arrêtée
         self.state_pub.publish(String(data=f'SAFE_STOP: {reason}'))
         self.get_logger().warn(f'Arrêt de sécurité : {reason}', throttle_duration_sec=2.0)
 

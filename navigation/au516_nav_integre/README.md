@@ -67,7 +67,7 @@ ros2 launch au516_nav robot_launch.py sim:=true autostart:=true scenario:=ring
   - il applique le chien de garde de 500 ms ;
   - il renvoie `E <enc_G> <enc_D>` toutes les 20 ms.
 - **Ce qui tourne pour de vrai** : tous les autres nœuds sont ceux du robot, sans modification (`serial_bridge`, `odometry_node`, `drive_mux`, slam_toolbox, `local_navigator`, `lidar_map`).
-- **Scénarios** : `ring` (anneau avec chicane), `A_straight`, `B_left`, `C_right`, `D_zigzag`, `E_narrow_ok`, `E_narrow_refused`, `F_obstacle`, `F_blocked`, `G_dead_end`, `T_junction`.
+- **Scénarios** : `ring` (anneau avec chicane), `circuit` (circuit de test d'environ 24 m : ligne droite de 6 m avec rétrécissement à 0,70 m, S, virages en deux temps), `A_straight`, `B_left`, `C_right`, `D_zigzag`, `E_narrow_ok`, `E_narrow_refused`, `F_obstacle`, `F_blocked`, `G_dead_end`, `T_junction`.
 - **Topics propres au simulateur** : `/sim/collision`, `/sim/ground_truth` (vraie position) et `/sim/walls` (murs pour RViz).
 
 ## Mode course (`race:=true`)
@@ -77,7 +77,10 @@ ros2 launch au516_nav robot_launch.py race:=true
 ```
 
 - **Tour 1** : navigation réactive habituelle. Pendant ce tour, `local_navigator` enregistre le chemin suivi et les murs vus par le LiDAR (repère `map`).
-- **Fin du tour** : retour près du point de départ après environ 360°. Le chemin est alors lissé, écarté des murs (0,27 m visés), et un profil de vitesse est calculé à partir de sa courbure (freinage anticipé avant les virages).
+- **Fin du tour** : retour près du point de départ après environ 360°. La trajectoire de course est alors calculée dans un **processus séparé** (2 à 3 s en simulation) ; la navigation réactive continue pendant ce temps.
+  - **Optimisation** (`nav_core/raceline_opt.py`, inspirée de la méthode « minimum curvature » de Heilmeier et al.) : chaque point du chemin du tour 1 peut glisser le long de sa normale, en restant à 0,27 m des murs vus au tour 1 ; on minimise « courbure² + μ × longueur ». Plusieurs μ sont essayés et on garde le meilleur temps au tour théorique. La voiture étant limitée par son moteur (environ 0,8 m/s) plus que par l'adhérence, couper les virages (trajectoire plus courte) compte autant que les élargir.
+  - **Profil de vitesse** : à partir de la courbure, avec le cercle d'adhérence (on ne freine pas à fond dans un virage déjà pris à la limite) et le freinage anticipé avant les virages.
+  - **Repli** : si aucune trajectoire optimisée n'est acceptable (courbure plus forte que le braquage maximal) ou si le calcul échoue, on reprend l'ancienne méthode (chemin du tour 1 lissé et écarté des murs). `optimize: false` dans `nav.yaml` force l'ancienne méthode.
 - **Tours 2 et suivants** : la voiture suit cette trajectoire (pure pursuit) jusqu'à `race_v_max`.
 - **Recalage** : à chaque scan, la position est recalée par ICP sur les murs du tour 1. En simulation, le SLAM glisse d'environ 25 cm en 150 s dans les couloirs droits ; sans ce recalage, la trajectoire se décalait vers les murs.
 - **Garde-fou** : la navigation réactive reprend la main dans ces cas :
@@ -93,12 +96,16 @@ ros2 launch au516_nav robot_launch.py race:=true
   - `/race/path` : la trajectoire, à afficher dans RViz ;
   - `/race/status` : la raison de chaque décision (`course`, `course : étroit`, `réactif : trajectoire bloquée`…), utile pour comprendre le comportement sur la vraie piste.
 - **Réglages** : section `race:` de `config/nav.yaml`.
-- **Résultats en simulation** (anneau de 20 m avec chicane, système ROS complet) :
+- **Résultats en simulation** (durée d'un tour, tours 2 et 3) :
 
-  | Mode | Durée d'un tour (tours 2 et 3) |
-  |---|---|
-  | sans `race` | environ 50 s |
-  | avec `race` | 39,5 à 41,4 s (environ −19 %) |
+  | Mode | Anneau (20 m, sans ROS) | Circuit (24 m, sans ROS) | Circuit (système ROS complet) |
+  |---|---|---|---|
+  | sans `race` | 51,8 s | 43,0 s | 42,4 s (tour 1) |
+  | `race`, version précédente | 40,9 s | 37,25 s | — |
+  | `race`, bug de vitesse corrigé, trajectoire du tour 1 lissée | 30,3 s | 32,15 s | — |
+  | `race`, trajectoire optimisée | **27,2 s** | **31,8 s** | 33,2 à 33,8 s |
+
+  Le plus gros gain vient d'une correction dans `race_step` : la course partait de la vitesse déjà abaissée par la navigation réactive au même cycle, et plafonnait vers 70 % du profil de vitesse. Elle part maintenant de la vitesse réellement envoyée au cycle précédent.
 
   Aucune collision sur 5 essais complets. Un obstacle ajouté après le tour 1 est contourné par la navigation réactive, puis la course reprend.
 
@@ -165,7 +172,8 @@ Ou sans colcon : `python3 -m pytest test/`.
 | `test_scenarios.py` | navigation en boucle fermée sur les scénarios A à G et l'anneau | non |
 | `test_map_memory.py` | carte SLAM et mémoire des impasses | non |
 | `test_drive.py` | cohérence entre la conversion `[speed, pulse]`, `odometry_node.py` et `nav.yaml` | non |
-| `test_race.py` | mode course : trajectoire construite, tours plus rapides, obstacle contourné, dérive du SLAM | non |
+| `test_race.py` | mode course : trajectoire construite, tours plus rapides, vitesse qui suit le profil, distance aux murs, cercle d'adhérence, obstacle contourné, dérive du SLAM | non |
+| `test_raceline_opt.py` | optimisation de la trajectoire : bornes, solveur, gain de temps théorique, calcul en processus séparé | non |
 | `test_uturn.py` | demi-tour en impasse de 1,6 à 0,8 m : réussi ou arrêt sûr, jamais de collision | non |
 | `test_integration_ros.py` | les vrais nœuds ensemble : `drive_mux`, `serial_bridge` sur un faux port série avec le Pico émulé, `odometry_node`, `local_navigator` | oui |
 | `test_flake8.py`, `test_pep257.py`, `test_copyright.py` | style (modèles ROS) | — |
@@ -195,5 +203,5 @@ Les tests de style échouaient déjà avant l'intégration, à cause du style de
   - aucune collision.
 
   Dans le système ROS complet : 3/3 réussis (impasse de 1,6 m).
-- **Mode course** : la trajectoire est celle du tour 1 lissée et écartée des murs, pas une vraie trajectoire optimale (corde des virages). Sur la vraie piste, régler `race_v_max` progressivement.
+- **Mode course** : l'optimisation n'utilise que les murs vus à moins de 2 m pendant le tour 1. Une personne ou un objet présent sur la piste pendant le tour 1 sera pris pour un mur. La trajectoire ne s'écarte pas de plus de `opt_max_shift` (0,8 m) du chemin du tour 1. Le simulateur ne modélise pas l'adhérence des pneus : sur la vraie piste, mesurer `a_lat_max`, `a_max` et `d_max`, et monter `race_v_max` progressivement.
 - **Pas encore fait** : les deux moteurs reçoivent toujours la même consigne (pas de différentiel électronique). `/nav/wheel_speeds_ideal` montre seulement les vitesses théoriques.
