@@ -1,0 +1,9 @@
+kind,width,dir,runs,pct_ok,pct_sans_contact,tours_med,t_tour_med,marches_arriere_par_tour_med,marches_arriere_med,degagement_min,degagement_med,immobilisation_max,calc_p99_ms,calc_p99_ms_med,n_echecs,echec_frequent,seuil2
+arc,0.4,H,2,0,100,0.065,nan,nan,7.5,0.033,0.0335,20,30.4,30.05,2,immobile / STOPPED / essais de manoeuvre epuises (2/2),ECHEC
+arc,0.4,AH,2,0,100,0.04,nan,nan,5,0.036,0.0365,20,30.1,29.55,2,immobile / STOPPED / essais de manoeuvre epuises (2/2),ECHEC
+arc,0.5,H,2,0,100,0.125,nan,nan,7,0.027,0.0285,20,34.3,32.75,2,immobile / STOPPED / essais de manoeuvre epuises (2/2),ECHEC
+arc,0.5,AH,2,0,100,0.11,nan,nan,7,0.029,0.031,20,31.1,30.55,2,immobile / STOPPED / essais de manoeuvre epuises (2/2),ECHEC
+pince,0.4,H,2,0,100,0.06,nan,nan,7.5,0.033,0.0365,20,35.5,33.7,2,immobile / STOPPED / coince dans les deux sens (1/2),ECHEC
+pince,0.4,AH,2,0,100,0.025,nan,nan,4.5,0.035,0.038,20,34.4,33.8,2,immobile / STOPPED / coince dans les deux sens (1/2),ECHEC
+pince,0.5,H,2,0,100,0.49,nan,nan,5,0.026,0.031,20,41,35.95,2,immobile / STOPPED / coince dans les deux sens (1/2),ECHEC
+pince,0.5,AH,2,100,100,1,42,7,7,0.022,0.023,4.8,31.6,30.45,0,,PASSE

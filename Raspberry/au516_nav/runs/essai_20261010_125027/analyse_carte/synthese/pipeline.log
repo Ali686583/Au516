@@ -1,0 +1,72 @@
+==================== s1_odom
+impulsions distinctes : [1000. 1226. 1451. 1717. 2000.]
+contrôle rejeu odométrie actuelle : |w rejoué - w publié| < 1e-3 rad/s dans 99.87 % des échantillons en mouvement ; écart de cap final 0.88°, max 1.88°
+odom_enregistree                         pente  +48.2°/tour | |err cap| med 148.0° p95 295.3° | pos med 133.6 cm p90 181.9 cm | tour+1 : cap +52.8°, pos 79.4 cm
+slam_toolbox                             pente  +30.1°/tour | |err cap| med 105.1° p95 184.6° | pos med  92.6 cm p90 140.5 cm | tour+1 : cap +35.7°, pos 45.8 cm
+odom_rejouee_actuelle@tau0.075           pente  +48.6°/tour | |err cap| med 148.0° p95 296.8° | pos med 132.4 cm p90 181.6 cm | tour+1 : cap +52.4°, pos 79.6 cm
+table_seule@tau0.075                     pente  +28.3°/tour | |err cap| med  87.2° p95 175.3° | pos med 116.1 cm p90 163.2 cm | tour+1 : cap +32.7°, pos 47.9 cm
+retard_0.15_seul@tau0.075                pente  +24.1°/tour | |err cap| med  72.7° p95 142.7° | pos med 100.0 cm p90 164.0 cm | tour+1 : cap +19.5°, pos 28.8 cm
+table+retard_0.15@tau0.075               pente   +2.3°/tour | |err cap| med   5.6° p95  13.9° | pos med  22.3 cm p90  41.2 cm | tour+1 : cap  -2.3°, pos  3.1 cm
+table+retard_0.17@tau0.000               pente   +0.6°/tour | |err cap| med   2.5° p95   7.4° | pos med  21.2 cm p90  39.8 cm | tour+1 : cap  -5.1°, pos  7.0 cm
+table+retard_0.17@tau0.050               pente   +0.6°/tour | |err cap| med   2.5° p95   7.5° | pos med  21.3 cm p90  40.0 cm | tour+1 : cap  -5.0°, pos  7.1 cm
+table+retard_0.17@tau0.075               pente   +0.6°/tour | |err cap| med   2.4° p95   7.5° | pos med  21.3 cm p90  40.0 cm | tour+1 : cap  -5.1°, pos  6.9 cm
+table+retard_0.20@tau0.075               pente   -3.7°/tour | |err cap| med  14.7° p95  28.7° | pos med  20.2 cm p90  67.0 cm | tour+1 : cap  -9.8°, pos 12.2 cm
+gain1.067+retard0.16(lidar_temps)@tau0.075 pente   +0.8°/tour | |err cap| med   2.1° p95   6.7° | pos med  23.6 cm p90  43.1 cm | tour+1 : cap  -4.8°, pos  5.6 cm
+cap total odom_enregistree               : -6.704 tours
+cap total slam_toolbox                   : -7.047 tours
+cap total table+retard_0.17@tau0.075     : -7.742 tours
+  moitiés odom_enregistree               : +46.4°/tour (n=146) | +50.2°/tour (n=146)
+  moitiés table+retard_0.15@tau0.075     : +3.5°/tour (n=146) | +1.2°/tour (n=146)
+  moitiés table+retard_0.17@tau0.075     : +1.6°/tour (n=146) | -0.6°/tour (n=146)
+  moitiés table+retard_0.20@tau0.075     : -2.3°/tour (n=146) | -4.5°/tour (n=146)
+(1 s)
+==================== s2_tau
+paires testées : 575
+deskew False tau 0.000 : 6.04 mm tau 0.030 : 5.85 mm tau 0.050 : 5.81 mm tau 0.065 : 5.82 mm tau 0.080 : 5.97 mm tau 0.100 : 6.09 mm tau 0.130 : 6.30 mm
+deskew True tau 0.000 : 5.98 mm tau 0.030 : 5.77 mm tau 0.050 : 5.62 mm tau 0.065 : 5.58 mm tau 0.080 : 5.73 mm tau 0.100 : 5.88 mm tau 0.130 : 6.08 mm
+(10 s)
+==================== s3_lidar
+préparation scans : 0.135 ms/scan (PC)
+front-end seul {'ms_med': 5.509699996764539, 'ms_p95': 11.2221999981557, 'ms_max': 22.954699998081196, 'n_kf': 564, 'n_boucles': 0, 't_opt_med_ms': 0.0, 't_opt_max_ms': 0.0}
+SLAM complet {'ms_med': 5.449200001748977, 'ms_p95': 84.64418500152445, 'ms_max': 1216.785800002981, 'n_kf': 564, 'n_boucles': 307, 't_opt_med_ms': 171.47729999851435, 't_opt_max_ms': 1160.203500003263}
+SLAM complet, odométrie actuelle {'ms_med': 4.803500003617955, 'ms_p95': 77.94483000106983, 'ms_max': 1273.333500001172, 'n_kf': 565, 'n_boucles': 310, 't_opt_med_ms': 174.69724999682512, 't_opt_max_ms': 1227.7954000019236}
+épreuve {'ms_med': 3.5579499999585096, 'ms_p95': 6.27341499857721, 'ms_max': 22.177000006195158, 'n_recherche_large': 0, 't_champ_ms': 5.57670000125654, 'score_med': 0.9982450623589754, 'score_p5': 0.9670983825455823}
+lidar_frontend               pente   +0.2°/tour | |err cap| med   1.8° p95   7.1° | pos med  17.5 cm p90  31.3 cm | tour+1 : cap  +0.6°, pos  8.5 cm
+lidar_slam                   pente   -0.0°/tour | |err cap| med   0.9° p95   3.4° | pos med   3.0 cm p90   5.5 cm | tour+1 : cap  +0.2°, pos  2.7 cm
+lidar_slam_odom_actuelle     pente   -0.0°/tour | |err cap| med   0.9° p95   2.9° | pos med   2.8 cm p90   5.0 cm | tour+1 : cap  -0.0°, pos  2.8 cm
+epreuve_tour1+loc            pente   +0.1°/tour | |err cap| med   0.9° p95   4.1° | pos med   3.2 cm p90   7.0 cm | tour+1 : cap  -0.2°, pos  3.4 cm
+(160 s)
+==================== s3b_loc_rapide
+loc_ref ms med 3.45 p95 5.75 max 9.5 wide 0 | pente   +0.1°/tour | |err cap| med   0.9° p95   4.1° | pos med   3.2 cm p90   7.0 cm | tour+1 : cap  -0.2°, pos  3.4 cm
+loc_rapide ms med 1.00 p95 4.24 max 8.8 wide 0 | pente   +0.1°/tour | |err cap| med   0.8° p95   3.0° | pos med   3.5 cm p90   7.0 cm | tour+1 : cap  -0.4°, pos  3.7 cm
+(12 s)
+==================== s4_cartes
+début des tours (s) : [  1.   31.7  62.1  91.9 122.5 153.5 183.4 215.9]  périodes : [30.7 30.4 29.8 30.7 31.  29.9 32.5]
+slam_toolbox    occupées  8210 | cohérence tours 2.. vs tour 1 : 0.49 0.39 0.33 0.41 0.46 0.54 0.40 (moy 0.43) | axe : 17 52 86 115 153 180 201 235 (écart 218.7°)
+odom_actuelle   occupées  6965 | cohérence tours 2.. vs tour 1 : 0.38 0.35 0.42 0.36 0.41 0.36 0.68 (moy 0.42) | axe : 27 82 122 170 219 262 325 373 (écart 345.5°)
+odom_corrigee   occupées  5428 | cohérence tours 2.. vs tour 1 : 0.76 0.78 0.34 0.14 0.11 0.14 0.06 (moy 0.33) | axe : 10 9 9 8 12 11 11 12 (écart 4.7°)
+lidar_slam      occupées  2761 | cohérence tours 2.. vs tour 1 : 0.99 0.99 1.00 1.00 0.99 1.00 0.96 (moy 0.99) | axe : 7 7 9 8 8 7 8 7 (écart 2.2°)
+/map réelle : occupées 4310, connues 23590 (t=250.2 s)
+(11 s)
+==================== s5_figure
+ok
+(1 s)
+==================== s6_rejeu
+rejeu_R0_temoin.npz cap odométrie total -2413.8°
+rejeu_R1_odom_corrigee.npz cap odométrie total -2787.5°
+rejeu_R2_retard_seul.npz cap odométrie total -2620.9°
+rejeu_R3_odom_corrigee_deskew.npz cap odométrie total -2787.5°
+(2 s)
+==================== s7_budget
+tours (référence LiDAR) : 7.75
+odometrie_actuelle   DRIVE  +103.8° (+13.4°/tour) | REVERSE   -10.0° ( -1.3°/tour) | PRESTEER  +284.6° (+36.7°/tour) | RECOVER    +0.0° ( +0.0°/tour) | total  +378.3° (+48.8°/tour)
+slam_toolbox         DRIVE    -7.0° ( -0.9°/tour) | REVERSE   -17.6° ( -2.3°/tour) | PRESTEER  +279.6° (+36.1°/tour) | RECOVER    +0.0° ( +0.0°/tour) | total  +255.0° (+32.9°/tour)
+odometrie_corrigee   DRIVE    -7.0° ( -0.9°/tour) | REVERSE    +0.5° ( +0.1°/tour) | PRESTEER   +11.4° ( +1.5°/tour) | RECOVER    +0.0° ( +0.0°/tour) | total    +4.9° ( +0.6°/tour)
+retard_seul          DRIVE  +130.0° (+16.8°/tour) | REVERSE   +17.4° ( +2.2°/tour) | PRESTEER   +37.7° ( +4.9°/tour) | RECOVER    +0.0° ( +0.0°/tour) | total  +185.1° (+23.9°/tour)
+table_seule          DRIVE   -18.7° ( -2.4°/tour) | REVERSE    +0.5° ( +0.1°/tour) | PRESTEER  +243.0° (+31.3°/tour) | RECOVER    +0.0° ( +0.0°/tour) | total  +224.8° (+29.0°/tour)
+durée DRIVE      191.3 s ; rotation vraie -2201.7°
+durée REVERSE     30.8 s ; rotation vraie  -423.5°
+durée PRESTEER    18.6 s ; rotation vraie  -166.4°
+durée RECOVER      0.0 s ; rotation vraie    +0.0°
+(0 s)
+écrit cap_reference_5s.csv ; activation à 20.34 s du premier scan

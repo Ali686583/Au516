@@ -9,14 +9,16 @@ Rôles (cf. README_NAVIGATION.md) :
 Ce nœud est le SEUL éditeur de /cmd_vel (pas de conflit entre contrôleurs).
 """
 
+import json
 import math
+import time
 from dataclasses import fields
 
 import rclpy
 from rclpy.node import Node
 from rclpy.qos import qos_profile_sensor_data, QoSProfile, DurabilityPolicy, ReliabilityPolicy
 from rclpy.time import Time
-from geometry_msgs.msg import Twist, Point, PoseStamped
+from geometry_msgs.msg import Twist, Point, PoseStamped, PoseArray
 from nav_msgs.msg import OccupancyGrid, Path
 from sensor_msgs.msg import LaserScan
 from std_msgs.msg import Float32, String, Bool, Float32MultiArray, ColorRGBA
@@ -26,7 +28,7 @@ import tf2_ros
 from au516_nav.nav_core import (
     VehicleParams,
     NavParams,
-    LocalNavigator,
+    make_navigator,
     GridMap,
     DeadEndMemory,
     scan_to_points,
@@ -63,7 +65,8 @@ class LocalNavigatorNode(Node):
         self.beam_stride = int(dp('beam_stride', 1).value)  # sous-échantillonnage si CPU limité
 
         self.memory = DeadEndMemory(self.p.deadend_memory_radius)
-        self.nav = LocalNavigator(self.veh, self.p, self.memory)
+        self.nav = make_navigator(self.veh, self.p, self.memory, async_plan=True)  # nav.use_planner choisit lequel
+        self.get_logger().info('navigateur : %s' % type(self.nav).__name__)
         self.gridmap = None
         self.last_scan_t = None
         self.last_pose_frame = None
@@ -80,6 +83,14 @@ class LocalNavigatorNode(Node):
         self.create_subscription(LaserScan, '/scan', self.scan_cb, qos_profile_sensor_data)
         self.create_subscription(OccupancyGrid, '/map', self.map_cb, map_qos)
         self.create_subscription(Bool, '/nav/enable', self.enable_cb, 10)
+        # lidar_mapper : carte figée (fin du tour 1) et poses corrigées du tour 1 (tour rapide)
+        self.map_frozen, self.frozen_trail, self.map_state_sent = None, None, None
+        self.create_subscription(Bool, '/lidar_map/frozen', self.frozen_cb, map_qos)
+        self.create_subscription(PoseArray, '/lidar_map/trajectory', self.trajectory_cb, map_qos)
+        self.plan_version = 0
+        self.race_plan_pub = self.create_publisher(String, '/nav/race_plan', map_qos)  # trajectoire du tour rapide (JSON)
+        self.race_path_pub = self.create_publisher(Path, '/nav/race_path', map_qos)  # la même, pour RViz
+        self.race_status_pub = self.create_publisher(String, '/nav/race_status', 10)  # phase, tours, point visé (JSON)
 
         self.cmd_pub = self.create_publisher(Twist, '/cmd_vel', 10)
         self.theta_pub = self.create_publisher(Float32, '/nav/theta_target', 10)
@@ -87,11 +98,48 @@ class LocalNavigatorNode(Node):
         self.wheel_pub = self.create_publisher(Float32MultiArray, '/nav/wheel_speeds_ideal', 10)
         self.marker_pub = self.create_publisher(MarkerArray, '/nav/markers', 10)
         self.path_pub = self.create_publisher(Path, '/nav/path', 10)
+        self.debug_pub = self.create_publisher(String, '/nav/debug', 10)  # décision par scan (run_recorder)
         self.create_timer(0.05, self.watchdog)
         self.get_logger().info('local_navigator prêt (autostart=%s)' % self.enabled)
 
     # ------------------------------------------------------------------ entrées
+    def frozen_cb(self, msg):
+        self.map_frozen = bool(msg.data)
+
+    def trajectory_cb(self, msg):
+        self.frozen_trail = [(p.position.x, p.position.y, quat_to_yaw(p.orientation)) for p in msg.poses]
+
+    def sync_race(self):
+        """Carte figée -> navigateur ; trajectoire et état de l'épreuve -> topics (affichage)."""
+        if not hasattr(self.nav, 'set_map_state'):
+            return
+        state = (self.map_frozen, None if self.frozen_trail is None else len(self.frozen_trail))
+        if state != self.map_state_sent and self.map_frozen is not None:
+            self.nav.set_map_state(self.map_frozen, self.frozen_trail)
+            self.map_state_sent = state
+        if self.nav.plan_version != self.plan_version:
+            self.plan_version = self.nav.plan_version
+            plan = self.nav.plan_msg()
+            if plan is not None:
+                self.race_plan_pub.publish(String(data=json.dumps(plan)))
+                path = Path()
+                path.header.frame_id, path.header.stamp = self.map_frame, self.get_clock().now().to_msg()
+                for sg in plan['segments']:
+                    for x, y in zip(sg['x'], sg['y']):
+                        ps = PoseStamped()
+                        ps.header = path.header
+                        ps.pose.position.x, ps.pose.position.y = x, y
+                        ps.pose.orientation.w = 1.0
+                        path.poses.append(ps)
+                self.race_path_pub.publish(path)
+                self.get_logger().info('trajectoire du tour rapide publiée : %s' % plan['stats'])
+        self.race_status_pub.publish(String(data=json.dumps(self.nav.status_msg())))
+
     def enable_cb(self, msg):
+        if msg.data and not self.enabled:  # réactivation : navigateur remis à neuf (manœuvre, compteurs)
+            self.nav = make_navigator(self.veh, self.p, self.memory, async_plan=True)
+            self.map_state_sent, self.plan_version = None, 0
+            self.get_logger().info('navigation réactivée : navigateur réinitialisé')
         self.enabled = msg.data
         if not msg.data:
             self.stop('désactivé')
@@ -152,6 +200,8 @@ class LocalNavigatorNode(Node):
         if frame != self.last_pose_frame and self.last_pose_frame is not None:
             self.get_logger().warn(f'Repère de pose : {self.last_pose_frame} -> {frame}')
             self.memory.points.clear()  # mémoire d'impasses liée au repère courant
+            if hasattr(self.nav, 'frame_changed'):
+                self.nav.frame_changed()  # cases parcourues, trace : liées au repère courant
         self.last_pose_frame = frame
         gm = self.gridmap if frame == self.map_frame else None
         factor = (
@@ -160,8 +210,34 @@ class LocalNavigatorNode(Node):
         if pose is None:
             factor = self.p.degraded_speed_factor
 
+        if frame == self.map_frame:
+            self.sync_race()  # avant le pas : la carte figée doit être connue du navigateur
+        t0 = time.perf_counter()
         out = self.nav.step(pts, dt, pose=pose, gridmap=gm, speed_factor=factor)
+        calc = time.perf_counter() - t0
+        if frame == self.map_frame:
+            self.sync_race()
         self.publish(out, frame, pose, msg.header.stamp)
+        self.publish_debug(out, frame, pose, dt, calc, factor)
+
+    def publish_debug(self, out, frame, pose, dt, calc, factor):
+        """Décision du scan pour l'analyse après essai ; ne doit jamais gêner la conduite."""
+        try:
+            rec = {'etat': out.state, 'v': round(float(out.v), 4), 'w': round(float(out.omega), 4),
+                   'cap_cible': round(math.degrees(out.theta), 1), 'calc_ms': round(calc * 1e3, 1),
+                   'dt': round(dt, 3), 'repere': frame, 'vitesse_fact': factor,
+                   'pose': None if pose is None else [round(v, 4) for v in pose]}
+            delta = getattr(out, 'delta', None)
+            if isinstance(delta, (int, float)):
+                rec['braquage'] = round(float(delta), 4)
+            for k, v in (out.info or {}).items():
+                if isinstance(v, bool) or v is None or (isinstance(v, str) and len(v) < 80):
+                    rec[k] = v
+                elif isinstance(v, (int, float)) and math.isfinite(v):
+                    rec[k] = round(float(v), 4)
+            self.debug_pub.publish(String(data=json.dumps(rec, ensure_ascii=False)))
+        except Exception as e:
+            self.get_logger().warn('debug : %s' % e, throttle_duration_sec=10.0)
 
     def watchdog(self):
         """Perte du LiDAR : arrêt immédiat (le Pico s'arrête aussi s'il ne reçoit plus rien)."""
@@ -186,7 +262,8 @@ class LocalNavigatorNode(Node):
         self.state_pub.publish(String(data=out.state))
         if out.state != getattr(self, '_last_state', None):  # trace de chaque changement d'état
             inf = out.info or {}
-            keys = ('front_clear', 'rear_clear', 'reverse_map_room', 'left_space', 'right_space', 'turn_dir')
+            keys = ('front_clear', 'rear_clear', 'reverse_map_room', 'left_space', 'right_space', 'turn_dir',
+                    'plan_run', 'plan_clear', 'plan_cost', 'kturn_side')
             self.get_logger().info(
                 'etat %s -> %s | %s | tours=%d cote=%+.0f' % (
                     getattr(self, '_last_state', None), out.state,

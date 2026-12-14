@@ -104,6 +104,65 @@ class NavParams:
     reverse_max_dist: float = 0.20  # m reculés au plus par phase de marche arrière
     reverse_map_margin: float = 0.03  # m autour de l'arrière vérifiés sur la carte
     deadend_memory_radius: float = 0.8
+    # --- planificateur de manœuvres (nav_core/planner.py) -----------------------------------
+    use_planner: bool = False  # true : recherche à court horizon à la place des phases de demi-tour
+    plan_cell: float = 0.02  # m : pas de la grille locale de distance aux obstacles
+    plan_step_fwd: float = 0.15  # m : longueur d'un mouvement élémentaire en marche avant
+    plan_step_rev: float = 0.09  # m : idem en marche arrière
+    plan_substep: float = 0.03  # m : pas de contrôle de collision le long d'un mouvement
+    plan_depth: int = 5  # mouvements enchaînés (horizon ≈ plan_depth x plan_step_fwd)
+    plan_beam: int = 30  # trajectoires gardées à chaque niveau
+    plan_margin: float = 0.03  # m gardés entre la carrosserie et tout obstacle
+    plan_clear_soft: float = 0.08  # m : en dessous, la proximité d'un mur est pénalisée
+    plan_min_first: float = 0.06  # m libres mini pour engager un mouvement
+    plan_w_dist: float = 1.0  # poids de la distance au but (par m)
+    plan_w_heading: float = 0.8  # poids de l'écart entre le cap et la direction du chemin (par rad)
+    plan_w_clear: float = 2.0  # poids de la proximité des murs
+    plan_w_rev: float = 0.5  # coût d'un mètre de marche arrière
+    plan_w_gear: float = 0.08  # coût d'un changement de sens de marche
+    plan_w_steer: float = 0.02  # coût d'un changement de braquage (butée à butée)
+    plan_w_trap: float = 0.3  # coût d'une trajectoire qui finit le nez au mur
+    plan_w_switch: float = 0.05  # coût d'inverser le sens de marche tout de suite
+    plan_goal_dist: float = 1.2  # m de chemin libre jusqu'au but visé
+    plan_guide_clear: float = 0.09  # m : dégagement mini des cases où passe le chemin de guidage
+    plan_v_cruise: float = 0.20  # m/s commandés quand la voie est dégagée
+    plan_v_crawl: float = 0.16  # m/s commandés à l'approche d'un arrêt ou d'un mur
+    plan_presteer: float = 0.3  # s : braquage à l'arrêt avant de changer de sens
+    plan_blind_half: float = math.radians(28)  # demi-angle du secteur arrière invisible au LiDAR
+    plan_blind_radius: float = 0.7  # m : au-delà, l'arrière n'intéresse pas la manœuvre
+    plan_barrier_back: float = 0.6  # m : mur virtuel sur la trace, derrière la voiture (pas de demi-tour)
+    plan_gear_commit: float = 0.05  # m parcourus avant de pouvoir inverser le sens de marche
+    plan_corner_search: bool = False  # true : virages serrés par recherche de manœuvre complète (en cours de mise au point)
+    plan_stuck_time: float = 1.2  # s de commande sans déplacement mesuré -> obstacle invisible
+    # piétinement (manœuvres sans avancer) : recherche de manœuvre complète (nav_core/corner.py)
+    plan_stall_enable: bool = False  # 2026-12-11 : en cours de mise au point (contacts au banc), désactivé
+    plan_stall_time: float = 20.0  # s passées dans un disque de 25 cm avant la recherche
+    plan_stall_gain: float = 0.35  # m de chemin restant à gagner (virage franchi)
+    plan_stall_gear_cost: float = 0.25  # m équivalents par changement de sens
+    plan_stall_margin: float = 0.015  # m de marge carrosserie dans la recherche
+    plan_visited_grow: float = 0.0  # m ajoutés autour de la carrosserie pour les cases parcourues (< plan_margin)
+    plan_start_rear_free: float = 0.0  # m libres déclarés derrière la voiture au départ (piste en boucle)
+    # --- épreuve en deux tours (nav_core/race.py) -------------------------------------------
+    # tour 1 : découverte (navigateur local, carte SLAM) ; tour 2 : trajectoire optimisée sur la carte
+    race_enable: bool = False  # true : tour de découverte puis tour rapide (nav_core/race.py)
+    race_laps: int = 1  # tours rapides après la découverte ; ensuite la voiture s'arrête
+    race_margin: float = 0.02  # m entre la carrosserie et les murs de la CARTE (déjà épaissis par le SLAM) au tour rapide
+    race_v_max: float = 0.50  # m/s commandés en ligne droite
+    race_v_min: float = 0.16  # m/s commandés mini en marche avant
+    race_clear_ramp: float = 0.03  # m : au-delà de race_margin + race_clear_ramp des murs, pleine vitesse permise
+    race_a_lat: float = 0.6  # m/s² d'accélération latérale admise en virage
+    race_a_acc: float = 0.5  # m/s² d'accélération
+    race_a_dec: float = 0.8  # m/s² de freinage
+    race_v_rev: float = 0.15  # m/s en marche arrière (manœuvres)
+    race_gear_time: float = 1.2  # s perdues par changement de sens (arrêt, braquage, redémarrage)
+    race_max_lat_err: float = 0.07  # m d'écart à la trajectoire avant de rendre la main au navigateur local
+    race_plan_timeout: float = 30.0  # s de calcul maxi pour la trajectoire du tour rapide
+    race_wait_frozen: bool = True  # calcul du tour rapide seulement sur la carte figée (lidar_mapper : /lidar_map/frozen)
+    race_plan_after: float = 0.25  # m parcourus après la ligne avant de calculer (zone devant déjà balayée au tour 1)
+    race_latency: float = 0.05  # s : retard compensé par le suivi (pose prédite)
+    race_clear_pref: float = 0.03  # m : en dessous, la recherche pénalise la proximité des bords (temps x jusqu'à 2)
+    race_sim_node_s: float = 0.0005  # jumeau : durée de calcul simulée par noeud A* (estimation Pi 5, PC ~0,00016)
+    race_sim_base_s: float = 0.6  # jumeau : durée fixe simulée (carte, chemin restant, lissage)
     # --- sécurité capteurs -----------------------------------------------------
     lidar_min_range: float = 0.05  # m : le RPLIDAR C1 mesure dès 5 cm (le driver annonce 0,15)
     scan_timeout: float = 0.5  # s sans /scan -> arrêt

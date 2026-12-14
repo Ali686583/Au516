@@ -1,0 +1,41 @@
+python tools/bench_nav.py --quick --label quick
+
+Banc quick : 16 essais = 2 piste(s) x 2 largeur(s) x 2 sens x 2 graine(s) ; 1 tour(s), 120 s max, 14 processus
+  pistes arc,pince ; largeurs 0.40,0.50 m ; sens H,AH ; immobilisation declaree apres 20 s
+
+piste  larg.  sens  essais  reussis  s.contact  tours  t/tour  m.arr/tour  degag.min  degag.med  immob.max  calc.p99  echec le plus frequent
+-----  -----  ----  ------  -------  ---------  -----  ------  ----------  ---------  ---------  ---------  --------  ------------------------------------------------------
+arc     0.40  H          2      0 %      100 %   0.07       -           -     3.3 cm     3.4 cm     20.0 s   30.4 ms  immobile / STOPPED / essais de manoeuvre epuises (2/2)
+arc     0.40  AH         2      0 %      100 %   0.04       -           -     3.6 cm     3.6 cm     20.0 s   30.1 ms  immobile / STOPPED / essais de manoeuvre epuises (2/2)
+arc     0.50  H          2      0 %      100 %   0.12       -           -     2.7 cm     2.8 cm     20.0 s   34.3 ms  immobile / STOPPED / essais de manoeuvre epuises (2/2)
+arc     0.50  AH         2      0 %      100 %   0.11       -           -     2.9 cm     3.1 cm     20.0 s   31.1 ms  immobile / STOPPED / essais de manoeuvre epuises (2/2)
+pince   0.40  H          2      0 %      100 %   0.06       -           -     3.3 cm     3.7 cm     20.0 s   35.5 ms  immobile / STOPPED / coince dans les deux sens (1/2)
+pince   0.40  AH         2      0 %      100 %   0.03       -           -     3.5 cm     3.8 cm     20.0 s   34.4 ms  immobile / STOPPED / coince dans les deux sens (1/2)
+pince   0.50  H          2      0 %      100 %   0.49       -           -     2.6 cm     3.1 cm     20.0 s   41.0 ms  immobile / STOPPED / coince dans les deux sens (1/2)
+pince   0.50  AH         2    100 %      100 %   1.00  42.0 s         7.0     2.2 cm     2.3 cm      4.8 s   31.6 ms  -
+
+reussis = essais qui bouclent tous les tours demandes ; s.contact = essais sans toucher un mur ;
+tours = mediane des tours parcourus ; t/tour = temps median des tours boucles ; m.arr/tour =
+marches arriere par tour, mediane des essais ayant boucle au moins un tour ; degag. = plus faible
+degagement reel carrosserie-mur de chaque essai (mini et mediane sur les essais) ; immob.max =
+plus longue immobilisation ; calc.p99 = 99e centile du temps de calcul du navigateur par scan
+(pire essai ; mesure sur ce PC pendant les calculs en parallele) ; echec = issue / etat final /
+cause du STOPPED (nombre d'essais concernes / essais du cas).
+
+Bilan par sens :
+  H  (horaire     ) :    8 essais,   0 % reussis, 100 % sans contact, 0/4 cas au seuil
+  AH (anti-horaire) :    8 essais,  25 % reussis, 100 % sans contact, 1/4 cas au seuil
+
+SEUIL 2 = pour chaque cas (piste, largeur >= 0.40 m, sens) : >= 95 % d'essais reussis, >= 95 % sans contact, aucune immobilisation > 15 s.
+SEUIL 2 : ECHEC (7 cas sur 8 ne tiennent pas le seuil)
+  - arc 0.40 H : 0 % reussis (< 95 %) ; immobilisation 20.0 s (> 15 s)
+  - arc 0.40 AH : 0 % reussis (< 95 %) ; immobilisation 20.0 s (> 15 s)
+  - arc 0.50 H : 0 % reussis (< 95 %) ; immobilisation 20.0 s (> 15 s)
+  - arc 0.50 AH : 0 % reussis (< 95 %) ; immobilisation 20.0 s (> 15 s)
+  - pince 0.40 H : 0 % reussis (< 95 %) ; immobilisation 20.0 s (> 15 s)
+  - pince 0.40 AH : 0 % reussis (< 95 %) ; immobilisation 20.0 s (> 15 s)
+  - pince 0.50 H : 0 % reussis (< 95 %) ; immobilisation 20.0 s (> 15 s)
+  (indicatif : 2 graine(s) par cas ; le seuil se juge sur --full, 30 graines et 3 tours)
+
+Duree du banc : 13 s. Resultats dans C:\Users\rmati\OneDrive\Cours 2026\Navigation autonome - Projet cursus\Gitoube\Au516\Raspberry\au516_nav\doc\bench\quick
+  runs.csv, summary.csv, resume.txt, 5 figure(s) PNG

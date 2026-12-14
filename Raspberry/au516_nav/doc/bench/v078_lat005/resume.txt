@@ -1,0 +1,51 @@
+python tools/bench_nav.py --kinds arc,carre,pince,varie,D --widths 0.45,0.50 --dirs H,AH --seeds 3 --laps 2 --duration 300 --idle-timeout 40 --random-car --no-plots --set race_latency=0.05 --label v078_lat005
+
+Banc v078_lat005 : 60 essais = 5 piste(s) x 2 largeur(s) x 2 sens x 3 graine(s) ; 2 tour(s), 300 s max, 14 processus
+  pistes arc,carre,pince,varie,D ; largeurs 0.45,0.50 m ; sens H,AH ; immobilisation declaree apres 40 s ; voiture aleatoire ; reglages : race_latency=0.05
+
+piste  larg.  sens  essais  reussis  s.contact  tours  t/tour  m.arr/tour  degag.min  degag.med  immob.max  calc.p99  echec le plus frequent
+-----  -----  ----  ------  -------  ---------  -----  ------  ----------  ---------  ---------  ---------  --------  ----------------------
+arc     0.45  H          3    100 %       67 %   1.97  49.6 s        15.8     0.1 cm     1.2 cm      2.6 s   44.6 ms  -
+arc     0.45  AH         3    100 %      100 %   1.97  51.0 s        13.8     0.7 cm     1.0 cm     11.4 s   42.7 ms  -
+arc     0.50  H          3    100 %      100 %   1.96  35.6 s         7.1     0.9 cm     1.9 cm      1.5 s   42.2 ms  -
+arc     0.50  AH         3    100 %      100 %   1.97  31.2 s         4.6     1.2 cm     1.7 cm      2.1 s   42.3 ms  -
+carre   0.45  H          3    100 %      100 %   1.96  48.4 s        13.7     0.2 cm     1.6 cm      1.9 s   46.2 ms  -
+carre   0.45  AH         3    100 %       67 %   1.96  42.9 s        14.3     0.0 cm     1.2 cm      2.5 s   44.1 ms  -
+carre   0.50  H          3    100 %      100 %   1.97  37.5 s         8.1     0.0 cm     1.1 cm      1.4 s   45.9 ms  -
+carre   0.50  AH         3    100 %      100 %   1.97  29.7 s         4.6     0.3 cm     1.1 cm      1.3 s   44.5 ms  -
+pince   0.45  H          3    100 %       67 %   1.96  85.5 s        59.4     0.1 cm     1.5 cm      2.9 s   43.0 ms  -
+pince   0.45  AH         3    100 %      100 %   1.96  66.7 s        49.0     0.2 cm     0.2 cm      1.8 s   40.1 ms  -
+pince   0.50  H          3    100 %      100 %   1.97  46.9 s        18.3     0.7 cm     1.4 cm      1.5 s   40.7 ms  -
+pince   0.50  AH         3    100 %      100 %   1.96  37.5 s        13.8     0.8 cm     1.4 cm      2.3 s   40.7 ms  -
+varie   0.45  H          3    100 %       67 %   1.96  37.7 s         7.7     0.1 cm     0.7 cm      1.3 s   50.0 ms  -
+varie   0.45  AH         3    100 %      100 %   1.96  26.1 s         3.1     1.8 cm     2.3 cm      1.3 s   39.0 ms  -
+varie   0.50  H          3    100 %      100 %   1.97  29.1 s         3.0     1.4 cm     2.8 cm      1.2 s   41.5 ms  -
+varie   0.50  AH         3    100 %      100 %   1.96  22.6 s         0.0     2.2 cm     3.1 cm      0.7 s   57.2 ms  -
+D       0.45  H          3    100 %      100 %   1.97  34.6 s         8.1     1.1 cm     1.1 cm      1.7 s   51.3 ms  -
+D       0.45  AH         3    100 %      100 %   1.96  34.0 s         6.6     1.4 cm     2.4 cm      1.5 s   48.7 ms  -
+D       0.50  H          3    100 %      100 %   1.97  29.2 s         3.6     0.9 cm     1.3 cm      1.4 s   57.4 ms  -
+D       0.50  AH         3    100 %      100 %   1.96  25.5 s         2.0     1.5 cm     1.5 cm      1.3 s   59.4 ms  -
+
+reussis = essais qui bouclent tous les tours demandes ; s.contact = essais sans toucher un mur ;
+tours = mediane des tours parcourus ; t/tour = temps median des tours boucles ; m.arr/tour =
+marches arriere par tour, mediane des essais ayant boucle au moins un tour ; degag. = plus faible
+degagement reel carrosserie-mur de chaque essai (mini et mediane sur les essais) ; immob.max =
+plus longue immobilisation ; calc.p99 = 99e centile du temps de calcul du navigateur par scan
+(pire essai ; mesure sur ce PC pendant les calculs en parallele) ; echec = issue / etat final /
+cause du STOPPED (nombre d'essais concernes / essais de la ligne).
+
+Bilan par sens :
+  H  (horaire     ) :   30 essais, 100 % reussis,  90 % sans contact, immobilisation max 2.9 s
+  AH (anti-horaire) :   30 essais, 100 % reussis,  97 % sans contact, immobilisation max 11.4 s
+
+SEUIL 2 = pour chaque cas (piste, largeur >= 0.40 m), les deux sens confondus : >= 95 % d'essais reussis,
+          >= 95 % d'essais sans contact, aucune immobilisation > 15 s.
+SEUIL 2 : ECHEC (4 cas sur 10 ne tiennent pas le seuil)
+  - arc 0.45 : 83 % sans contact (< 95 %) [H 67 %, AH 100 %]
+  - carre 0.45 : 83 % sans contact (< 95 %) [H 100 %, AH 67 %]
+  - pince 0.45 : 83 % sans contact (< 95 %) [H 67 %, AH 100 %]
+  - varie 0.45 : 83 % sans contact (< 95 %) [H 67 %, AH 100 %]
+  (indicatif : 3 graine(s) par cas ; le seuil se juge sur --full, 30 graines et 3 tours)
+
+Duree du banc : 99 s. Resultats dans C:\Users\rmati\OneDrive\Cours 2026\Navigation autonome - Projet cursus\Gitoube\Au516\Raspberry\au516_nav\doc\bench\v078_lat005
+  runs.csv, summary.csv, resume.txt

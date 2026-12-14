@@ -1,0 +1,54 @@
+{
+ "maison (boucles + graphe)": {
+  "occ_cells": 2744,
+  "known_cells": 24931,
+  "frac_occ": 0.11006377602182023,
+  "occ_area_m2": 1.7150000000000003,
+  "thick_2A_P_cm": 5.870774497218656,
+  "entropie_moy_bits": 0.1031150057999431,
+  "entropie_tot_bits": 2570.760209598381
+ },
+ "maison front-end seul": {
+  "occ_cells": 4772,
+  "known_cells": 28246,
+  "frac_occ": 0.1689442752956171,
+  "occ_area_m2": 2.9825000000000004,
+  "thick_2A_P_cm": 6.189364461738003,
+  "entropie_moy_bits": 0.15810531375553494,
+  "entropie_tot_bits": 4465.84269233884
+ },
+ "maison carte tour 1 + localisation": {
+  "occ_cells": 3111,
+  "known_cells": 23903,
+  "frac_occ": 0.13015102706773207,
+  "occ_area_m2": 1.9443750000000002,
+  "thick_2A_P_cm": 6.465087281795511,
+  "entropie_moy_bits": 0.1206057725679014,
+  "entropie_tot_bits": 2882.839781690547
+ },
+ "slam_toolbox (poses TF)": {
+  "occ_cells": 7608,
+  "known_cells": 56103,
+  "frac_occ": 0.1356077215122186,
+  "occ_area_m2": 4.755000000000001,
+  "thick_2A_P_cm": 3.371443764956129,
+  "entropie_moy_bits": 0.16022658847616753,
+  "entropie_tot_bits": 8989.192293278427
+ },
+ "odometrie roues": {
+  "occ_cells": 6571,
+  "known_cells": 59559,
+  "frac_occ": 0.11032757433805135,
+  "occ_area_m2": 4.1068750000000005,
+  "thick_2A_P_cm": 3.921112304570951,
+  "entropie_moy_bits": 0.13488343759946864,
+  "entropie_tot_bits": 8033.522659986753
+ },
+ "slam_toolbox carte /map finale": {
+  "occ_cells": 4310,
+  "known_cells": 23590,
+  "frac_occ": 0.18270453582026283,
+  "occ_area_m2": 2.6937500802800067,
+  "thick_2A_P_cm": 2.566087201848062
+ }
+}

@@ -20,6 +20,15 @@ pico_bridge:
     # 1437 us tire à gauche +1,9°, 1458 us à droite -0,9°). Remplace servo_center/span.
     steer_cal_us:  [1000.0, 1451.0, 1500.0, 2000.0]
     steer_cal_rad: [0.3246, 0.0, -0.0297, -0.2548]     # +18,6°, 0°, -1,7°, -14,6°
+    # ODOMÉTRIE SEULEMENT (nav_core/steer_odom.py ; les impulsions envoyées ne changent pas).
+    # Braquage EFFECTIF par impulsion, mesuré au LiDAR sur l'essai du 2026-10-10 (7,7 tours horaires,
+    # par mètre d'encodeur), et retard du servo compté depuis /cmd_vel. Sans eux, l'odométrie dérivait
+    # de +48°/tour (les inversions de braquage en roulant étaient comptées à l'envers) et la carte
+    # tournait de ~30°/tour. Avec : +0,6°/tour hors ligne. Côté gauche (1000, 1226 µs) peu mesuré.
+    # Retour à l'ancien comportement : odom_steer_cal_us: [0.0] et steer_delay: 0.0
+    odom_steer_cal_us:  [1000.0, 1226.0, 1451.0, 1717.0, 2000.0]
+    odom_steer_cal_rad: [0.3371, 0.2127, 0.0084, -0.1373, -0.2754]   # +19,3° +12,2° +0,5° -7,9° -15,8°
+    steer_delay: 0.17            # s
     speed_min: -10
     speed_max: 50
     cmd_timeout: 0.3

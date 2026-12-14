@@ -32,6 +32,8 @@ setup(
             # Navigation autonome (bringup.launch.py)
             'pico_bridge = au516_nav.pico_bridge:main',
             'local_navigator = au516_nav.local_navigator:main',
+            'run_recorder = au516_nav.run_recorder:main',  # essais enregistrés dans ~/au516_runs
+            'lidar_mapper = au516_nav.lidar_mapper:main',  # carte LiDAR maison (remplace slam_toolbox)
             'sim_2d = au516_nav.sim_2d:main',
             # Conduite manuelle et outils (slam_launch.py) : ne pas lancer avec pico_bridge
             'serial_bridge = au516_nav.serial_bridge:main',

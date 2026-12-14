@@ -1,0 +1,208 @@
+{"t": 1791629427.94, "type": "debut_enregistrement", "raison": "/nav/enable true", "pre_s": 20.0}
+{"t": 1791629427.943, "type": "activation"}
+{"t": 1791629427.939, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "navigation réactivée : navigateur réinitialisé"}
+{"t": 1791629428.027, "type": "etat", "etat": "DRIVE", "avant": null}
+{"t": 1791629428.027, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "etat None -> DRIVE | front_clear=1.32 rear_clear=10.00 left_space=0.28 right_space=0.20 turn_dir=0.36 plan_run=0.75 plan_clear=0.04 plan_cost=0.50 | tours=0 cote=+0"}
+{"t": 1791629434.319, "type": "etat", "etat": "PRESTEER", "avant": "DRIVE"}
+{"t": 1791629434.319, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "etat DRIVE -> PRESTEER | front_clear=0.38 rear_clear=10.00 left_space=0.18 right_space=0.27 turn_dir=-1.35 plan_run=0.18 plan_clear=0.08 plan_cost=1.35 kturn_side=-1.00 | tours=0 cote=-1"}
+{"t": 1791629434.721, "type": "etat", "etat": "REVERSE", "avant": "PRESTEER"}
+{"t": 1791629434.72, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "etat PRESTEER -> REVERSE | front_clear=0.37 rear_clear=10.00 left_space=0.18 right_space=0.26 turn_dir=-1.42 plan_run=0.18 plan_clear=0.08 plan_cost=1.38 kturn_side=-1.00 | tours=1 cote=+1"}
+{"t": 1791629436.619, "type": "etat", "etat": "PRESTEER", "avant": "REVERSE"}
+{"t": 1791629436.618, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "etat REVERSE -> PRESTEER | front_clear=0.75 rear_clear=10.00 left_space=0.45 right_space=0.76 turn_dir=-0.93 plan_run=0.75 plan_clear=0.10 plan_cost=0.71 | tours=1 cote=+1"}
+{"t": 1791629437.019, "type": "etat", "etat": "DRIVE", "avant": "PRESTEER"}
+{"t": 1791629437.018, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "etat PRESTEER -> DRIVE | front_clear=0.79 rear_clear=10.00 left_space=0.44 right_space=0.36 turn_dir=-0.91 plan_run=0.75 plan_clear=0.10 plan_cost=0.73 | tours=1 cote=-1"}
+{"t": 1791629448.909, "type": "etat", "etat": "PRESTEER", "avant": "DRIVE"}
+{"t": 1791629448.909, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "etat DRIVE -> PRESTEER | front_clear=0.34 rear_clear=10.00 left_space=0.19 right_space=0.24 turn_dir=-1.89 plan_run=0.36 plan_clear=0.10 plan_cost=1.71 kturn_side=-1.00 | tours=1 cote=-1"}
+{"t": 1791629449.297, "type": "etat", "etat": "REVERSE", "avant": "PRESTEER"}
+{"t": 1791629449.296, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "etat PRESTEER -> REVERSE | front_clear=0.38 rear_clear=10.00 left_space=0.19 right_space=0.22 turn_dir=-1.96 plan_run=0.39 plan_clear=0.10 plan_cost=1.67 kturn_side=-1.00 | tours=2 cote=+1"}
+{"t": 1791629450.705, "type": "etat", "etat": "PRESTEER", "avant": "REVERSE"}
+{"t": 1791629450.704, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "etat REVERSE -> PRESTEER | front_clear=0.52 rear_clear=10.00 left_space=0.31 right_space=0.31 turn_dir=-1.42 plan_run=0.18 plan_clear=0.11 plan_cost=1.55 kturn_side=-1.00 | tours=2 cote=+1"}
+{"t": 1791629451.103, "type": "etat", "etat": "DRIVE", "avant": "PRESTEER"}
+{"t": 1791629451.102, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "etat PRESTEER -> DRIVE | front_clear=0.57 rear_clear=10.00 left_space=0.33 right_space=0.33 turn_dir=-1.09 plan_run=0.57 plan_clear=0.10 plan_cost=1.00 | tours=2 cote=-1"}
+{"t": 1791629453.594, "type": "etat", "etat": "PRESTEER", "avant": "DRIVE"}
+{"t": 1791629453.593, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "etat DRIVE -> PRESTEER | front_clear=0.23 rear_clear=10.00 left_space=0.15 right_space=0.20 turn_dir=-0.71 plan_run=0.09 plan_clear=0.09 plan_cost=1.12 kturn_side=-1.00 | tours=2 cote=-1"}
+{"t": 1791629453.992, "type": "etat", "etat": "REVERSE", "avant": "PRESTEER"}
+{"t": 1791629453.992, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "etat PRESTEER -> REVERSE | front_clear=0.20 rear_clear=10.00 left_space=0.13 right_space=0.20 turn_dir=-0.77 plan_run=0.09 plan_clear=0.10 plan_cost=1.00 kturn_side=-1.00 | tours=3 cote=+1"}
+{"t": 1791629454.598, "type": "etat", "etat": "PRESTEER", "avant": "REVERSE"}
+{"t": 1791629454.597, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "etat REVERSE -> PRESTEER | front_clear=0.28 rear_clear=10.00 left_space=0.16 right_space=0.25 turn_dir=-0.64 plan_run=0.66 plan_clear=0.08 plan_cost=0.99 | tours=3 cote=+1"}
+{"t": 1791629455.0, "type": "etat", "etat": "DRIVE", "avant": "PRESTEER"}
+{"t": 1791629454.999, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "etat PRESTEER -> DRIVE | front_clear=0.33 rear_clear=10.00 left_space=0.18 right_space=0.21 turn_dir=-0.66 plan_run=0.75 plan_clear=0.08 plan_cost=0.63 | tours=3 cote=-1"}
+{"t": 1791629464.391, "type": "etat", "etat": "PRESTEER", "avant": "DRIVE"}
+{"t": 1791629464.39, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "etat DRIVE -> PRESTEER | front_clear=0.50 rear_clear=10.00 left_space=0.22 right_space=0.27 turn_dir=-1.14 plan_run=0.09 plan_clear=0.09 plan_cost=0.83 kturn_side=-1.00 | tours=3 cote=-1"}
+{"t": 1791629464.79, "type": "etat", "etat": "REVERSE", "avant": "PRESTEER"}
+{"t": 1791629464.79, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "etat PRESTEER -> REVERSE | front_clear=0.50 rear_clear=10.00 left_space=0.22 right_space=0.26 turn_dir=-1.18 plan_run=0.09 plan_clear=0.10 plan_cost=0.99 kturn_side=-1.00 | tours=4 cote=+1"}
+{"t": 1791629465.589, "type": "etat", "etat": "PRESTEER", "avant": "REVERSE"}
+{"t": 1791629465.587, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "etat REVERSE -> PRESTEER | front_clear=0.64 rear_clear=10.00 left_space=0.28 right_space=0.52 turn_dir=-0.94 plan_run=0.60 plan_clear=0.08 plan_cost=0.90 kturn_side=-1.00 | tours=4 cote=+1"}
+{"t": 1791629465.987, "type": "etat", "etat": "DRIVE", "avant": "PRESTEER"}
+{"t": 1791629465.986, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "etat PRESTEER -> DRIVE | front_clear=0.68 rear_clear=10.00 left_space=0.30 right_space=0.56 turn_dir=-1.12 plan_run=0.15 plan_clear=0.06 plan_cost=0.96 kturn_side=-1.00 | tours=4 cote=-1"}
+{"t": 1791629468.781, "type": "etat", "etat": "PRESTEER", "avant": "DRIVE"}
+{"t": 1791629468.78, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "etat DRIVE -> PRESTEER | front_clear=0.36 rear_clear=10.00 left_space=0.22 right_space=0.32 turn_dir=-0.93 plan_run=0.15 plan_clear=0.11 plan_cost=1.04 kturn_side=-1.00 | tours=4 cote=-1"}
+{"t": 1791629469.182, "type": "etat", "etat": "REVERSE", "avant": "PRESTEER"}
+{"t": 1791629469.18, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "etat PRESTEER -> REVERSE | front_clear=0.32 rear_clear=10.00 left_space=0.21 right_space=0.30 turn_dir=-0.96 plan_run=0.09 plan_clear=0.11 plan_cost=0.87 kturn_side=-1.00 | tours=5 cote=+1"}
+{"t": 1791629470.082, "type": "etat", "etat": "PRESTEER", "avant": "REVERSE"}
+{"t": 1791629470.081, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "etat REVERSE -> PRESTEER | front_clear=0.49 rear_clear=10.00 left_space=0.27 right_space=0.32 turn_dir=-0.73 plan_run=0.75 plan_clear=0.11 plan_cost=0.72 | tours=5 cote=+1"}
+{"t": 1791629470.48, "type": "etat", "etat": "DRIVE", "avant": "PRESTEER"}
+{"t": 1791629470.479, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "etat PRESTEER -> DRIVE | front_clear=0.54 rear_clear=10.00 left_space=0.27 right_space=0.34 turn_dir=-0.73 plan_run=0.75 plan_clear=0.11 plan_cost=0.61 | tours=5 cote=-1"}
+{"t": 1791629480.579, "type": "etat", "etat": "PRESTEER", "avant": "DRIVE"}
+{"t": 1791629480.578, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "etat DRIVE -> PRESTEER | front_clear=0.32 rear_clear=10.00 left_space=0.18 right_space=0.29 turn_dir=-1.93 plan_run=0.30 plan_clear=0.11 plan_cost=1.73 kturn_side=-1.00 | tours=5 cote=-1"}
+{"t": 1791629480.878, "type": "etat", "etat": "REVERSE", "avant": "PRESTEER"}
+{"t": 1791629480.877, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "etat PRESTEER -> REVERSE | front_clear=0.31 rear_clear=10.00 left_space=0.18 right_space=0.24 turn_dir=-1.99 plan_run=0.45 plan_clear=0.11 plan_cost=1.70 kturn_side=-1.00 | tours=6 cote=+1"}
+{"t": 1791629482.569, "type": "etat", "etat": "PRESTEER", "avant": "REVERSE"}
+{"t": 1791629482.568, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "etat REVERSE -> PRESTEER | front_clear=0.59 rear_clear=10.00 left_space=0.36 right_space=0.34 turn_dir=-1.12 plan_run=0.45 plan_clear=0.08 plan_cost=1.21 | tours=6 cote=+1"}
+{"t": 1791629482.971, "type": "etat", "etat": "DRIVE", "avant": "PRESTEER"}
+{"t": 1791629482.97, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "etat PRESTEER -> DRIVE | front_clear=0.64 rear_clear=10.00 left_space=0.44 right_space=0.36 turn_dir=-1.01 plan_run=0.60 plan_clear=0.08 plan_cost=1.17 | tours=6 cote=-1"}
+{"t": 1791629494.959, "type": "etat", "etat": "PRESTEER", "avant": "DRIVE"}
+{"t": 1791629494.958, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "etat DRIVE -> PRESTEER | front_clear=0.48 rear_clear=10.00 left_space=0.21 right_space=0.28 turn_dir=-1.35 plan_run=0.18 plan_clear=0.10 plan_cost=1.36 kturn_side=-1.00 | tours=6 cote=-1"}
+{"t": 1791629495.267, "type": "etat", "etat": "REVERSE", "avant": "PRESTEER"}
+{"t": 1791629495.266, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "etat PRESTEER -> REVERSE | front_clear=0.48 rear_clear=10.00 left_space=0.21 right_space=0.30 turn_dir=-1.39 plan_run=0.18 plan_clear=0.11 plan_cost=1.37 kturn_side=-1.00 | tours=7 cote=+1"}
+{"t": 1791629496.662, "type": "etat", "etat": "PRESTEER", "avant": "REVERSE"}
+{"t": 1791629496.661, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "etat REVERSE -> PRESTEER | front_clear=0.70 rear_clear=10.00 left_space=0.38 right_space=0.81 turn_dir=-1.04 plan_run=0.75 plan_clear=0.10 plan_cost=1.01 kturn_side=-1.00 | tours=7 cote=+1"}
+{"t": 1791629497.061, "type": "etat", "etat": "DRIVE", "avant": "PRESTEER"}
+{"t": 1791629497.061, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "etat PRESTEER -> DRIVE | front_clear=0.75 rear_clear=10.00 left_space=0.42 right_space=0.66 turn_dir=-0.98 plan_run=0.75 plan_clear=0.06 plan_cost=0.60 | tours=7 cote=-1"}
+{"t": 1791629508.956, "type": "etat", "etat": "PRESTEER", "avant": "DRIVE"}
+{"t": 1791629508.955, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "etat DRIVE -> PRESTEER | front_clear=0.32 rear_clear=10.00 left_space=0.19 right_space=0.23 turn_dir=-1.86 plan_run=0.30 plan_clear=0.11 plan_cost=1.69 kturn_side=-1.00 | tours=7 cote=-1"}
+{"t": 1791629509.349, "type": "etat", "etat": "REVERSE", "avant": "PRESTEER"}
+{"t": 1791629509.348, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "etat PRESTEER -> REVERSE | front_clear=0.31 rear_clear=10.00 left_space=0.18 right_space=0.22 turn_dir=-1.99 plan_run=0.42 plan_clear=0.11 plan_cost=1.64 kturn_side=-1.00 | tours=8 cote=+1"}
+{"t": 1791629510.95, "type": "etat", "etat": "PRESTEER", "avant": "REVERSE"}
+{"t": 1791629510.949, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "etat REVERSE -> PRESTEER | front_clear=0.54 rear_clear=10.00 left_space=0.31 right_space=0.32 turn_dir=-1.39 plan_run=0.27 plan_clear=0.08 plan_cost=1.51 kturn_side=-1.00 | tours=8 cote=+1"}
+{"t": 1791629511.358, "type": "etat", "etat": "DRIVE", "avant": "PRESTEER"}
+{"t": 1791629511.356, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "etat PRESTEER -> DRIVE | front_clear=0.58 rear_clear=10.00 left_space=0.33 right_space=0.32 turn_dir=-1.06 plan_run=0.57 plan_clear=0.08 plan_cost=1.08 | tours=8 cote=-1"}
+{"t": 1791629513.954, "type": "etat", "etat": "PRESTEER", "avant": "DRIVE"}
+{"t": 1791629513.951, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "etat DRIVE -> PRESTEER | front_clear=0.20 rear_clear=10.00 left_space=0.14 right_space=0.20 turn_dir=-0.69 plan_run=0.09 plan_clear=0.08 plan_cost=1.18 kturn_side=-1.00 | tours=8 cote=-1"}
+{"t": 1791629514.366, "type": "etat", "etat": "REVERSE", "avant": "PRESTEER"}
+{"t": 1791629514.361, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "etat PRESTEER -> REVERSE | front_clear=0.18 rear_clear=10.00 left_space=0.12 right_space=0.19 turn_dir=-0.71 plan_run=0.09 plan_clear=0.08 plan_cost=1.00 kturn_side=-1.00 | tours=9 cote=+1"}
+{"t": 1791629515.054, "type": "etat", "etat": "PRESTEER", "avant": "REVERSE"}
+{"t": 1791629515.052, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "etat REVERSE -> PRESTEER | front_clear=0.27 rear_clear=10.00 left_space=0.15 right_space=0.29 turn_dir=-0.58 plan_run=0.75 plan_clear=0.08 plan_cost=1.17 | tours=9 cote=+1"}
+{"t": 1791629515.446, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "etat PRESTEER -> DRIVE | front_clear=0.33 rear_clear=10.00 left_space=0.17 right_space=0.26 turn_dir=-0.60 plan_run=0.75 plan_clear=0.08 plan_cost=0.73 | tours=9 cote=-1"}
+{"t": 1791629515.448, "type": "etat", "etat": "DRIVE", "avant": "PRESTEER"}
+{"t": 1791629525.236, "type": "etat", "etat": "PRESTEER", "avant": "DRIVE"}
+{"t": 1791629525.235, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "etat DRIVE -> PRESTEER | front_clear=0.39 rear_clear=10.00 left_space=0.18 right_space=0.26 turn_dir=-1.35 plan_run=0.18 plan_clear=0.06 plan_cost=1.36 kturn_side=-1.00 | tours=9 cote=-1"}
+{"t": 1791629525.541, "type": "etat", "etat": "REVERSE", "avant": "PRESTEER"}
+{"t": 1791629525.539, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "etat PRESTEER -> REVERSE | front_clear=0.39 rear_clear=10.00 left_space=0.18 right_space=0.24 turn_dir=-1.39 plan_run=0.18 plan_clear=0.06 plan_cost=1.46 kturn_side=-1.00 | tours=10 cote=+1"}
+{"t": 1791629527.437, "type": "etat", "etat": "PRESTEER", "avant": "REVERSE"}
+{"t": 1791629527.437, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "etat REVERSE -> PRESTEER | front_clear=0.73 rear_clear=10.00 left_space=0.48 right_space=0.77 turn_dir=-0.91 plan_run=0.75 plan_clear=0.11 plan_cost=0.73 kturn_side=-1.00 | tours=10 cote=+1"}
+{"t": 1791629527.841, "type": "etat", "etat": "DRIVE", "avant": "PRESTEER"}
+{"t": 1791629527.84, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "etat PRESTEER -> DRIVE | front_clear=0.76 rear_clear=10.00 left_space=0.47 right_space=0.32 turn_dir=-0.91 plan_run=0.75 plan_clear=0.10 plan_cost=0.69 | tours=10 cote=-1"}
+{"t": 1791629539.124, "type": "etat", "etat": "PRESTEER", "avant": "DRIVE"}
+{"t": 1791629539.123, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "etat DRIVE -> PRESTEER | front_clear=0.41 rear_clear=10.00 left_space=0.22 right_space=0.30 turn_dir=-1.89 plan_run=0.21 plan_clear=0.10 plan_cost=1.73 kturn_side=-1.00 | tours=10 cote=-1"}
+{"t": 1791629539.522, "type": "etat", "etat": "REVERSE", "avant": "PRESTEER"}
+{"t": 1791629539.522, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "etat PRESTEER -> REVERSE | front_clear=0.36 rear_clear=10.00 left_space=0.20 right_space=0.25 turn_dir=-1.96 plan_run=0.36 plan_clear=0.10 plan_cost=1.63 kturn_side=-1.00 | tours=11 cote=+1"}
+{"t": 1791629541.218, "type": "etat", "etat": "PRESTEER", "avant": "REVERSE"}
+{"t": 1791629541.216, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "etat REVERSE -> PRESTEER | front_clear=0.62 rear_clear=10.00 left_space=0.43 right_space=0.36 turn_dir=-1.12 plan_run=0.45 plan_clear=0.08 plan_cost=1.57 | tours=11 cote=+1"}
+{"t": 1791629541.615, "type": "etat", "etat": "DRIVE", "avant": "PRESTEER"}
+{"t": 1791629541.615, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "etat PRESTEER -> DRIVE | front_clear=0.67 rear_clear=10.00 left_space=0.40 right_space=0.24 turn_dir=-1.02 plan_run=0.60 plan_clear=0.10 plan_cost=1.23 | tours=11 cote=+0"}
+{"t": 1791629544.614, "type": "etat", "etat": "PRESTEER", "avant": "DRIVE"}
+{"t": 1791629544.613, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "etat DRIVE -> PRESTEER | front_clear=0.19 rear_clear=10.00 left_space=0.13 right_space=0.19 turn_dir=-0.87 plan_run=0.09 plan_clear=0.08 plan_cost=1.06 kturn_side=-1.00 | tours=11 cote=-1"}
+{"t": 1791629544.918, "type": "etat", "etat": "REVERSE", "avant": "PRESTEER"}
+{"t": 1791629544.918, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "etat PRESTEER -> REVERSE | front_clear=0.16 rear_clear=10.00 left_space=0.11 right_space=0.18 turn_dir=-0.91 plan_run=0.09 plan_clear=0.10 plan_cost=0.90 kturn_side=-1.00 | tours=12 cote=+1"}
+{"t": 1791629545.716, "type": "etat", "etat": "PRESTEER", "avant": "REVERSE"}
+{"t": 1791629545.715, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "etat REVERSE -> PRESTEER | front_clear=0.27 rear_clear=10.00 left_space=0.15 right_space=0.21 turn_dir=-0.67 plan_run=0.75 plan_clear=0.08 plan_cost=0.94 | tours=12 cote=+1"}
+{"t": 1791629546.117, "type": "etat", "etat": "DRIVE", "avant": "PRESTEER"}
+{"t": 1791629546.116, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "etat PRESTEER -> DRIVE | front_clear=0.32 rear_clear=10.00 left_space=0.17 right_space=0.27 turn_dir=-0.69 plan_run=0.75 plan_clear=0.09 plan_cost=0.72 | tours=12 cote=-1"}
+{"t": 1791629556.111, "type": "etat", "etat": "PRESTEER", "avant": "DRIVE"}
+{"t": 1791629556.109, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "etat DRIVE -> PRESTEER | front_clear=0.56 rear_clear=10.00 left_space=0.22 right_space=0.34 turn_dir=-1.32 plan_run=0.18 plan_clear=0.11 plan_cost=1.11 kturn_side=-1.00 | tours=12 cote=-1"}
+{"t": 1791629556.509, "type": "etat", "etat": "REVERSE", "avant": "PRESTEER"}
+{"t": 1791629556.508, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "etat PRESTEER -> REVERSE | front_clear=0.47 rear_clear=10.00 left_space=0.22 right_space=0.34 turn_dir=-1.42 plan_run=0.18 plan_clear=0.11 plan_cost=1.34 kturn_side=-1.00 | tours=13 cote=+1"}
+{"t": 1791629557.81, "type": "etat", "etat": "PRESTEER", "avant": "REVERSE"}
+{"t": 1791629557.81, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "etat REVERSE -> PRESTEER | front_clear=0.64 rear_clear=10.00 left_space=0.43 right_space=0.67 turn_dir=-1.01 plan_run=0.75 plan_clear=0.11 plan_cost=0.68 kturn_side=-1.00 | tours=13 cote=+1"}
+{"t": 1791629558.206, "type": "etat", "etat": "DRIVE", "avant": "PRESTEER"}
+{"t": 1791629558.206, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "etat PRESTEER -> DRIVE | front_clear=0.68 rear_clear=10.00 left_space=0.44 right_space=0.68 turn_dir=-0.96 plan_run=0.75 plan_clear=0.11 plan_cost=0.53 kturn_side=-1.00 | tours=13 cote=-1"}
+{"t": 1791629570.097, "type": "etat", "etat": "PRESTEER", "avant": "DRIVE"}
+{"t": 1791629570.097, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "etat DRIVE -> PRESTEER | front_clear=0.36 rear_clear=10.00 left_space=0.20 right_space=0.25 turn_dir=-1.93 plan_run=0.36 plan_clear=0.11 plan_cost=1.74 kturn_side=-1.00 | tours=13 cote=-1"}
+{"t": 1791629570.401, "type": "etat", "etat": "REVERSE", "avant": "PRESTEER"}
+{"t": 1791629570.4, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "etat PRESTEER -> REVERSE | front_clear=0.34 rear_clear=10.00 left_space=0.20 right_space=0.23 turn_dir=-1.99 plan_run=0.36 plan_clear=0.11 plan_cost=1.65 kturn_side=-1.00 | tours=14 cote=+1"}
+{"t": 1791629572.2, "type": "etat", "etat": "PRESTEER", "avant": "REVERSE"}
+{"t": 1791629572.199, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "etat REVERSE -> PRESTEER | front_clear=0.58 rear_clear=10.00 left_space=0.36 right_space=0.31 turn_dir=-1.12 plan_run=0.45 plan_clear=0.10 plan_cost=1.18 | tours=14 cote=+1"}
+{"t": 1791629572.598, "type": "etat", "etat": "DRIVE", "avant": "PRESTEER"}
+{"t": 1791629572.597, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "etat PRESTEER -> DRIVE | front_clear=0.62 rear_clear=10.00 left_space=0.37 right_space=0.22 turn_dir=-1.04 plan_run=0.60 plan_clear=0.08 plan_cost=1.16 | tours=14 cote=-1"}
+{"t": 1791629575.396, "type": "etat", "etat": "PRESTEER", "avant": "DRIVE"}
+{"t": 1791629575.396, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "etat DRIVE -> PRESTEER | front_clear=0.18 rear_clear=10.00 left_space=0.13 right_space=0.17 turn_dir=-0.93 plan_run=0.09 plan_clear=0.08 plan_cost=1.05 kturn_side=-1.00 | tours=14 cote=-1"}
+{"t": 1791629575.789, "type": "etat", "etat": "REVERSE", "avant": "PRESTEER"}
+{"t": 1791629575.789, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "etat PRESTEER -> REVERSE | front_clear=0.14 rear_clear=10.00 left_space=0.12 right_space=0.17 turn_dir=-0.93 plan_run=0.09 plan_clear=0.09 plan_cost=0.89 kturn_side=-1.00 | tours=15 cote=+1"}
+{"t": 1791629576.69, "type": "etat", "etat": "PRESTEER", "avant": "REVERSE"}
+{"t": 1791629576.69, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "etat REVERSE -> PRESTEER | front_clear=0.28 rear_clear=10.00 left_space=0.15 right_space=0.22 turn_dir=-0.63 plan_run=0.63 plan_clear=0.08 plan_cost=1.09 | tours=15 cote=+1"}
+{"t": 1791629577.09, "type": "etat", "etat": "DRIVE", "avant": "PRESTEER"}
+{"t": 1791629577.089, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "etat PRESTEER -> DRIVE | front_clear=0.33 rear_clear=10.00 left_space=0.17 right_space=0.21 turn_dir=-0.65 plan_run=0.75 plan_clear=0.08 plan_cost=0.59 | tours=15 cote=-1"}
+{"t": 1791629586.49, "type": "etat", "etat": "PRESTEER", "avant": "DRIVE"}
+{"t": 1791629586.487, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "etat DRIVE -> PRESTEER | front_clear=0.50 rear_clear=10.00 left_space=0.22 right_space=0.27 turn_dir=-1.14 plan_run=0.09 plan_clear=0.10 plan_cost=0.83 kturn_side=-1.00 | tours=15 cote=-1"}
+{"t": 1791629586.889, "type": "etat", "etat": "REVERSE", "avant": "PRESTEER"}
+{"t": 1791629586.887, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "etat PRESTEER -> REVERSE | front_clear=0.51 rear_clear=10.00 left_space=0.22 right_space=0.32 turn_dir=-1.32 plan_run=0.18 plan_clear=0.11 plan_cost=1.01 kturn_side=-1.00 | tours=16 cote=+1"}
+{"t": 1791629588.386, "type": "etat", "etat": "PRESTEER", "avant": "REVERSE"}
+{"t": 1791629588.385, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "etat REVERSE -> PRESTEER | front_clear=0.74 rear_clear=10.00 left_space=0.44 right_space=0.76 turn_dir=-0.98 plan_run=0.75 plan_clear=0.08 plan_cost=0.71 | tours=16 cote=+1"}
+{"t": 1791629588.788, "type": "etat", "etat": "DRIVE", "avant": "PRESTEER"}
+{"t": 1791629588.787, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "etat PRESTEER -> DRIVE | front_clear=0.78 rear_clear=10.00 left_space=0.47 right_space=0.49 turn_dir=-0.96 plan_run=0.75 plan_clear=0.06 plan_cost=0.72 | tours=16 cote=-1"}
+{"t": 1791629600.369, "type": "etat", "etat": "PRESTEER", "avant": "DRIVE"}
+{"t": 1791629600.369, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "etat DRIVE -> PRESTEER | front_clear=0.38 rear_clear=10.00 left_space=0.22 right_space=0.26 turn_dir=-1.89 plan_run=0.30 plan_clear=0.11 plan_cost=1.71 kturn_side=-1.00 | tours=16 cote=-1"}
+{"t": 1791629600.771, "type": "etat", "etat": "REVERSE", "avant": "PRESTEER"}
+{"t": 1791629600.77, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "etat PRESTEER -> REVERSE | front_clear=0.36 rear_clear=10.00 left_space=0.21 right_space=0.23 turn_dir=-1.99 plan_run=0.45 plan_clear=0.11 plan_cost=1.66 kturn_side=-1.00 | tours=17 cote=+1"}
+{"t": 1791629602.472, "type": "etat", "etat": "PRESTEER", "avant": "REVERSE"}
+{"t": 1791629602.472, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "etat REVERSE -> PRESTEER | front_clear=0.57 rear_clear=10.00 left_space=0.37 right_space=0.35 turn_dir=-1.15 plan_run=0.45 plan_clear=0.08 plan_cost=1.44 | tours=17 cote=+1"}
+{"t": 1791629602.876, "type": "etat", "etat": "DRIVE", "avant": "PRESTEER"}
+{"t": 1791629602.875, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "etat PRESTEER -> DRIVE | front_clear=0.62 rear_clear=10.00 left_space=0.37 right_space=0.31 turn_dir=-1.06 plan_run=0.60 plan_clear=0.08 plan_cost=1.17 | tours=17 cote=-1"}
+{"t": 1791629606.064, "type": "etat", "etat": "PRESTEER", "avant": "DRIVE"}
+{"t": 1791629606.064, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "etat DRIVE -> PRESTEER | front_clear=0.16 rear_clear=10.00 left_space=0.12 right_space=0.24 turn_dir=-0.59 plan_run=0.09 plan_clear=0.07 plan_cost=1.28 kturn_side=-1.00 | tours=17 cote=-1"}
+{"t": 1791629606.371, "type": "etat", "etat": "REVERSE", "avant": "PRESTEER"}
+{"t": 1791629606.37, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "etat PRESTEER -> REVERSE | front_clear=0.14 rear_clear=10.00 left_space=0.11 right_space=0.28 turn_dir=-0.62 plan_run=0.09 plan_clear=0.08 plan_cost=1.21 kturn_side=-1.00 | tours=18 cote=+1"}
+{"t": 1791629607.161, "type": "etat", "etat": "PRESTEER", "avant": "REVERSE"}
+{"t": 1791629607.16, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "etat REVERSE -> PRESTEER | front_clear=0.27 rear_clear=10.00 left_space=0.15 right_space=0.30 turn_dir=-0.51 plan_run=0.75 plan_clear=0.08 plan_cost=0.87 | tours=18 cote=+1"}
+{"t": 1791629607.468, "type": "etat", "etat": "DRIVE", "avant": "PRESTEER"}
+{"t": 1791629607.467, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "etat PRESTEER -> DRIVE | front_clear=0.32 rear_clear=10.00 left_space=0.17 right_space=0.24 turn_dir=-0.54 plan_run=0.75 plan_clear=0.08 plan_cost=0.61 | tours=18 cote=-1"}
+{"t": 1791629616.958, "type": "etat", "etat": "PRESTEER", "avant": "DRIVE"}
+{"t": 1791629616.957, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "etat DRIVE -> PRESTEER | front_clear=0.45 rear_clear=10.00 left_space=0.19 right_space=0.31 turn_dir=-1.35 plan_run=0.18 plan_clear=0.11 plan_cost=1.12 kturn_side=-1.00 | tours=18 cote=-1"}
+{"t": 1791629617.358, "type": "etat", "etat": "REVERSE", "avant": "PRESTEER"}
+{"t": 1791629617.358, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "etat PRESTEER -> REVERSE | front_clear=0.45 rear_clear=10.00 left_space=0.20 right_space=0.28 turn_dir=-1.39 plan_run=0.27 plan_clear=0.11 plan_cost=1.19 kturn_side=-1.00 | tours=19 cote=+1"}
+{"t": 1791629618.858, "type": "etat", "etat": "PRESTEER", "avant": "REVERSE"}
+{"t": 1791629618.855, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "etat REVERSE -> PRESTEER | front_clear=0.64 rear_clear=10.00 left_space=0.42 right_space=0.63 turn_dir=-0.98 plan_run=0.75 plan_clear=0.11 plan_cost=0.68 kturn_side=-1.00 | tours=19 cote=+1"}
+{"t": 1791629619.254, "type": "etat", "etat": "DRIVE", "avant": "PRESTEER"}
+{"t": 1791629619.253, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "etat PRESTEER -> DRIVE | front_clear=0.68 rear_clear=10.00 left_space=0.45 right_space=0.71 turn_dir=-0.96 plan_run=0.75 plan_clear=0.11 plan_cost=0.53 kturn_side=-1.00 | tours=19 cote=-1"}
+{"t": 1791629621.647, "type": "etat", "etat": "PRESTEER", "avant": "DRIVE"}
+{"t": 1791629621.647, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "etat DRIVE -> PRESTEER | front_clear=0.49 rear_clear=10.00 left_space=0.26 right_space=0.33 turn_dir=-0.81 plan_run=0.75 plan_clear=0.11 plan_cost=0.53 kturn_side=-1.00 | tours=19 cote=-1"}
+{"t": 1791629621.955, "type": "etat", "etat": "REVERSE", "avant": "PRESTEER"}
+{"t": 1791629621.953, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "etat PRESTEER -> REVERSE | front_clear=0.49 rear_clear=10.00 left_space=0.24 right_space=0.33 turn_dir=-0.87 plan_run=0.75 plan_clear=0.11 plan_cost=0.70 kturn_side=-1.00 | tours=20 cote=+1"}
+{"t": 1791629622.557, "type": "etat", "etat": "PRESTEER", "avant": "REVERSE"}
+{"t": 1791629622.556, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "etat REVERSE -> PRESTEER | front_clear=0.63 rear_clear=10.00 left_space=0.25 right_space=0.34 turn_dir=-0.73 plan_run=0.75 plan_clear=0.11 plan_cost=0.72 | tours=20 cote=+1"}
+{"t": 1791629622.958, "type": "etat", "etat": "DRIVE", "avant": "PRESTEER"}
+{"t": 1791629622.958, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "etat PRESTEER -> DRIVE | front_clear=0.71 rear_clear=10.00 left_space=0.27 right_space=0.35 turn_dir=-0.73 plan_run=0.75 plan_clear=0.10 plan_cost=0.61 | tours=20 cote=-1"}
+{"t": 1791629632.544, "type": "etat", "etat": "PRESTEER", "avant": "DRIVE"}
+{"t": 1791629632.544, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "etat DRIVE -> PRESTEER | front_clear=0.36 rear_clear=10.00 left_space=0.20 right_space=0.28 turn_dir=-1.89 plan_run=0.36 plan_clear=0.11 plan_cost=1.72 kturn_side=-1.00 | tours=20 cote=-1"}
+{"t": 1791629632.846, "type": "etat", "etat": "REVERSE", "avant": "PRESTEER"}
+{"t": 1791629632.846, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "etat PRESTEER -> REVERSE | front_clear=0.35 rear_clear=10.00 left_space=0.20 right_space=0.25 turn_dir=-1.96 plan_run=0.36 plan_clear=0.11 plan_cost=1.61 kturn_side=-1.00 | tours=21 cote=+1"}
+{"t": 1791629634.543, "type": "etat", "etat": "PRESTEER", "avant": "REVERSE"}
+{"t": 1791629634.542, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "etat REVERSE -> PRESTEER | front_clear=0.60 rear_clear=10.00 left_space=0.39 right_space=0.38 turn_dir=-1.12 plan_run=0.45 plan_clear=0.09 plan_cost=1.20 | tours=21 cote=+1"}
+{"t": 1791629634.942, "type": "etat", "etat": "DRIVE", "avant": "PRESTEER"}
+{"t": 1791629634.942, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "etat PRESTEER -> DRIVE | front_clear=0.64 rear_clear=10.00 left_space=0.41 right_space=0.25 turn_dir=-1.04 plan_run=0.60 plan_clear=0.08 plan_cost=1.15 | tours=21 cote=-1"}
+{"t": 1791629638.442, "type": "etat", "etat": "PRESTEER", "avant": "DRIVE"}
+{"t": 1791629638.441, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "etat DRIVE -> PRESTEER | front_clear=0.14 rear_clear=10.00 left_space=0.11 right_space=0.24 turn_dir=-0.62 plan_run=0.09 plan_clear=0.03 plan_cost=1.44 kturn_side=-1.00 | tours=21 cote=-1"}
+{"t": 1791629638.843, "type": "etat", "etat": "REVERSE", "avant": "PRESTEER"}
+{"t": 1791629638.843, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "etat PRESTEER -> REVERSE | front_clear=0.11 rear_clear=10.00 left_space=0.10 right_space=0.28 turn_dir=-0.65 plan_run=0.09 plan_clear=0.08 plan_cost=1.25 kturn_side=-1.00 | tours=22 cote=+1"}
+{"t": 1791629639.537, "type": "etat", "etat": "PRESTEER", "avant": "REVERSE"}
+{"t": 1791629639.535, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "etat REVERSE -> PRESTEER | front_clear=0.22 rear_clear=10.00 left_space=0.13 right_space=0.27 turn_dir=-0.54 plan_run=0.75 plan_clear=0.08 plan_cost=1.08 | tours=22 cote=+1"}
+{"t": 1791629639.937, "type": "etat", "etat": "DRIVE", "avant": "PRESTEER"}
+{"t": 1791629639.937, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "etat PRESTEER -> DRIVE | front_clear=0.25 rear_clear=10.00 left_space=0.15 right_space=0.27 turn_dir=-0.56 plan_run=0.72 plan_clear=0.07 plan_cost=0.73 | tours=22 cote=-1"}
+{"t": 1791629650.431, "type": "etat", "etat": "PRESTEER", "avant": "DRIVE"}
+{"t": 1791629650.431, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "etat DRIVE -> PRESTEER | front_clear=0.30 rear_clear=10.00 left_space=0.21 right_space=0.25 turn_dir=-1.18 plan_run=0.09 plan_clear=0.10 plan_cost=0.96 kturn_side=-1.00 | tours=22 cote=-1"}
+{"t": 1791629650.831, "type": "etat", "etat": "REVERSE", "avant": "PRESTEER"}
+{"t": 1791629650.831, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "etat PRESTEER -> REVERSE | front_clear=0.26 rear_clear=10.00 left_space=0.18 right_space=0.20 turn_dir=-1.12 plan_run=0.12 plan_clear=0.11 plan_cost=1.10 kturn_side=-1.00 | tours=23 cote=+1"}
+{"t": 1791629651.727, "type": "etat", "etat": "PRESTEER", "avant": "REVERSE"}
+{"t": 1791629651.727, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "etat REVERSE -> PRESTEER | front_clear=0.40 rear_clear=10.00 left_space=0.25 right_space=0.32 turn_dir=-0.98 plan_run=0.06 plan_clear=0.00 plan_cost=1.12 kturn_side=-1.00 | tours=23 cote=+1"}
+{"t": 1791629652.126, "type": "etat", "etat": "DRIVE", "avant": "PRESTEER"}
+{"t": 1791629652.125, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "etat PRESTEER -> DRIVE | front_clear=0.44 rear_clear=10.00 left_space=0.27 right_space=0.34 turn_dir=-0.96 plan_run=0.75 plan_clear=0.10 plan_cost=0.53 kturn_side=-1.00 | tours=23 cote=-1"}
+{"t": 1791629663.414, "type": "etat", "etat": "PRESTEER", "avant": "DRIVE"}
+{"t": 1791629663.413, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "etat DRIVE -> PRESTEER | front_clear=0.31 rear_clear=10.00 left_space=0.18 right_space=0.28 turn_dir=-1.93 plan_run=0.45 plan_clear=0.08 plan_cost=1.62 kturn_side=-1.00 | tours=23 cote=-1"}
+{"t": 1791629663.717, "type": "etat", "etat": "REVERSE", "avant": "PRESTEER"}
+{"t": 1791629663.717, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "etat PRESTEER -> REVERSE | front_clear=0.28 rear_clear=10.00 left_space=0.18 right_space=0.22 turn_dir=-1.93 plan_run=0.45 plan_clear=0.11 plan_cost=1.40 kturn_side=-1.00 | tours=24 cote=+1"}
+{"t": 1791629665.416, "type": "etat", "etat": "PRESTEER", "avant": "REVERSE"}
+{"t": 1791629665.415, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "etat REVERSE -> PRESTEER | front_clear=0.48 rear_clear=10.00 left_space=0.30 right_space=0.27 turn_dir=-1.50 plan_run=0.18 plan_clear=0.11 plan_cost=1.02 kturn_side=-1.00 | tours=24 cote=+1"}
+{"t": 1791629665.815, "type": "etat", "etat": "DRIVE", "avant": "PRESTEER"}
+{"t": 1791629665.814, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "etat PRESTEER -> DRIVE | front_clear=0.54 rear_clear=10.00 left_space=0.31 right_space=0.32 turn_dir=-1.35 plan_run=0.15 plan_clear=0.11 plan_cost=1.18 kturn_side=-1.00 | tours=24 cote=-1"}
+{"t": 1791629667.812, "type": "etat", "etat": "PRESTEER", "avant": "DRIVE"}
+{"t": 1791629667.811, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "etat DRIVE -> PRESTEER | front_clear=0.25 rear_clear=10.00 left_space=0.19 right_space=0.18 turn_dir=-1.06 plan_run=0.15 plan_clear=0.10 plan_cost=1.30 kturn_side=-1.00 | tours=24 cote=-1"}
+{"t": 1791629668.206, "type": "etat", "etat": "REVERSE", "avant": "PRESTEER"}
+{"t": 1791629668.205, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "etat PRESTEER -> REVERSE | front_clear=0.21 rear_clear=10.00 left_space=0.15 right_space=0.19 turn_dir=-1.04 plan_run=0.18 plan_clear=0.11 plan_cost=1.27 kturn_side=-1.00 | tours=25 cote=+1"}
+{"t": 1791629668.271, "type": "desactivation"}
+{"t": 1791629668.271, "type": "fin_demandee", "raison": "/nav/enable false"}
+{"t": 1791629668.327, "type": "etat", "etat": "SAFE_STOP: désactivé", "avant": "REVERSE"}
+{"t": 1791629668.326, "type": "journal", "noeud": "local_navigator", "niveau": "WARN", "msg": "Arrêt de sécurité : désactivé"}
+{"t": 1791629668.475, "type": "desactivation"}
+{"t": 1791629668.675, "type": "desactivation"}
+{"t": 1791629678.545, "type": "fin_enregistrement", "raison": "fin normale"}

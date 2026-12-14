@@ -1,0 +1,106 @@
+{"t": 1791640020.656, "type": "journal", "noeud": "lidar_mapper", "niveau": "INFO", "msg": "calcul : mediane 19.5 ms, max 42 ms (100 derniers scans)"}
+{"t": 1791640030.738, "type": "journal", "noeud": "lidar_mapper", "niveau": "INFO", "msg": "calcul : mediane 5.5 ms, max 12 ms (100 derniers scans)"}
+{"t": 1791640039.768, "type": "debut_enregistrement", "raison": "/nav/enable true", "pre_s": 20.0}
+{"t": 1791640039.772, "type": "activation"}
+{"t": 1791640039.766, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "navigation réactivée : navigateur réinitialisé"}
+{"t": 1791640039.828, "type": "course", "phase": "DISCOVER", "laps": 0, "lap_times": [], "map_frozen": false}
+{"t": 1791640039.867, "type": "etat", "etat": "PRESTEER", "avant": null}
+{"t": 1791640039.866, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "etat None -> PRESTEER | front_clear=0.58 rear_clear=10.00 left_space=0.27 right_space=0.18 turn_dir=0.87 plan_run=0.75 plan_clear=0.04 plan_cost=0.57 | tours=0 cote=+0"}
+{"t": 1791640040.264, "type": "etat", "etat": "DRIVE", "avant": "PRESTEER"}
+{"t": 1791640040.262, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "etat PRESTEER -> DRIVE | front_clear=0.58 rear_clear=10.00 left_space=0.27 right_space=0.18 turn_dir=0.87 plan_run=0.75 plan_clear=0.04 plan_cost=0.55 | tours=0 cote=+1"}
+{"t": 1791640040.736, "type": "journal", "noeud": "lidar_mapper", "niveau": "INFO", "msg": "calcul : mediane 5.7 ms, max 13 ms (100 derniers scans)"}
+{"t": 1791640050.719, "type": "journal", "noeud": "lidar_mapper", "niveau": "INFO", "msg": "calcul : mediane 10.0 ms, max 27 ms (100 derniers scans)"}
+{"t": 1791640060.25, "type": "etat", "etat": "PRESTEER", "avant": "DRIVE"}
+{"t": 1791640060.249, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "etat DRIVE -> PRESTEER | front_clear=0.14 rear_clear=10.00 left_space=0.25 right_space=0.11 turn_dir=0.98 plan_run=0.09 plan_clear=0.00 plan_cost=1.52 kturn_side=1.00 | tours=0 cote=+1"}
+{"t": 1791640060.652, "type": "etat", "etat": "REVERSE", "avant": "PRESTEER"}
+{"t": 1791640060.651, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "etat PRESTEER -> REVERSE | front_clear=0.11 rear_clear=10.00 left_space=0.33 right_space=0.10 turn_dir=0.98 plan_run=0.06 plan_clear=0.02 plan_cost=1.75 kturn_side=1.00 | tours=1 cote=-1"}
+{"t": 1791640060.716, "type": "journal", "noeud": "lidar_mapper", "niveau": "INFO", "msg": "calcul : mediane 10.9 ms, max 27 ms (100 derniers scans)"}
+{"t": 1791640061.246, "type": "etat", "etat": "PRESTEER", "avant": "REVERSE"}
+{"t": 1791640061.245, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "etat REVERSE -> PRESTEER | front_clear=0.14 rear_clear=10.00 left_space=0.27 right_space=0.10 turn_dir=0.91 plan_run=0.75 plan_clear=0.04 plan_cost=0.99 | tours=1 cote=-1"}
+{"t": 1791640061.646, "type": "etat", "etat": "DRIVE", "avant": "PRESTEER"}
+{"t": 1791640061.646, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "etat PRESTEER -> DRIVE | front_clear=0.21 rear_clear=10.00 left_space=0.24 right_space=0.14 turn_dir=0.87 plan_run=0.36 plan_clear=0.06 plan_cost=2.05 kturn_side=1.00 | tours=1 cote=+1"}
+{"t": 1791640070.716, "type": "journal", "noeud": "lidar_mapper", "niveau": "INFO", "msg": "calcul : mediane 10.7 ms, max 21 ms (100 derniers scans)"}
+{"t": 1791640080.697, "type": "journal", "noeud": "lidar_mapper", "niveau": "INFO", "msg": "calcul : mediane 8.4 ms, max 22 ms (100 derniers scans)"}
+{"t": 1791640087.163, "type": "journal", "noeud": "lidar_mapper", "niveau": "INFO", "msg": "boucle (kf 0 -> 109) : score 1.00 ambiguite 0.91 ecart 94.8 cm 53.1 deg -> refusee"}
+{"t": 1791640087.649, "type": "journal", "noeud": "lidar_mapper", "niveau": "INFO", "msg": "boucle (kf 0 -> 110) : score 1.00 ambiguite 0.89 ecart 90.8 cm 52.9 deg -> refusee"}
+{"t": 1791640088.092, "type": "journal", "noeud": "lidar_mapper", "niveau": "INFO", "msg": "boucle (kf 0 -> 111) : score 0.99 ambiguite 0.86 ecart 89.7 cm 52.8 deg -> refusee"}
+{"t": 1791640088.391, "type": "journal", "noeud": "lidar_mapper", "niveau": "INFO", "msg": "boucle (kf 0 -> 112) : score 1.00 ambiguite 0.86 ecart 91.7 cm 52.9 deg -> refusee"}
+{"t": 1791640088.669, "type": "journal", "noeud": "lidar_mapper", "niveau": "INFO", "msg": "boucle (kf 0 -> 113) : score 0.97 ambiguite 0.83 ecart 87.3 cm 52.5 deg -> refusee"}
+{"t": 1791640088.991, "type": "journal", "noeud": "lidar_mapper", "niveau": "INFO", "msg": "boucle (kf 0 -> 114) : score 0.95 ambiguite 0.77 ecart 86.2 cm 52.0 deg -> refusee"}
+{"t": 1791640089.372, "type": "journal", "noeud": "lidar_mapper", "niveau": "INFO", "msg": "boucle (kf 0 -> 115) : score 0.98 ambiguite 0.80 ecart 85.4 cm 52.5 deg -> refusee"}
+{"t": 1791640089.575, "type": "course", "phase": "PLANNING", "laps": 1, "lap_times": [49.8], "map_frozen": false}
+{"t": 1791640089.663, "type": "journal", "noeud": "lidar_mapper", "niveau": "INFO", "msg": "boucle (kf 0 -> 116) : score 0.93 ambiguite 0.80 ecart 84.0 cm 52.5 deg -> refusee"}
+{"t": 1791640090.173, "type": "journal", "noeud": "lidar_mapper", "niveau": "INFO", "msg": "boucle (kf 0 -> 117) : score 0.89 ambiguite 0.80 ecart 79.4 cm 52.7 deg -> refusee"}
+{"t": 1791640090.674, "type": "journal", "noeud": "lidar_mapper", "niveau": "INFO", "msg": "boucle (kf 0 -> 118) : score 0.84 ambiguite 0.80 ecart 76.9 cm 52.6 deg -> refusee"}
+{"t": 1791640090.703, "type": "journal", "noeud": "lidar_mapper", "niveau": "INFO", "msg": "calcul : mediane 9.5 ms, max 215 ms (100 derniers scans)"}
+{"t": 1791640091.192, "type": "journal", "noeud": "lidar_mapper", "niveau": "INFO", "msg": "boucle (kf 3 -> 119) : score 0.84 ambiguite 0.80 ecart 74.6 cm 52.7 deg -> refusee"}
+{"t": 1791640091.686, "type": "journal", "noeud": "lidar_mapper", "niveau": "INFO", "msg": "boucle (kf 5 -> 120) : score 0.83 ambiguite 0.80 ecart 74.3 cm 52.5 deg -> refusee"}
+{"t": 1791640092.194, "type": "journal", "noeud": "lidar_mapper", "niveau": "INFO", "msg": "boucle (kf 7 -> 121) : score 0.82 ambiguite 0.80 ecart 75.0 cm 52.5 deg -> refusee"}
+{"t": 1791640092.673, "type": "journal", "noeud": "lidar_mapper", "niveau": "INFO", "msg": "boucle (kf 9 -> 122) : score 0.83 ambiguite 0.78 ecart 75.0 cm 52.5 deg -> refusee"}
+{"t": 1791640093.098, "type": "journal", "noeud": "lidar_mapper", "niveau": "INFO", "msg": "boucle (kf 10 -> 123) : score 0.82 ambiguite 0.83 ecart 73.9 cm 52.0 deg -> refusee"}
+{"t": 1791640093.601, "type": "journal", "noeud": "lidar_mapper", "niveau": "INFO", "msg": "boucle (kf 13 -> 124) : score 0.85 ambiguite 0.77 ecart 75.9 cm 52.5 deg -> refusee"}
+{"t": 1791640093.987, "type": "journal", "noeud": "lidar_mapper", "niveau": "INFO", "msg": "boucle (kf 14 -> 125) : score 0.87 ambiguite 0.74 ecart 72.0 cm 53.3 deg -> refusee"}
+{"t": 1791640094.496, "type": "journal", "noeud": "lidar_mapper", "niveau": "INFO", "msg": "boucle (kf 14 -> 126) : score 0.84 ambiguite 0.82 ecart 80.4 cm 52.5 deg -> refusee"}
+{"t": 1791640094.98, "type": "journal", "noeud": "lidar_mapper", "niveau": "INFO", "msg": "boucle (kf 15 -> 127) : score 0.87 ambiguite 0.84 ecart 85.0 cm 50.5 deg -> refusee"}
+{"t": 1791640095.482, "type": "journal", "noeud": "lidar_mapper", "niveau": "INFO", "msg": "boucle (kf 16 -> 128) : score 0.91 ambiguite 0.85 ecart 90.6 cm 51.3 deg -> refusee"}
+{"t": 1791640095.786, "type": "journal", "noeud": "lidar_mapper", "niveau": "INFO", "msg": "boucle (kf 16 -> 129) : score 0.87 ambiguite 0.96 ecart 95.7 cm 50.7 deg -> refusee"}
+{"t": 1791640096.177, "type": "journal", "noeud": "lidar_mapper", "niveau": "INFO", "msg": "boucle (kf 16 -> 130) : score 0.82 ambiguite 0.91 ecart 95.0 cm 54.8 deg -> refusee"}
+{"t": 1791640096.68, "type": "journal", "noeud": "lidar_mapper", "niveau": "INFO", "msg": "boucle (kf 16 -> 131) : score 0.58 ambiguite 0.98 ecart 49.5 cm 52.0 deg -> refusee"}
+{"t": 1791640096.976, "type": "journal", "noeud": "lidar_mapper", "niveau": "INFO", "msg": "boucle (kf 16 -> 132) : score 0.58 ambiguite 0.98 ecart 56.6 cm 52.0 deg -> refusee"}
+{"t": 1791640097.394, "type": "journal", "noeud": "lidar_mapper", "niveau": "INFO", "msg": "boucle (kf 17 -> 133) : score 0.59 ambiguite 0.99 ecart 63.6 cm 52.5 deg -> refusee"}
+{"t": 1791640097.66, "type": "journal", "noeud": "lidar_mapper", "niveau": "INFO", "msg": "boucle (kf 18 -> 134) : score 0.57 ambiguite 0.96 ecart 72.5 cm 50.5 deg -> refusee"}
+{"t": 1791640097.981, "type": "journal", "noeud": "lidar_mapper", "niveau": "INFO", "msg": "boucle (kf 18 -> 135) : score 0.59 ambiguite 0.96 ecart 76.0 cm 50.5 deg -> refusee"}
+{"t": 1791640098.237, "type": "journal", "noeud": "lidar_mapper", "niveau": "INFO", "msg": "boucle (kf 18 -> 136) : score 0.56 ambiguite 0.97 ecart 86.6 cm 48.0 deg -> refusee"}
+{"t": 1791640098.55, "type": "journal", "noeud": "lidar_mapper", "niveau": "INFO", "msg": "boucle (kf 18 -> 137) : score 0.58 ambiguite 0.97 ecart 89.0 cm 48.0 deg -> refusee"}
+{"t": 1791640098.855, "type": "journal", "noeud": "lidar_mapper", "niveau": "INFO", "msg": "boucle (kf 18 -> 138) : score 0.60 ambiguite 0.96 ecart 91.0 cm 49.5 deg -> refusee"}
+{"t": 1791640100.679, "type": "journal", "noeud": "lidar_mapper", "niveau": "INFO", "msg": "calcul : mediane 9.2 ms, max 225 ms (100 derniers scans)"}
+{"t": 1791640105.312, "type": "etat", "etat": "PRESTEER", "avant": "DRIVE"}
+{"t": 1791640105.311, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "etat DRIVE -> PRESTEER | front_clear=0.13 rear_clear=10.00 left_space=0.23 right_space=0.10 turn_dir=0.98 plan_run=0.09 plan_clear=0.02 plan_cost=1.50 kturn_side=1.00 | tours=1 cote=+1"}
+{"t": 1791640105.709, "type": "etat", "etat": "REVERSE", "avant": "PRESTEER"}
+{"t": 1791640105.708, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "etat PRESTEER -> REVERSE | front_clear=0.10 rear_clear=10.00 left_space=0.34 right_space=0.09 turn_dir=1.01 plan_run=0.27 plan_clear=0.06 plan_cost=1.93 kturn_side=1.00 | tours=2 cote=-1"}
+{"t": 1791640106.407, "type": "etat", "etat": "PRESTEER", "avant": "REVERSE"}
+{"t": 1791640106.407, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "etat REVERSE -> PRESTEER | front_clear=0.14 rear_clear=10.00 left_space=0.27 right_space=0.12 turn_dir=0.91 plan_run=0.75 plan_clear=0.04 plan_cost=0.98 | tours=2 cote=-1"}
+{"t": 1791640106.806, "type": "etat", "etat": "DRIVE", "avant": "PRESTEER"}
+{"t": 1791640106.804, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "etat PRESTEER -> DRIVE | front_clear=0.21 rear_clear=10.00 left_space=0.23 right_space=0.14 turn_dir=0.85 plan_run=0.09 plan_clear=0.06 plan_cost=1.81 kturn_side=1.00 | tours=2 cote=+1"}
+{"t": 1791640110.685, "type": "journal", "noeud": "lidar_mapper", "niveau": "INFO", "msg": "calcul : mediane 10.1 ms, max 25 ms (100 derniers scans)"}
+{"t": 1791640111.659, "type": "journal", "noeud": "lidar_mapper", "niveau": "INFO", "msg": "boucle (kf 34 -> 168) : score 0.58 ambiguite 0.96 ecart 82.5 cm 32.5 deg -> refusee"}
+{"t": 1791640111.935, "type": "journal", "noeud": "lidar_mapper", "niveau": "INFO", "msg": "boucle (kf 34 -> 169) : score 0.55 ambiguite 0.94 ecart 82.5 cm 34.5 deg -> refusee"}
+{"t": 1791640112.445, "type": "journal", "noeud": "lidar_mapper", "niveau": "INFO", "msg": "boucle (kf 34 -> 170) : score 0.55 ambiguite 1.00 ecart 75.7 cm 38.0 deg -> refusee"}
+{"t": 1791640112.845, "type": "journal", "noeud": "lidar_mapper", "niveau": "INFO", "msg": "boucle (kf 34 -> 171) : score 0.53 ambiguite 0.97 ecart 77.0 cm 41.5 deg -> refusee"}
+{"t": 1791640113.347, "type": "journal", "noeud": "lidar_mapper", "niveau": "INFO", "msg": "boucle (kf 34 -> 172) : score 0.50 ambiguite 0.96 ecart 85.5 cm 41.0 deg -> refusee"}
+{"t": 1791640113.735, "type": "journal", "noeud": "lidar_mapper", "niveau": "INFO", "msg": "boucle (kf 32 -> 173) : score 0.47 ambiguite 0.94 ecart 91.6 cm 38.9 deg -> refusee"}
+{"t": 1791640114.328, "type": "journal", "noeud": "lidar_mapper", "niveau": "INFO", "msg": "boucle (kf 32 -> 174) : score 0.44 ambiguite 0.97 ecart 55.2 cm 48.5 deg -> refusee"}
+{"t": 1791640114.828, "type": "journal", "noeud": "lidar_mapper", "niveau": "INFO", "msg": "boucle (kf 32 -> 175) : score 0.33 ambiguite 1.00 ecart 72.7 cm 33.5 deg -> refusee"}
+{"t": 1791640115.325, "type": "journal", "noeud": "lidar_mapper", "niveau": "INFO", "msg": "boucle (kf 31 -> 176) : score 0.45 ambiguite 0.94 ecart 71.6 cm 41.5 deg -> refusee"}
+{"t": 1791640115.781, "type": "journal", "noeud": "lidar_mapper", "niveau": "INFO", "msg": "boucle (kf 31 -> 177) : score 0.39 ambiguite 0.98 ecart 79.1 cm 38.0 deg -> refusee"}
+{"t": 1791640116.385, "type": "journal", "noeud": "lidar_mapper", "niveau": "INFO", "msg": "boucle (kf 29 -> 178) : score 0.38 ambiguite 0.98 ecart 87.3 cm 37.9 deg -> refusee"}
+{"t": 1791640116.875, "type": "journal", "noeud": "lidar_mapper", "niveau": "INFO", "msg": "boucle (kf 29 -> 179) : score 0.40 ambiguite 0.98 ecart 30.4 cm 52.0 deg -> refusee"}
+{"t": 1791640117.475, "type": "journal", "noeud": "lidar_mapper", "niveau": "INFO", "msg": "boucle (kf 28 -> 180) : score 0.41 ambiguite 0.97 ecart 22.4 cm 51.0 deg -> refusee"}
+{"t": 1791640118.066, "type": "journal", "noeud": "lidar_mapper", "niveau": "INFO", "msg": "boucle (kf 26 -> 181) : score 0.38 ambiguite 0.98 ecart 26.6 cm 46.5 deg -> refusee"}
+{"t": 1791640118.471, "type": "journal", "noeud": "lidar_mapper", "niveau": "INFO", "msg": "boucle (kf 26 -> 182) : score 0.36 ambiguite 0.87 ecart 120.2 cm 49.0 deg -> refusee"}
+{"t": 1791640118.97, "type": "journal", "noeud": "lidar_mapper", "niveau": "INFO", "msg": "boucle (kf 26 -> 183) : score 0.24 ambiguite 1.00 ecart 89.0 cm 46.0 deg -> refusee"}
+{"t": 1791640119.503, "type": "journal", "noeud": "lidar_mapper", "niveau": "INFO", "msg": "boucle (kf 76 -> 184) : score 0.97 ambiguite 0.88 ecart 71.1 cm 48.5 deg -> a confirmer"}
+{"t": 1791640119.975, "type": "journal", "noeud": "lidar_mapper", "niveau": "INFO", "msg": "boucle (kf 76 -> 185) : score 1.00 ambiguite 0.93 ecart 73.5 cm 49.0 deg -> fermee"}
+{"t": 1791640120.096, "type": "journal", "noeud": "lidar_mapper", "niveau": "INFO", "msg": "carte du tour 1 figee : 186 keyframes, 19.3 m, correction 73.5 cm 49.0 deg"}
+{"t": 1791640120.097, "type": "journal", "noeud": "lidar_mapper", "niveau": "INFO", "msg": "mode : localisation sur la carte figee"}
+{"t": 1791640120.152, "type": "course", "phase": "PLANNING", "laps": 1, "lap_times": [49.8], "map_frozen": true}
+{"t": 1791640120.655, "type": "journal", "noeud": "lidar_mapper", "niveau": "INFO", "msg": "calcul : mediane 8.5 ms, max 249 ms (100 derniers scans)"}
+{"t": 1791640121.298, "type": "journal", "noeud": "local_navigator", "niveau": "WARN", "msg": "Repère de pose : map -> odom"}
+{"t": 1791640130.659, "type": "journal", "noeud": "lidar_mapper", "niveau": "INFO", "msg": "calcul : mediane 16.9 ms, max 35 ms (100 derniers scans)"}
+{"t": 1791640140.654, "type": "journal", "noeud": "lidar_mapper", "niveau": "INFO", "msg": "calcul : mediane 16.1 ms, max 47 ms (100 derniers scans)"}
+{"t": 1791640150.653, "type": "journal", "noeud": "lidar_mapper", "niveau": "INFO", "msg": "calcul : mediane 17.5 ms, max 48 ms (100 derniers scans)"}
+{"t": 1791640158.983, "type": "etat", "etat": "PRESTEER", "avant": "DRIVE"}
+{"t": 1791640158.983, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "etat DRIVE -> PRESTEER | front_clear=0.05 rear_clear=10.00 left_space=0.10 right_space=0.07 turn_dir=1.46 plan_run=0.06 plan_clear=0.00 plan_cost=2.58 | tours=2 cote=+1"}
+{"t": 1791640159.289, "type": "etat", "etat": "REVERSE", "avant": "PRESTEER"}
+{"t": 1791640159.285, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "etat PRESTEER -> REVERSE | front_clear=0.00 rear_clear=10.00 left_space=0.10 right_space=0.06 turn_dir=1.46 plan_run=0.06 plan_clear=0.00 plan_cost=2.87 kturn_side=1.00 | tours=3 cote=-1"}
+{"t": 1791640160.649, "type": "journal", "noeud": "lidar_mapper", "niveau": "INFO", "msg": "calcul : mediane 16.9 ms, max 46 ms (100 derniers scans)"}
+{"t": 1791640160.886, "type": "etat", "etat": "PRESTEER", "avant": "REVERSE"}
+{"t": 1791640160.887, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "etat REVERSE -> PRESTEER | front_clear=0.09 rear_clear=10.00 left_space=0.34 right_space=0.09 turn_dir=0.87 plan_run=0.75 plan_clear=0.03 plan_cost=0.95 kturn_side=1.00 | tours=3 cote=-1"}
+{"t": 1791640161.297, "type": "etat", "etat": "DRIVE", "avant": "PRESTEER"}
+{"t": 1791640161.297, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "etat PRESTEER -> DRIVE | front_clear=0.18 rear_clear=10.00 left_space=0.39 right_space=0.12 turn_dir=0.85 plan_run=0.75 plan_clear=0.06 plan_cost=0.66 | tours=3 cote=+1"}
+{"t": 1791640166.868, "type": "etat", "etat": "SAFE_STOP: désactivé", "avant": "DRIVE"}
+{"t": 1791640166.869, "type": "journal", "noeud": "local_navigator", "niveau": "WARN", "msg": "Arrêt de sécurité : désactivé"}
+{"t": 1791640170.607, "type": "journal", "noeud": "lidar_mapper", "niveau": "INFO", "msg": "calcul : mediane 15.4 ms, max 55 ms (100 derniers scans)"}
+{"t": 1791640180.598, "type": "journal", "noeud": "lidar_mapper", "niveau": "INFO", "msg": "calcul : mediane 6.1 ms, max 8 ms (100 derniers scans)"}
+{"t": 1791640190.59, "type": "journal", "noeud": "lidar_mapper", "niveau": "INFO", "msg": "calcul : mediane 6.0 ms, max 7 ms (100 derniers scans)"}
+{"t": 1791640200.583, "type": "journal", "noeud": "lidar_mapper", "niveau": "INFO", "msg": "calcul : mediane 6.3 ms, max 8 ms (100 derniers scans)"}

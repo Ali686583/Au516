@@ -1,0 +1,38 @@
+{
+ "maison_(boucles_+_graphe)": {
+  "aire_occ_m2": 1.3325000000000002,
+  "longueur_squelette_m": 14.715000000000002,
+  "epaisseur_equiv_cm": 9.055385660890249,
+  "epaisseur_propre_cm": 9.055385660890249
+ },
+ "maison_front-end_seul": {
+  "aire_occ_m2": 2.3756250000000003,
+  "longueur_squelette_m": 26.514000000000003,
+  "epaisseur_equiv_cm": 16.144240570846076,
+  "epaisseur_propre_cm": 8.959889115184431
+ },
+ "maison_carte_tour_1_+_localisation": {
+  "aire_occ_m2": 1.5575,
+  "longueur_squelette_m": 13.878000000000002,
+  "epaisseur_equiv_cm": 10.58443764865783,
+  "epaisseur_propre_cm": 11.22279867416054
+ },
+ "slam_toolbox_(poses_TF)": {
+  "aire_occ_m2": 3.35875,
+  "longueur_squelette_m": 80.811,
+  "epaisseur_equiv_cm": 22.825348284063878,
+  "epaisseur_propre_cm": 4.1563029785548995
+ },
+ "odometrie_roues": {
+  "aire_occ_m2": 2.9006250000000002,
+  "longueur_squelette_m": 51.86700000000001,
+  "epaisseur_equiv_cm": 19.71202854230377,
+  "epaisseur_propre_cm": 5.592428711897737
+ },
+ "slam_toolbox_/map_finale": {
+  "aire_occ_m2": 2.3693750000000002,
+  "longueur_squelette_m": 74.412,
+  "epaisseur_equiv_cm": 16.1017669045192,
+  "epaisseur_propre_cm": 3.184130247809493
+ }
+}

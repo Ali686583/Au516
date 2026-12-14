@@ -22,6 +22,13 @@ local_navigator:
       laser_yaw: 3.14159                  # rad, LiDAR monté à l'envers (vérifié sur la voiture)
 
     nav:
+      use_planner: true                     # 2026-12-11 : planificateur de manœuvres (nav_core/planner.py) ; false = ancien navigateur
+      race_enable: true                     # 2026-12-14 : deux tours (découverte puis tour rapide, nav_core/race.py) ; en simulation le tour 2 bat le tour 1 (66/80, doc/bench/deux_tours_v2)
+      race_laps: 1                          # un tour rapide après la découverte, puis arrêt (format de l'épreuve)
+      race_wait_frozen: true                # tour rapide calculé sur la carte figée de lidar_mapper (fin du tour 1)
+      race_v_max: 0.78                      # m/s : plafond du Pico (speed_max 50 x k_v 0,0155)
+      race_v_rev: 0.15                      # m/s en marche arrière (plafond du Pico : 0,155)
+      race_latency: 0.05                    # s : retard compensé par le suivi ; 0,20 (servo réel ~0,17 s) donnait plus de contacts au jumeau (6 contre 4 sur 60), à revoir sur la voiture
       # Réglages piste étroite (~50 cm), validés en simulation (scratchpad narrow_track.py) le 2026-12-03
       safety_margin: 0.02                   # 2026-12-10 : marges réduites (0.03), la voiture peut s'approcher plus
       heading_span: 1.74533                   # rad (100°)

@@ -1,0 +1,14 @@
+{"t": 1791634341.269, "type": "debut_enregistrement", "raison": "/nav/enable true", "pre_s": 20.0}
+{"t": 1791634341.272, "type": "activation"}
+{"t": 1791634341.266, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "navigation réactivée : navigateur réinitialisé"}
+{"t": 1791634341.316, "type": "etat", "etat": "DRIVE", "avant": null}
+{"t": 1791634341.315, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "etat None -> DRIVE | front_clear=0.38 rear_clear=10.00 left_space=0.38 right_space=0.17 turn_dir=0.39 plan_run=0.75 plan_clear=0.04 plan_cost=0.57 | tours=0 cote=+0"}
+{"t": 1791634491.195, "type": "journal", "noeud": "local_navigator", "niveau": "WARN", "msg": "Repère de pose : map -> odom"}
+{"t": 1791634491.337, "type": "journal", "noeud": "local_navigator", "niveau": "WARN", "msg": "Repère de pose : odom -> map"}
+{"t": 1791634581.592, "type": "desactivation"}
+{"t": 1791634581.592, "type": "fin_demandee", "raison": "/nav/enable false"}
+{"t": 1791634581.609, "type": "etat", "etat": "SAFE_STOP: désactivé", "avant": "DRIVE"}
+{"t": 1791634581.607, "type": "journal", "noeud": "local_navigator", "niveau": "WARN", "msg": "Arrêt de sécurité : désactivé"}
+{"t": 1791634581.798, "type": "desactivation"}
+{"t": 1791634582.005, "type": "desactivation"}
+{"t": 1791634591.625, "type": "fin_enregistrement", "raison": "fin normale"}

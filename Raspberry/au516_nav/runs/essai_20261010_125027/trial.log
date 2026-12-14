@@ -1,0 +1,287 @@
+depart : obstacle le plus proche de la carrosserie 0.140 m (droite)
+t+ 0.1s | DRIVE                      | v=+0.20 | x=  nan y=  nan cap= nan | plus proche 0.139 m droite
+t+ 1.1s | DRIVE                      | v=+0.20 | x= 0.21 y= 0.00 cap=   0 | plus proche 0.099 m avant droite
+t+ 2.1s | DRIVE                      | v=+0.20 | x= 0.42 y= 0.01 cap=   7 | plus proche 0.089 m avant droite
+t+ 3.2s | DRIVE                      | v=+0.20 | x= 0.63 y= 0.01 cap=  -2 | plus proche 0.099 m droite
+t+ 4.2s | DRIVE                      | v=+0.20 | x= 0.82 y=-0.01 cap= -17 | plus proche 0.078 m droite
+t+ 5.2s | DRIVE                      | v=+0.16 | x= 0.97 y=-0.08 cap= -29 | plus proche 0.090 m arriere droite
+t+ 6.1s | PRESTEER                   | v=-0.00 | x= 1.06 y=-0.13 cap= -41 | plus proche 0.149 m arriere droite
+t+ 6.5s | REVERSE                    | v=-0.15 | x= 1.09 y=-0.15 cap= -38 | plus proche 0.173 m arriere droite
+t+ 7.6s | REVERSE                    | v=-0.15 | x= 0.99 y=-0.05 cap= -54 | plus proche 0.164 m droite
+t+ 8.4s | PRESTEER                   | v=+0.00 | x= 0.92 y= 0.07 cap= -67 | plus proche 0.139 m droite
+t+ 8.8s | DRIVE                      | v=+0.08 | x= 0.91 y= 0.09 cap= -66 | plus proche 0.125 m droite
+t+ 9.8s | DRIVE                      | v=+0.20 | x= 0.97 y=-0.06 cap= -75 | plus proche 0.110 m droite
+t+10.9s | DRIVE                      | v=+0.20 | x= 0.99 y=-0.27 cap= -94 | plus proche 0.080 m droite
+t+11.9s | DRIVE                      | v=+0.20 | x= 0.99 y=-0.34 cap=-116 | plus proche 0.095 m droite
+t+12.9s | DRIVE                      | v=+0.20 | x= 0.88 y=-0.48 cap= 226 | plus proche 0.182 m arriere droite
+t+13.9s | DRIVE                      | v=+0.20 | x= 0.90 y=-0.49 cap= 208 | plus proche 0.239 m droite
+t+15.0s | DRIVE                      | v=+0.20 | x= 0.83 y=-0.52 cap= 211 | plus proche 0.217 m droite
+t+16.0s | DRIVE                      | v=+0.20 | x= 0.64 y=-0.62 cap= 204 | plus proche 0.231 m arriere droite
+t+17.1s | DRIVE                      | v=+0.20 | x= 0.43 y=-0.72 cap= 195 | plus proche 0.166 m avant droite
+t+18.1s | DRIVE                      | v=+0.20 | x= 0.22 y=-0.76 cap= 186 | plus proche 0.108 m droite
+t+19.1s | DRIVE                      | v=+0.20 | x=-0.02 y=-0.76 cap= 177 | plus proche 0.090 m droite
+t+20.1s | DRIVE                      | v=+0.20 | x=-0.23 y=-0.71 cap= 158 | plus proche 0.099 m droite
+t+20.7s | PRESTEER                   | v=+0.16 | x=-0.31 y=-0.65 cap= 150 | plus proche 0.126 m arriere droite
+t+21.1s | REVERSE                    | v=-0.15 | x=-0.34 y=-0.63 cap= 153 | plus proche 0.141 m arriere droite
+t+22.2s | REVERSE                    | v=-0.15 | x=-0.16 y=-0.76 cap= 137 | plus proche 0.140 m droite
+t+22.5s | PRESTEER                   | v=+0.00 | x=-0.12 y=-0.80 cap= 132 | plus proche 0.131 m droite
+t+22.9s | DRIVE                      | v=+0.08 | x=-0.11 y=-0.81 cap= 134 | plus proche 0.121 m droite
+t+23.9s | DRIVE                      | v=+0.20 | x=-0.25 y=-0.70 cap= 115 | plus proche 0.099 m droite
+t+25.0s | DRIVE                      | v=+0.16 | x=-0.32 y=-0.52 cap=  94 | plus proche 0.090 m droite
+t+25.4s | PRESTEER                   | v=+0.16 | x=-0.32 y=-0.46 cap=  89 | plus proche 0.108 m droite
+t+25.8s | REVERSE                    | v=-0.15 | x=-0.34 y=-0.51 cap=  93 | plus proche 0.107 m droite
+t+26.4s | PRESTEER                   | v=+0.00 | x=-0.34 y=-0.58 cap=  87 | plus proche 0.099 m droite
+t+26.8s | DRIVE                      | v=+0.08 | x=-0.34 y=-0.60 cap=  89 | plus proche 0.099 m droite
+t+27.8s | DRIVE                      | v=+0.20 | x=-0.32 y=-0.45 cap=  75 | plus proche 0.098 m droite
+t+28.9s | DRIVE                      | v=+0.20 | x=-0.33 y=-0.41 cap=  52 | plus proche 0.095 m droite
+t+29.9s | DRIVE                      | v=+0.20 | x=-0.35 y=-0.37 cap=  54 | plus proche 0.090 m droite
+t+30.9s | DRIVE                      | v=+0.20 | x=-0.20 y=-0.20 cap=  45 | plus proche 0.098 m avant gauche
+t+32.0s | DRIVE                      | v=+0.20 | x= 0.09 y= 0.06 cap=  35 | plus proche 0.099 m gauche
+t+33.0s | DRIVE                      | v=+0.20 | x= 0.27 y= 0.17 cap=  32 | plus proche 0.103 m droite
+t+34.0s | DRIVE                      | v=+0.20 | x= 0.65 y= 0.23 cap=  23 | plus proche 0.100 m droite
+t+35.1s | DRIVE                      | v=+0.20 | x= 0.85 y= 0.27 cap=   5 | plus proche 0.080 m droite
+t+36.1s | DRIVE                      | v=+0.16 | x= 0.94 y= 0.23 cap= -14 | plus proche 0.103 m droite
+t+36.2s | PRESTEER                   | v=-0.00 | x= 0.95 y= 0.22 cap= -13 | plus proche 0.104 m droite
+t+36.6s | REVERSE                    | v=-0.00 | x= 0.98 y= 0.22 cap= -11 | plus proche 0.113 m arriere droite
+t+37.4s | PRESTEER                   | v=+0.00 | x= 0.81 y= 0.27 cap= -23 | plus proche 0.107 m droite
+t+37.8s | DRIVE                      | v=+0.08 | x= 0.79 y= 0.28 cap= -21 | plus proche 0.109 m droite
+t+38.8s | DRIVE                      | v=+0.16 | x= 0.90 y= 0.22 cap= -32 | plus proche 0.098 m droite
+t+39.8s | DRIVE                      | v=+0.16 | x= 1.03 y= 0.11 cap= -47 | plus proche 0.127 m arriere droite
+t+40.6s | PRESTEER                   | v=-0.00 | x= 1.05 y= 0.12 cap= -58 | plus proche 0.153 m arriere droite
+t+41.0s | REVERSE                    | v=-0.15 | x= 1.07 y= 0.10 cap= -55 | plus proche 0.168 m arriere droite
+t+41.9s | PRESTEER                   | v=+0.00 | x= 1.01 y= 0.20 cap= -67 | plus proche 0.170 m droite
+t+42.3s | DRIVE                      | v=+0.08 | x= 1.00 y= 0.22 cap= -65 | plus proche 0.165 m droite
+t+43.3s | DRIVE                      | v=+0.20 | x= 1.05 y= 0.07 cap= -79 | plus proche 0.175 m droite
+t+44.3s | DRIVE                      | v=+0.20 | x= 1.08 y= 0.02 cap=-101 | plus proche 0.177 m arriere droite
+t+45.4s | DRIVE                      | v=+0.20 | x= 1.09 y=-0.04 cap=-118 | plus proche 0.233 m arriere droite
+t+46.4s | DRIVE                      | v=+0.20 | x= 1.06 y=-0.09 cap=-113 | plus proche 0.205 m droite
+t+47.5s | DRIVE                      | v=+0.20 | x= 0.97 y=-0.30 cap=-117 | plus proche 0.219 m arriere droite
+t+48.5s | DRIVE                      | v=+0.20 | x= 0.86 y=-0.47 cap= 235 | plus proche 0.223 m avant droite
+t+49.5s | DRIVE                      | v=+0.20 | x= 0.72 y=-0.66 cap= 224 | plus proche 0.150 m droite
+t+50.5s | DRIVE                      | v=+0.20 | x= 0.62 y=-0.69 cap= 219 | plus proche 0.096 m droite
+t+51.5s | DRIVE                      | v=+0.20 | x= 0.44 y=-0.81 cap= 204 | plus proche 0.092 m droite
+t+52.4s | PRESTEER                   | v=-0.00 | x= 0.23 y=-0.85 cap= 191 | plus proche 0.120 m arriere droite
+t+52.7s | REVERSE                    | v=-0.15 | x= 0.21 y=-0.85 cap= 194 | plus proche 0.135 m arriere droite
+t+53.7s | REVERSE                    | v=-0.15 | x= 0.34 y=-0.84 cap= 179 | plus proche 0.137 m droite
+t+54.4s | PRESTEER                   | v=+0.00 | x= 0.45 y=-0.85 cap= 168 | plus proche 0.114 m droite
+t+54.8s | DRIVE                      | v=+0.08 | x= 0.47 y=-0.86 cap= 170 | plus proche 0.101 m droite
+t+55.8s | DRIVE                      | v=+0.20 | x= 0.32 y=-0.82 cap= 162 | plus proche 0.088 m droite
+t+56.8s | DRIVE                      | v=+0.20 | x= 0.14 y=-0.73 cap= 145 | plus proche 0.105 m droite
+t+57.8s | DRIVE                      | v=+0.16 | x= 0.08 y=-0.67 cap= 121 | plus proche 0.098 m droite
+t+58.8s | DRIVE                      | v=+0.20 | x= 0.03 y=-0.63 cap= 105 | plus proche 0.082 m avant gauche
+t+59.9s | DRIVE                      | v=+0.20 | x=-0.04 y=-0.74 cap=  87 | plus proche 0.082 m avant gauche
+t+60.9s | DRIVE                      | v=+0.20 | x=-0.04 y=-0.68 cap=  79 | plus proche 0.106 m gauche
+t+61.9s | DRIVE                      | v=+0.20 | x= 0.00 y=-0.47 cap=  79 | plus proche 0.095 m gauche
+t+63.0s | DRIVE                      | v=+0.20 | x= 0.08 y=-0.18 cap=  71 | plus proche 0.084 m gauche
+t+64.0s | DRIVE                      | v=+0.20 | x= 0.15 y= 0.02 cap=  69 | plus proche 0.106 m droite
+t+65.1s | DRIVE                      | v=+0.20 | x= 0.22 y= 0.24 cap=  53 | plus proche 0.074 m droite
+t+66.1s | DRIVE                      | v=+0.20 | x= 0.30 y= 0.30 cap=  38 | plus proche 0.092 m droite
+t+66.7s | PRESTEER                   | v=-0.00 | x= 0.40 y= 0.37 cap=  28 | plus proche 0.111 m arriere droite
+t+67.1s | REVERSE                    | v=-0.15 | x= 0.42 y= 0.34 cap=  28 | plus proche 0.125 m arriere droite
+t+68.1s | REVERSE                    | v=-0.15 | x= 0.30 y= 0.29 cap=  14 | plus proche 0.129 m droite
+t+68.4s | PRESTEER                   | v=+0.00 | x= 0.24 y= 0.28 cap=   8 | plus proche 0.119 m droite
+t+68.8s | DRIVE                      | v=+0.08 | x= 0.21 y= 0.27 cap=  10 | plus proche 0.109 m droite
+t+69.9s | DRIVE                      | v=+0.20 | x= 0.38 y= 0.28 cap=  -4 | plus proche 0.084 m droite
+t+70.9s | DRIVE                      | v=+0.20 | x= 0.58 y= 0.23 cap= -23 | plus proche 0.078 m droite
+t+72.0s | DRIVE                      | v=+0.20 | x= 0.66 y= 0.22 cap= -44 | plus proche 0.110 m arriere droite
+t+73.0s | DRIVE                      | v=+0.20 | x= 0.72 y= 0.21 cap= -62 | plus proche 0.235 m arriere droite
+t+74.0s | DRIVE                      | v=+0.20 | x= 0.77 y= 0.17 cap= -79 | plus proche 0.201 m avant gauche
+t+75.0s | DRIVE                      | v=+0.20 | x= 0.78 y= 0.08 cap= -89 | plus proche 0.244 m gauche
+t+76.0s | DRIVE                      | v=+0.20 | x= 0.79 y=-0.13 cap= -88 | plus proche 0.237 m gauche
+t+77.1s | DRIVE                      | v=+0.20 | x= 0.79 y=-0.35 cap= -97 | plus proche 0.182 m avant droite
+t+78.1s | DRIVE                      | v=+0.20 | x= 0.75 y=-0.56 cap=-106 | plus proche 0.130 m droite
+t+79.1s | DRIVE                      | v=+0.20 | x= 0.61 y=-0.81 cap= 239 | plus proche 0.101 m droite
+t+80.2s | DRIVE                      | v=+0.16 | x= 0.51 y=-0.91 cap= 232 | plus proche 0.098 m droite
+t+80.7s | PRESTEER                   | v=-0.00 | x= 0.42 y=-0.95 cap= 222 | plus proche 0.121 m arriere droite
+t+81.1s | REVERSE                    | v=-0.15 | x= 0.41 y=-0.96 cap= 226 | plus proche 0.140 m arriere droite
+t+82.2s | REVERSE                    | v=-0.15 | x= 0.54 y=-0.87 cap= 213 | plus proche 0.120 m droite
+t+82.7s | PRESTEER                   | v=+0.00 | x= 0.62 y=-0.83 cap= 204 | plus proche 0.124 m droite
+t+83.1s | DRIVE                      | v=+0.08 | x= 0.65 y=-0.82 cap= 206 | plus proche 0.114 m droite
+t+84.2s | DRIVE                      | v=+0.20 | x= 0.50 y=-0.91 cap= 187 | plus proche 0.084 m droite
+t+85.2s | DRIVE                      | v=+0.16 | x= 0.33 y=-0.98 cap= 166 | plus proche 0.083 m droite
+t+85.7s | PRESTEER                   | v=-0.00 | x= 0.24 y=-0.96 cap= 159 | plus proche 0.093 m droite
+t+86.1s | REVERSE                    | v=-0.15 | x= 0.28 y=-1.00 cap= 163 | plus proche 0.095 m droite
+t+86.9s | PRESTEER                   | v=+0.00 | x= 0.36 y=-1.03 cap= 155 | plus proche 0.091 m droite
+t+87.3s | DRIVE                      | v=+0.08 | x= 0.38 y=-1.04 cap= 157 | plus proche 0.091 m droite
+t+88.3s | DRIVE                      | v=+0.20 | x= 0.24 y=-0.95 cap= 142 | plus proche 0.092 m droite
+t+89.3s | DRIVE                      | v=+0.20 | x= 0.19 y=-0.96 cap= 124 | plus proche 0.091 m droite
+t+90.3s | DRIVE                      | v=+0.20 | x= 0.14 y=-0.85 cap= 121 | plus proche 0.085 m arriere droite
+t+91.3s | DRIVE                      | v=+0.20 | x= 0.04 y=-0.66 cap= 113 | plus proche 0.114 m avant gauche
+t+92.4s | DRIVE                      | v=+0.20 | x=-0.10 y=-0.40 cap= 112 | plus proche 0.101 m gauche
+t+93.4s | DRIVE                      | v=+0.20 | x=-0.18 y=-0.20 cap= 107 | plus proche 0.096 m gauche
+t+94.4s | DRIVE                      | v=+0.20 | x=-0.25 y= 0.02 cap=  91 | plus proche 0.095 m droite
+t+95.4s | DRIVE                      | v=+0.20 | x=-0.22 y= 0.17 cap=  83 | plus proche 0.077 m droite
+t+96.5s | DRIVE                      | v=+0.20 | x=-0.17 y= 0.38 cap=  68 | plus proche 0.110 m arriere droite
+t+97.1s | PRESTEER                   | v=-0.00 | x=-0.12 y= 0.48 cap=  59 | plus proche 0.166 m arriere droite
+t+97.4s | REVERSE                    | v=-0.15 | x=-0.10 y= 0.49 cap=  59 | plus proche 0.188 m arriere droite
+t+98.4s | REVERSE                    | v=-0.15 | x=-0.19 y= 0.38 cap=  44 | plus proche 0.181 m droite
+t+99.2s | PRESTEER                   | v=+0.00 | x=-0.29 y= 0.31 cap=  30 | plus proche 0.155 m droite
+t+99.6s | DRIVE                      | v=+0.08 | x=-0.32 y= 0.29 cap=  32 | plus proche 0.142 m droite
+t+100.6s | DRIVE                      | v=+0.20 | x=-0.21 y= 0.22 cap=  19 | plus proche 0.105 m droite
+t+101.7s | DRIVE                      | v=+0.16 | x=-0.01 y= 0.22 cap=   0 | plus proche 0.001 m droite
+t+102.7s | DRIVE                      | v=+0.20 | x= 0.16 y= 0.20 cap= -11 | plus proche 0.088 m arriere droite
+t+103.7s | DRIVE                      | v=+0.20 | x= 0.36 y= 0.13 cap= -29 | plus proche 0.196 m arriere droite
+t+104.8s | DRIVE                      | v=+0.20 | x= 0.51 y= 0.01 cap= -50 | plus proche 0.231 m avant gauche
+t+105.8s | DRIVE                      | v=+0.20 | x= 0.45 y= 0.09 cap= -59 | plus proche 0.235 m droite
+t+106.8s | DRIVE                      | v=+0.20 | x= 0.57 y=-0.09 cap= -57 | plus proche 0.236 m arriere droite
+t+107.8s | DRIVE                      | v=+0.20 | x= 0.68 y=-0.29 cap= -66 | plus proche 0.184 m avant droite
+t+108.8s | DRIVE                      | v=+0.20 | x= 0.75 y=-0.49 cap= -75 | plus proche 0.137 m droite
+t+109.8s | DRIVE                      | v=+0.20 | x= 0.78 y=-0.71 cap= -91 | plus proche 0.110 m droite
+t+110.9s | PRESTEER                   | v=-0.00 | x= 0.75 y=-0.87 cap=-102 | plus proche 0.106 m droite
+t+111.3s | REVERSE                    | v=-0.15 | x= 0.71 y=-0.89 cap=-100 | plus proche 0.108 m arriere droite
+t+112.3s | REVERSE                    | v=-0.15 | x= 0.75 y=-0.76 cap=-115 | plus proche 0.105 m droite
+t+113.0s | PRESTEER                   | v=+0.00 | x= 0.81 y=-0.67 cap= 234 | plus proche 0.090 m droite
+t+113.4s | DRIVE                      | v=+0.08 | x= 0.82 y=-0.65 cap= 235 | plus proche 0.098 m droite
+t+114.4s | DRIVE                      | v=+0.20 | x= 0.77 y=-0.78 cap= 224 | plus proche 0.093 m droite
+t+115.5s | DRIVE                      | v=+0.16 | x= 0.60 y=-0.90 cap= 206 | plus proche 0.086 m droite
+t+116.4s | PRESTEER                   | v=-0.00 | x= 0.54 y=-0.97 cap= 193 | plus proche 0.097 m droite
+t+116.7s | REVERSE                    | v=-0.15 | x= 0.52 y=-0.98 cap= 197 | plus proche 0.103 m arriere droite
+t+117.5s | PRESTEER                   | v=+0.00 | x= 0.61 y=-0.96 cap= 186 | plus proche 0.100 m droite
+t+117.9s | DRIVE                      | v=+0.08 | x= 0.64 y=-0.96 cap= 189 | plus proche 0.103 m droite
+t+119.0s | DRIVE                      | v=+0.20 | x= 0.47 y=-0.96 cap= 174 | plus proche 0.095 m droite
+t+120.0s | DRIVE                      | v=+0.20 | x= 0.43 y=-0.98 cap= 152 | plus proche 0.089 m droite
+t+121.0s | DRIVE                      | v=+0.20 | x= 0.40 y=-0.99 cap= 151 | plus proche 0.095 m droite
+t+122.0s | DRIVE                      | v=+0.20 | x= 0.34 y=-0.95 cap= 141 | plus proche 0.112 m avant gauche
+t+123.1s | DRIVE                      | v=+0.20 | x= 0.05 y=-0.75 cap= 136 | plus proche 0.113 m gauche
+t+124.2s | DRIVE                      | v=+0.20 | x=-0.10 y=-0.59 cap= 136 | plus proche 0.115 m droite
+t+125.2s | DRIVE                      | v=+0.20 | x=-0.27 y=-0.44 cap= 120 | plus proche 0.093 m droite
+t+126.3s | DRIVE                      | v=+0.20 | x=-0.38 y=-0.25 cap= 105 | plus proche 0.081 m droite
+t+127.3s | DRIVE                      | v=+0.16 | x=-0.31 y=-0.16 cap=  90 | plus proche 0.109 m droite
+t+127.9s | PRESTEER                   | v=-0.00 | x=-0.28 y=-0.13 cap=  82 | plus proche 0.135 m arriere droite
+t+128.3s | REVERSE                    | v=-0.15 | x=-0.28 y=-0.11 cap=  85 | plus proche 0.153 m arriere droite
+t+129.3s | REVERSE                    | v=-0.15 | x=-0.34 y=-0.33 cap=  68 | plus proche 0.152 m droite
+t+129.6s | PRESTEER                   | v=+0.00 | x=-0.36 y=-0.36 cap=  64 | plus proche 0.143 m droite
+t+130.0s | DRIVE                      | v=+0.07 | x=-0.37 y=-0.39 cap=  66 | plus proche 0.138 m droite
+t+131.0s | DRIVE                      | v=+0.16 | x=-0.30 y=-0.28 cap=  53 | plus proche 0.126 m droite
+t+132.1s | DRIVE                      | v=+0.16 | x=-0.22 y=-0.17 cap=  36 | plus proche 0.119 m droite
+t+133.1s | DRIVE                      | v=+0.20 | x=-0.04 y=-0.08 cap=  19 | plus proche 0.131 m droite
+t+134.1s | DRIVE                      | v=+0.20 | x=-0.03 y=-0.01 cap=   3 | plus proche 0.197 m arriere droite
+t+135.1s | DRIVE                      | v=+0.20 | x= 0.04 y= 0.01 cap= -14 | plus proche 0.230 m avant gauche
+t+136.2s | DRIVE                      | v=+0.20 | x= 0.10 y=-0.01 cap= -19 | plus proche 0.239 m droite
+t+137.2s | DRIVE                      | v=+0.20 | x= 0.31 y=-0.07 cap= -22 | plus proche 0.245 m gauche
+t+138.2s | DRIVE                      | v=+0.20 | x= 0.51 y=-0.17 cap= -29 | plus proche 0.203 m avant droite
+t+139.3s | DRIVE                      | v=+0.20 | x= 0.69 y=-0.28 cap= -37 | plus proche 0.153 m droite
+t+140.3s | DRIVE                      | v=+0.20 | x= 0.87 y=-0.44 cap= -53 | plus proche 0.123 m droite
+t+141.3s | DRIVE                      | v=+0.20 | x= 0.86 y=-0.55 cap= -62 | plus proche 0.110 m droite
+t+141.9s | PRESTEER                   | v=-0.00 | x= 0.92 y=-0.65 cap= -66 | plus proche 0.128 m arriere droite
+t+142.2s | REVERSE                    | v=-0.15 | x= 0.93 y=-0.68 cap= -63 | plus proche 0.146 m arriere droite
+t+143.2s | REVERSE                    | v=-0.15 | x= 0.88 y=-0.55 cap= -78 | plus proche 0.141 m droite
+t+144.0s | PRESTEER                   | v=+0.00 | x= 0.87 y=-0.42 cap= -91 | plus proche 0.122 m droite
+t+144.4s | DRIVE                      | v=+0.08 | x= 0.87 y=-0.40 cap= -89 | plus proche 0.106 m droite
+t+145.4s | DRIVE                      | v=+0.20 | x= 0.89 y=-0.56 cap=-101 | plus proche 0.091 m droite
+t+146.4s | DRIVE                      | v=+0.16 | x= 0.83 y=-0.79 cap= 240 | plus proche 0.089 m droite
+t+147.2s | PRESTEER                   | v=-0.00 | x= 0.78 y=-0.83 cap= 231 | plus proche 0.095 m droite
+t+147.5s | REVERSE                    | v=-0.00 | x= 0.77 y=-0.85 cap= 234 | plus proche 0.102 m arriere droite
+t+148.5s | PRESTEER                   | v=-0.15 | x= 0.84 y=-0.78 cap= 222 | plus proche 0.097 m droite
+t+148.9s | DRIVE                      | v=+0.08 | x= 0.86 y=-0.75 cap= 225 | plus proche 0.101 m droite
+t+149.9s | DRIVE                      | v=+0.20 | x= 0.74 y=-0.84 cap= 212 | plus proche 0.098 m droite
+t+150.9s | DRIVE                      | v=+0.20 | x= 0.77 y=-0.92 cap= 195 | plus proche 0.083 m droite
+t+151.9s | DRIVE                      | v=+0.20 | x= 0.56 y=-0.96 cap= 187 | plus proche 0.103 m arriere droite
+t+152.9s | DRIVE                      | v=+0.20 | x= 0.36 y=-0.95 cap= 177 | plus proche 0.119 m avant gauche
+t+153.9s | DRIVE                      | v=+0.20 | x= 0.15 y=-0.93 cap= 170 | plus proche 0.112 m gauche
+t+155.0s | DRIVE                      | v=+0.20 | x=-0.07 y=-0.91 cap= 170 | plus proche 0.105 m droite
+t+156.0s | DRIVE                      | v=+0.20 | x=-0.28 y=-0.87 cap= 161 | plus proche 0.089 m droite
+t+157.0s | DRIVE                      | v=+0.20 | x=-0.45 y=-0.81 cap= 145 | plus proche 0.083 m droite
+t+158.0s | DRIVE                      | v=+0.20 | x=-0.55 y=-0.71 cap= 126 | plus proche 0.109 m droite
+t+158.3s | PRESTEER                   | v=-0.00 | x=-0.58 y=-0.67 cap= 122 | plus proche 0.115 m droite
+t+158.7s | REVERSE                    | v=-0.15 | x=-0.60 y=-0.64 cap= 126 | plus proche 0.127 m arriere droite
+t+159.7s | REVERSE                    | v=-0.15 | x=-0.51 y=-0.81 cap= 109 | plus proche 0.119 m droite
+t+160.2s | PRESTEER                   | v=+0.00 | x=-0.49 y=-0.89 cap= 102 | plus proche 0.109 m droite
+t+160.6s | DRIVE                      | v=+0.08 | x=-0.48 y=-0.91 cap= 104 | plus proche 0.101 m droite
+t+161.6s | DRIVE                      | v=+0.20 | x=-0.49 y=-0.76 cap=  92 | plus proche 0.080 m droite
+t+162.6s | DRIVE                      | v=+0.20 | x=-0.49 y=-0.54 cap=  69 | plus proche 0.070 m droite
+t+163.6s | DRIVE                      | v=+0.20 | x=-0.34 y=-0.39 cap=  49 | plus proche 0.095 m arriere droite
+t+164.7s | DRIVE                      | v=+0.20 | x=-0.28 y=-0.29 cap=  31 | plus proche 0.201 m arriere droite
+t+165.7s | DRIVE                      | v=+0.20 | x=-0.16 y=-0.24 cap=  13 | plus proche 0.221 m avant gauche
+t+166.7s | DRIVE                      | v=+0.20 | x=-0.06 y=-0.23 cap=   6 | plus proche 0.244 m droite
+t+167.8s | DRIVE                      | v=+0.20 | x= 0.01 y=-0.21 cap=   5 | plus proche 0.250 m arriere droite
+t+168.8s | DRIVE                      | v=+0.20 | x= 0.39 y=-0.23 cap=  -3 | plus proche 0.189 m avant droite
+t+169.8s | DRIVE                      | v=+0.20 | x= 0.60 y=-0.27 cap= -16 | plus proche 0.136 m droite
+t+170.9s | DRIVE                      | v=+0.20 | x= 0.79 y=-0.37 cap= -34 | plus proche 0.098 m droite
+t+171.9s | DRIVE                      | v=+0.16 | x= 0.82 y=-0.45 cap= -40 | plus proche 0.110 m arriere droite
+t+172.1s | PRESTEER                   | v=-0.00 | x= 0.86 y=-0.48 cap= -43 | plus proche 0.120 m arriere droite
+t+172.6s | REVERSE                    | v=-0.15 | x= 0.88 y=-0.49 cap= -40 | plus proche 0.136 m arriere droite
+t+173.7s | REVERSE                    | v=-0.15 | x= 0.78 y=-0.39 cap= -56 | plus proche 0.130 m droite
+t+174.3s | PRESTEER                   | v=+0.00 | x= 0.73 y=-0.30 cap= -66 | plus proche 0.112 m droite
+t+174.7s | DRIVE                      | v=+0.08 | x= 0.72 y=-0.28 cap= -64 | plus proche 0.102 m droite
+t+175.7s | DRIVE                      | v=+0.20 | x= 0.78 y=-0.42 cap= -71 | plus proche 0.078 m droite
+t+176.7s | DRIVE                      | v=+0.20 | x= 0.83 y=-0.63 cap= -86 | plus proche 0.068 m droite
+t+177.8s | DRIVE                      | v=+0.16 | x= 0.72 y=-0.78 cap= 238 | plus proche 0.079 m arriere droite
+t+177.9s | PRESTEER                   | v=-0.00 | x= 0.71 y=-0.79 cap= 238 | plus proche 0.082 m arriere droite
+t+178.2s | REVERSE                    | v=-0.15 | x= 0.83 y=-0.74 cap= 240 | plus proche 0.094 m arriere droite
+t+178.9s | PRESTEER                   | v=+0.00 | x= 0.88 y=-0.67 cap= 229 | plus proche 0.095 m droite
+t+179.3s | DRIVE                      | v=+0.08 | x= 0.90 y=-0.64 cap= 232 | plus proche 0.093 m droite
+t+180.3s | DRIVE                      | v=+0.20 | x= 0.78 y=-0.76 cap= 220 | plus proche 0.087 m droite
+t+181.3s | DRIVE                      | v=+0.20 | x= 0.78 y=-0.80 cap= 207 | plus proche 0.094 m droite
+t+182.4s | DRIVE                      | v=+0.20 | x= 0.58 y=-0.88 cap= 198 | plus proche 0.106 m avant gauche
+t+183.4s | DRIVE                      | v=+0.20 | x= 0.34 y=-0.99 cap= 186 | plus proche 0.104 m gauche
+t+184.4s | DRIVE                      | v=+0.20 | x= 0.13 y=-1.01 cap= 183 | plus proche 0.103 m gauche
+t+185.4s | DRIVE                      | v=+0.20 | x=-0.06 y=-1.03 cap= 178 | plus proche 0.118 m droite
+t+186.5s | DRIVE                      | v=+0.20 | x=-0.27 y=-0.99 cap= 161 | plus proche 0.083 m droite
+t+187.5s | DRIVE                      | v=+0.20 | x=-0.39 y=-0.90 cap= 151 | plus proche 0.096 m arriere droite
+t+188.5s | DRIVE                      | v=+0.16 | x=-0.53 y=-0.80 cap= 135 | plus proche 0.160 m arriere droite
+t+188.8s | PRESTEER                   | v=-0.00 | x=-0.56 y=-0.77 cap= 133 | plus proche 0.174 m arriere droite
+t+189.2s | REVERSE                    | v=-0.15 | x=-0.57 y=-0.76 cap= 136 | plus proche 0.202 m arriere droite
+t+190.2s | REVERSE                    | v=-0.15 | x=-0.45 y=-0.90 cap= 121 | plus proche 0.197 m droite
+t+190.7s | PRESTEER                   | v=+0.00 | x=-0.41 y=-0.97 cap= 114 | plus proche 0.184 m droite
+t+191.1s | DRIVE                      | v=+0.08 | x=-0.40 y=-0.99 cap= 115 | plus proche 0.178 m droite
+t+192.1s | DRIVE                      | v=+0.16 | x=-0.42 y=-0.92 cap= 101 | plus proche 0.160 m droite
+t+193.1s | DRIVE                      | v=+0.16 | x=-0.46 y=-0.79 cap=  84 | plus proche 0.143 m droite
+t+193.4s | PRESTEER                   | v=-0.00 | x=-0.45 y=-0.74 cap=  81 | plus proche 0.143 m droite
+t+193.7s | REVERSE                    | v=-0.15 | x=-0.45 y=-0.71 cap=  84 | plus proche 0.134 m droite
+t+194.4s | PRESTEER                   | v=+0.00 | x=-0.46 y=-0.78 cap=  78 | plus proche 0.139 m droite
+t+194.8s | DRIVE                      | v=+0.08 | x=-0.47 y=-0.80 cap=  80 | plus proche 0.135 m droite
+t+195.8s | DRIVE                      | v=+0.20 | x=-0.41 y=-0.64 cap=  65 | plus proche 0.135 m droite
+t+196.9s | DRIVE                      | v=+0.20 | x=-0.39 y=-0.60 cap=  43 | plus proche 0.135 m droite
+t+197.9s | DRIVE                      | v=+0.20 | x=-0.44 y=-0.61 cap=  39 | plus proche 0.161 m avant droite
+t+198.9s | DRIVE                      | v=+0.20 | x=-0.28 y=-0.48 cap=  35 | plus proche 0.163 m droite
+t+200.0s | DRIVE                      | v=+0.20 | x=-0.10 y=-0.36 cap=  27 | plus proche 0.190 m droite
+t+201.0s | DRIVE                      | v=+0.20 | x= 0.09 y=-0.28 cap=  20 | plus proche 0.147 m avant droite
+t+202.0s | DRIVE                      | v=+0.20 | x= 0.31 y=-0.20 cap=  14 | plus proche 0.113 m droite
+t+203.0s | DRIVE                      | v=+0.20 | x= 0.51 y=-0.17 cap=   1 | plus proche 0.103 m droite
+t+204.0s | DRIVE                      | v=+0.20 | x= 0.74 y=-0.23 cap= -18 | plus proche 0.130 m arriere droite
+t+204.3s | PRESTEER                   | v=-0.00 | x= 0.76 y=-0.26 cap= -22 | plus proche 0.146 m arriere droite
+t+204.6s | REVERSE                    | v=-0.15 | x= 0.77 y=-0.26 cap= -20 | plus proche 0.157 m arriere droite
+t+205.7s | REVERSE                    | v=-0.15 | x= 0.66 y=-0.20 cap= -35 | plus proche 0.154 m droite
+t+206.4s | PRESTEER                   | v=+0.00 | x= 0.57 y=-0.13 cap= -46 | plus proche 0.133 m droite
+t+206.8s | DRIVE                      | v=+0.08 | x= 0.56 y=-0.11 cap= -45 | plus proche 0.118 m droite
+t+207.8s | DRIVE                      | v=+0.20 | x= 0.66 y=-0.24 cap= -55 | plus proche 0.100 m droite
+t+208.8s | DRIVE                      | v=+0.20 | x= 0.76 y=-0.42 cap= -73 | plus proche 0.082 m droite
+t+209.8s | DRIVE                      | v=+0.16 | x= 0.80 y=-0.53 cap= -89 | plus proche 0.083 m droite
+t+210.3s | PRESTEER                   | v=-0.00 | x= 0.81 y=-0.53 cap= -92 | plus proche 0.090 m droite
+t+210.6s | REVERSE                    | v=-0.15 | x= 0.81 y=-0.56 cap= -89 | plus proche 0.078 m avant gauche
+t+211.4s | PRESTEER                   | v=+0.00 | x= 0.82 y=-0.47 cap= -96 | plus proche 0.086 m droite
+t+211.8s | DRIVE                      | v=+0.08 | x= 0.82 y=-0.45 cap= -95 | plus proche 0.092 m droite
+t+212.8s | DRIVE                      | v=+0.20 | x= 0.79 y=-0.61 cap=-109 | plus proche 0.092 m droite
+t+213.8s | DRIVE                      | v=+0.20 | x= 0.78 y=-0.64 cap= 230 | plus proche 0.121 m droite
+t+214.9s | DRIVE                      | v=+0.20 | x= 0.78 y=-0.69 cap= 230 | plus proche 0.114 m avant gauche
+t+215.9s | DRIVE                      | v=+0.20 | x= 0.50 y=-0.95 cap= 223 | plus proche 0.108 m gauche
+t+216.9s | DRIVE                      | v=+0.20 | x= 0.34 y=-1.09 cap= 221 | plus proche 0.095 m gauche
+t+217.9s | DRIVE                      | v=+0.20 | x= 0.17 y=-1.24 cap= 210 | plus proche 0.099 m arriere gauche
+t+218.9s | DRIVE                      | v=+0.20 | x= 0.02 y=-1.31 cap= 200 | plus proche 0.094 m droite
+t+220.0s | DRIVE                      | v=+0.20 | x=-0.18 y=-1.35 cap= 183 | plus proche 0.082 m droite
+t+221.0s | DRIVE                      | v=+0.16 | x=-0.25 y=-1.17 cap= 165 | plus proche 0.112 m arriere droite
+t+222.1s | DRIVE                      | v=+0.16 | x=-0.35 y=-1.11 cap= 149 | plus proche 0.187 m arriere droite
+t+222.2s | PRESTEER                   | v=-0.00 | x=-0.37 y=-1.09 cap= 148 | plus proche 0.194 m arriere droite
+t+222.6s | REVERSE                    | v=-0.00 | x=-0.35 y=-1.11 cap= 151 | plus proche 0.216 m arriere droite
+t+223.5s | PRESTEER                   | v=+0.00 | x=-0.26 y=-1.17 cap= 140 | plus proche 0.197 m droite
+t+223.9s | DRIVE                      | v=+0.08 | x=-0.24 y=-1.18 cap= 142 | plus proche 0.208 m droite
+t+224.9s | DRIVE                      | v=+0.16 | x=-0.33 y=-1.10 cap= 131 | plus proche 0.241 m droite
+t+225.9s | DRIVE                      | v=+0.16 | x=-0.42 y=-0.97 cap= 117 | plus proche 0.197 m avant gauche
+t+227.0s | DRIVE                      | v=+0.20 | x=-0.49 y=-1.00 cap=  99 | plus proche 0.156 m avant gauche
+t+228.0s | DRIVE                      | v=+0.20 | x=-0.48 y=-0.84 cap=  80 | plus proche 0.152 m avant gauche
+t+229.1s | DRIVE                      | v=+0.20 | x=-0.48 y=-0.82 cap=  64 | plus proche 0.169 m avant gauche
+t+230.1s | DRIVE                      | v=+0.20 | x=-0.42 y=-0.82 cap=  55 | plus proche 0.152 m avant droite
+t+231.1s | DRIVE                      | v=+0.20 | x=-0.30 y=-0.63 cap=  59 | plus proche 0.124 m droite
+t+232.1s | DRIVE                      | v=+0.20 | x=-0.06 y=-0.48 cap=  48 | plus proche 0.123 m droite
+t+233.1s | DRIVE                      | v=+0.20 | x= 0.09 y=-0.34 cap=  38 | plus proche 0.137 m droite
+t+234.2s | DRIVE                      | v=+0.20 | x= 0.27 y=-0.20 cap=  40 | plus proche 0.222 m arriere droite
+t+235.2s | PRESTEER                   | v=-0.00 | x= 0.45 y=-0.07 cap=  28 | plus proche 0.256 m avant gauche
+t+235.5s | REVERSE                    | v=-0.15 | x= 0.48 y=-0.03 cap=  32 | plus proche 0.223 m avant gauche
+t+236.5s | REVERSE                    | v=-0.15 | x= 0.36 y=-0.08 cap=  18 | plus proche 0.322 m avant gauche
+t+237.2s | PRESTEER                   | v=+0.00 | x= 0.25 y=-0.11 cap=   6 | plus proche 0.347 m droite
+t+237.6s | DRIVE                      | v=+0.08 | x= 0.22 y=-0.11 cap=   8 | plus proche 0.325 m arriere gauche
+t+238.6s | DRIVE                      | v=+0.16 | x= 0.44 y=-0.01 cap=  -6 | plus proche 0.346 m droite
+t+239.6s | PRESTEER                   | v=+0.16 | x= 0.53 y=-0.05 cap= -19 | plus proche 0.249 m avant gauche
+t+240.0s | REVERSE                    | v=-0.15 | x= 0.56 y=-0.06 cap= -16 | plus proche 0.210 m avant gauche
+PAUSE envoyee. MINIMUM de l essai : 0.001 m de la carrosserie (droite) a t+101.6s
