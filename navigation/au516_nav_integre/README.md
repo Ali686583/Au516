@@ -82,7 +82,14 @@ ros2 launch au516_nav robot_launch.py race:=true
   - **Profil de vitesse** : à partir de la courbure, avec le cercle d'adhérence (on ne freine pas à fond dans un virage déjà pris à la limite) et le freinage anticipé avant les virages.
   - **Repli** : si aucune trajectoire optimisée n'est acceptable (courbure plus forte que le braquage maximal) ou si le calcul échoue, on reprend l'ancienne méthode (chemin du tour 1 lissé et écarté des murs). `optimize: false` dans `nav.yaml` force l'ancienne méthode.
 - **Tours 2 et suivants** : la voiture suit cette trajectoire (pure pursuit) jusqu'à `race_v_max`.
-- **Recalage** : à chaque scan, la position est recalée par ICP sur les murs du tour 1. En simulation, le SLAM glisse d'environ 25 cm en 150 s dans les couloirs droits ; sans ce recalage, la trajectoire se décalait vers les murs.
+- **Fermeture de boucle du tour 1** : pendant le tour 1, le cap du SLAM dérive (quelques degrés = plusieurs dizaines de cm à l'autre bout de la piste). slam_toolbox corrige sa propre carte en fermant sa boucle, mais les murs et le chemin enregistrés par `local_navigator` gardaient les poses non corrigées : murs décalés, trajectoire qui saute au départ. À la fin du tour 1 :
+  - les sauts de la pose SLAM (fermeture de boucle de slam_toolbox) sont repérés en comparant avec l'odométrie, puis retirés ;
+  - les scans de la fin du tour (à moins de 1 m de l'arrivée) sont recalés sur les murs vus au début : on obtient l'erreur accumulée ;
+  - cette erreur est répartie le long du tour, puis murs et chemin sont reconstruits.
+
+  Le résultat est affiché dans le journal (« boucle fermée : erreur du tour 1 … m / …° »).
+- **Recalage** : à chaque scan, la position est recalée par ICP sur les murs du tour 1. Le point de départ du recalage est la pose **odométrie** (elle dérive lentement mais ne saute jamais, contrairement au SLAM). Si le recalage est perdu, une recherche plus large (±0,5 m, ±10°) retrouve la position. En simulation, le SLAM glisse d'environ 25 cm en 150 s dans les couloirs droits ; sans ce recalage, la trajectoire se décalait vers les murs.
+- **Poses à l'instant du scan** : `local_navigator` lit la pose TF à l'heure du scan (et non la plus récente). Avec la plus récente, en virage (1 rad/s, 0,1 s de retard), un mur à 1,5 m était projeté 15 cm à côté.
 - **Garde-fou** : la navigation réactive reprend la main dans ces cas :
   - la direction de la trajectoire n'est pas dans un passage libre ;
   - un obstacle se trouve sur les 3 prochains mètres de trajectoire ;

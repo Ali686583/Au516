@@ -25,6 +25,7 @@ import rclpy
 from rclpy.executors import ExternalShutdownException
 from rclpy.node import Node
 from rclpy.qos import qos_profile_sensor_data, QoSProfile, DurabilityPolicy, ReliabilityPolicy
+from rclpy.duration import Duration
 from rclpy.time import Time
 from geometry_msgs.msg import Twist, Point, PoseStamped
 from nav_msgs.msg import OccupancyGrid, Path
@@ -134,22 +135,33 @@ class LocalNavigatorNode(Node):
             quat_to_yaw(o.orientation),
         )
 
-    def lookup_pose(self, stamp):
-        """Pose dans map (SLAM) si disponible, sinon dans odom (mode dégradé)."""
-        for frame in (self.map_frame, self.odom_frame):
+    def _tf_pose(self, frame, scan_time, now):
+        """
+        Pose de base_link dans frame à l'instant du scan (sinon la plus récente) et son âge.
+
+        Prendre la pose la plus récente au lieu de celle du scan décale les points du scan :
+        à 1 rad/s et 0,1 s de retard, un mur à 1,5 m bouge de 15 cm (murs du tour 1 décalés).
+        """
+        errors = (tf2_ros.LookupException, tf2_ros.ConnectivityException,
+                  tf2_ros.ExtrapolationException)
+        for when in (scan_time, Time()):
             try:
-                tf = self.tf_buffer.lookup_transform(frame, self.base_frame, Time())
-                age = (stamp - Time.from_msg(tf.header.stamp)).nanoseconds * 1e-9
-                if frame == self.map_frame and age > self.p.pose_timeout:
-                    continue
-                t, q = tf.transform.translation, tf.transform.rotation
-                return frame, (t.x, t.y, quat_to_yaw(q))
-            except (
-                tf2_ros.LookupException,
-                tf2_ros.ConnectivityException,
-                tf2_ros.ExtrapolationException,
-            ):
+                tf = self.tf_buffer.lookup_transform(frame, self.base_frame, when)
+            except errors:
                 continue
+            age = (now - Time.from_msg(tf.header.stamp)).nanoseconds * 1e-9
+            t, q = tf.transform.translation, tf.transform.rotation
+            return (t.x, t.y, quat_to_yaw(q)), age
+        return None, None
+
+    def lookup_pose(self, now, scan_time=None):
+        """Pose dans map (SLAM) si disponible, sinon dans odom (mode dégradé)."""
+        scan_time = Time() if scan_time is None else scan_time
+        for frame in (self.map_frame, self.odom_frame):
+            pose, age = self._tf_pose(frame, scan_time, now)
+            if pose is None or (frame == self.map_frame and age > self.p.pose_timeout):
+                continue
+            return frame, pose
         return None, None
 
     def scan_cb(self, msg):
@@ -172,7 +184,13 @@ class LocalNavigatorNode(Node):
             self.veh,
         )
 
-        frame, pose = self.lookup_pose(now)
+        # instant du scan : son horodatage + la moitié de la durée d'un tour du LiDAR
+        scan_time = Time.from_msg(msg.header.stamp)
+        if 0.0 < msg.scan_time < 0.5:
+            scan_time += Duration(seconds=msg.scan_time / 2)
+        if scan_time.nanoseconds == 0 or scan_time > now:
+            scan_time = Time()
+        frame, pose = self.lookup_pose(now, scan_time)
         if frame != self.last_pose_frame and self.last_pose_frame is not None:
             self.get_logger().warn(f'Repère de pose : {self.last_pose_frame} -> {frame}')
             self.memory.points.clear()  # mémoire d'impasses liée au repère courant
@@ -186,9 +204,10 @@ class LocalNavigatorNode(Node):
 
         out = self.nav.step(pts, dt, pose=pose, gridmap=gm, speed_factor=factor)
         if self.race_p.enabled:
+            odom, _ = self._tf_pose(self.odom_frame, scan_time, now)
             out, lap_time = race_step(
                 self.race, self.nav, out, pts, pose, frame == self.map_frame, dt,
-                now.nanoseconds * 1e-9,
+                now.nanoseconds * 1e-9, odom,
             )
             if lap_time is not None:
                 self.on_lap(lap_time, msg.header.stamp)
@@ -209,7 +228,12 @@ class LocalNavigatorNode(Node):
         info = self.race.opt_info or {}
         how = (f"optimisée (mu={info['mu']:g}, tour théorique {info['lap_time']:.1f} s)"
                if 'mu' in info else 'chemin du tour 1 lissé')
-        self.get_logger().info(f'Trajectoire de course prête : {how}')
+        cl = self.race.closure_info or {}
+        loop = (f"boucle fermée : erreur du tour 1 {cl['shift']:.2f} m / {cl['angle']:.1f}°"
+                if cl.get('closure') == 'faite' else f"boucle : {cl.get('closure', '?')}")
+        self.get_logger().info(
+            f"Trajectoire de course prête : {how} ; {loop} ; sauts SLAM retirés : "
+            f"{cl.get('jumps', 0)} ; recalage depuis {self.race.loc_src}")
         path = Path()
         path.header.frame_id, path.header.stamp = self.map_frame, stamp
         for x, y in self.race.path:

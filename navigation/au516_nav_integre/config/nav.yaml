@@ -11,12 +11,12 @@ local_navigator:
     beam_stride: 1             # 2 = un rayon sur deux si le CPU du RPi5 sature
 
     vehicle:
-      wheelbase: 0.165                    # m, mesuré (odometry_node.py de l'équipe)
+      wheelbase: 0.172                    # m, mesuré (odometry_node.py de l'équipe)
       track: 0.18
       width: 0.2
       rear_overhang: 0.06
       front_overhang: 0.3
-      max_steer: 0.34907                  # rad = 20° (1000 us = 20° à gauche)
+      max_steer: 0.37350                  # rad = 21,4° (droite mesurée ; gauche : 26,4°)
       laser_x: 0.22
       laser_y: 0.0
       laser_yaw: 0.0
@@ -87,6 +87,14 @@ local_navigator:
       icp_max_dist: 0.25
       icp_min_points: 40
       icp_max_step: 0.05
+      loop_closure: true          # fin du tour 1 : erreur accumulée par le SLAM mesurée au départ
+                                  # et répartie le long du tour (murs et chemin corrigés)
+      closure_max_shift: 0.8      # erreur de fin de tour cherchée jusqu'à 0,8 m ...
+      closure_max_angle: 0.26     # ... et 15°
+      slam_jump_dist: 0.10        # écart SLAM / odométrie en un scan = saut du SLAM (retiré)
+      slam_jump_angle: 0.05
+      reloc_max_shift: 0.5        # recherche large quand le recalage ICP est perdu
+      reloc_max_angle: 0.17
       optimize: true              # trajectoire optimisée entre les murs du tour 1
                                   # (false : chemin du tour 1 lissé, comme avant)
       opt_max_shift: 0.8          # écart max au chemin du tour 1 (m)

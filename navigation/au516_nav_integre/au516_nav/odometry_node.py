@@ -16,8 +16,8 @@ class OdometryNode(Node):
         super().__init__("odometry_node")
 
         # Robot parameters
-        self.wheel_diameter = 0.065
-        self.wheelbase = 0.165
+        self.wheel_diameter = 0.068
+        self.wheelbase = 0.172  # measured: 17.2 cm +/- 0.1 (rear axle to front axle)
         self.ticks_per_rev = 1260.0
 
         # Steering parameters
@@ -26,6 +26,8 @@ class OdometryNode(Node):
 
         # Steering calibration: 1000 -> 20 deg left, 2000 -> 20 deg right
         self.max_steering_deg = 20.0
+        self.maxleft_steering_deg = 26.4
+        self.maxright_steering_deg = 21.4
         # PWM > 1500 turns right, which is a negative angle in ROS (counter-clockwise positive)
         self.steering_sign = -1.0
 
@@ -100,15 +102,13 @@ class OdometryNode(Node):
         distance = (distance_left + distance_right) / 2.0
 
         # Ackermann steering model
-        steering_ratio = (
-            self.steering_pwm - self.steering_center
-        ) / 500.0
+        offset = self.steering_pwm - self.steering_center
+        if offset < 0:   # left
+            steering_deg = offset / (self.steering_center - 1000) * self.maxleft_steering_deg
+        else:            # right
+            steering_deg = offset / (2000 - self.steering_center) * self.maxright_steering_deg
 
-        steering_angle = math.radians(
-            steering_ratio
-            * self.max_steering_deg
-            * self.steering_sign
-        )
+        steering_angle = math.radians(steering_deg * self.steering_sign)
 
         delta_theta = (
             distance * math.tan(steering_angle)

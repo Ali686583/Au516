@@ -12,9 +12,23 @@ Tours suivants : le chemin du tour 1 est rééchantillonné, lissé, puis écart
 un profil de vitesse (v <= sqrt(a_lat / |courbure|), freinage et accélération anticipés sur le
 tour) et la voiture le suit en pure pursuit.
 
-Recalage : la pose SLAM peut glisser de plusieurs dizaines de cm en quelques tours (couloirs sans
-repère dans le sens de la marche). À chaque scan des tours suivants, le scan est donc recalé par
-ICP sur les murs mémorisés au tour 1 : trajectoire, murs et pose restent dans le même repère.
+Fermeture de la boucle du tour 1 : pendant le tour 1, la pose SLAM dérive (quelques degrés de
+cap = plusieurs dizaines de cm à l'autre bout de la piste). slam_toolbox corrige SA carte quand il
+ferme la boucle, mais les murs et le chemin enregistrés ici gardaient les poses non corrigées :
+murs du tour 1 décalés, trajectoire qui « saute » au point de départ, recalage ICP perdu. À la fin
+du tour 1, on fait donc notre propre fermeture de boucle (_correct_lap1) :
+  * les sauts de la pose SLAM pendant le tour (fermeture de boucle de slam_toolbox, détectée en
+    comparant avec l'odométrie) sont retirés, pour avoir un tour continu ;
+  * les scans de la fin du tour sont recalés sur les murs vus au début (même endroit) : on obtient
+    l'erreur accumulée sur le tour ;
+  * cette erreur est répartie le long du tour (proportionnellement à la distance parcourue), puis
+    murs et chemin sont reconstruits à partir des poses corrigées.
+
+Recalage aux tours suivants : à chaque scan, le scan est recalé par ICP sur les murs du tour 1
+(corrigés). La pose de départ du recalage vient de l'odométrie (repère odom) si elle est fournie :
+elle dérive lentement et ne saute jamais, contrairement à la pose SLAM (qui saute à chaque
+fermeture de boucle). Si le recalage est perdu (trop peu de points appariés), une recherche plus
+large (_register) retrouve la pose.
 
 La navigation réactive reste le garde-fou. La commande de course n'est appliquée que si :
   * la pose vient du SLAM (repère map) et la voiture est à moins de max_offset de la trajectoire ;
@@ -67,6 +81,14 @@ class RaceParams:
     icp_max_dist: float = 0.25  # appariement scan / mur au-delà de cette distance ignoré (m)
     icp_min_points: int = 40  # en dessous : recalage refusé, on garde le précédent
     icp_max_step: float = 0.05  # correction maximale par scan (m), évite les sauts
+    # Fermeture de la boucle du tour 1 (voir _correct_lap1)
+    loop_closure: bool = True
+    closure_max_shift: float = 0.8  # erreur de fin de tour cherchée jusqu'à ... (m)
+    closure_max_angle: float = 0.26  # ... et jusqu'à ... (rad, 15°)
+    slam_jump_dist: float = 0.10  # écart SLAM / odométrie en un scan au-delà duquel on
+    slam_jump_angle: float = 0.05  # considère que le SLAM a sauté (m, rad)
+    reloc_max_shift: float = 0.5  # recherche large quand le recalage ICP est perdu (m)
+    reloc_max_angle: float = 0.17  # (rad, 10°)
     # Trajectoire optimisée entre les murs du tour 1 (raceline_opt.py).
     # false : ancienne méthode (chemin du tour 1 lissé puis écarté des murs)
     optimize: bool = True
@@ -136,6 +158,130 @@ def depth_along(points, theta, vehicle, half_width):
     return float(u[inside].min()) - (vehicle.front_overhang - vehicle.wheelbase * 0.5)
 
 
+def _se2(x, y, th):
+    c, s = math.cos(th), math.sin(th)
+    return np.array([[c, -s, x], [s, c, y], [0.0, 0.0, 1.0]])
+
+
+def _se2_of(m):
+    return float(m[0, 2]), float(m[1, 2]), math.atan2(m[1, 0], m[0, 0])
+
+
+def _transform(m, pts):
+    return pts @ m[:2, :2].T + m[:2, 2]
+
+
+def _nearest_grid(cells, reach=8):
+    """Grille 5 cm donnant, pour chaque case, le mur le plus proche (jusqu'à reach cases)."""
+    cells = np.asarray(list(cells) if isinstance(cells, set) else cells, dtype=int)
+    if cells.size == 0:
+        return None, None
+    cells = cells.reshape(-1, 2)
+    lo = cells.min(axis=0) - reach - 1
+    shape = tuple(cells.max(axis=0) - lo + reach + 2)
+    near = np.full(shape + (2,), np.inf)
+    near[cells[:, 0] - lo[0], cells[:, 1] - lo[1]] = (cells + 0.5) * 0.05
+    centers = (np.stack(np.meshgrid(np.arange(shape[0]), np.arange(shape[1]), indexing='ij'),
+                        axis=-1) + lo + 0.5) * 0.05
+    for _ in range(reach):  # propagation du mur le plus proche vers les cases voisines
+        best = near.copy()
+        best_d = ((best - centers) ** 2).sum(axis=-1)
+        for sx, sy in ((1, 0), (-1, 0), (0, 1), (0, -1), (1, 1), (1, -1), (-1, 1), (-1, -1)):
+            cand = np.roll(near, (sx, sy), axis=(0, 1))
+            d = ((cand - centers) ** 2).sum(axis=-1)
+            better = d < best_d
+            best[better], best_d[better] = cand[better], d[better]
+        near = best
+    return near, lo
+
+
+def _nearest_query(near, lo, world):
+    """Mur le plus proche de chaque point (inf hors de la grille ou trop loin)."""
+    idx = np.floor(world / 0.05).astype(int) - lo
+    inside = ((idx >= 0) & (idx < near.shape[:2])).all(axis=-1)
+    q = np.full(world.shape, np.inf)
+    q[inside] = near[idx[inside, 0], idx[inside, 1]]
+    return q
+
+
+def _cells(points):
+    return set(zip(np.floor(points[:, 0] / 0.05).astype(int),
+                   np.floor(points[:, 1] / 0.05).astype(int)))
+
+
+def _icp(world, near, lo, iterations, max_dist, min_points):
+    """ICP point à point sur la grille des murs ; renvoie la transformation (3x3) ou None."""
+    total = np.eye(3)
+    for _ in range(iterations):
+        q = _nearest_query(near, lo, world)
+        d = np.hypot(*(q - world).T)
+        ok = np.isfinite(d) & (d < max_dist)
+        if ok.sum() < min_points:
+            return None
+        a, b = world[ok], q[ok]
+        ca, cb = a.mean(axis=0), b.mean(axis=0)
+        u, _, vt = np.linalg.svd((a - ca).T @ (b - cb))
+        r = vt.T @ u.T
+        if np.linalg.det(r) < 0:
+            return None
+        step = np.eye(3)
+        step[:2, :2], step[:2, 2] = r, cb - r @ ca
+        world = _transform(step, world)
+        total = step @ total
+    return total
+
+
+def _register(src, near, lo, center, max_shift, max_angle, inlier=0.06):
+    """
+    Recherche exhaustive de la transformation rigide qui pose les points src sur les murs.
+
+    Rotation autour de center (|angle| <= max_angle) puis translation (<= max_shift), d'abord
+    grossière puis fine autour du meilleur résultat. Score : nombre de points à moins de
+    `inlier` d'un mur, à égalité on préfère la plus petite correction. Une correction n'est
+    gardée que si elle pose nettement plus de points sur les murs qu'aucune correction (sinon,
+    dans un couloir droit, la grille de 5 cm suffit à faire « trouver » une erreur fictive).
+    Renvoie (3x3, part des points posés sur un mur).
+    """
+    if src.shape[0] == 0 or near is None:
+        return np.eye(3), 0.0
+    q = src - center
+    n = src.shape[0]
+
+    def search(t0, th0, t_span, t_step, a_span, a_step):
+        ts = np.arange(-t_span, t_span + 1e-9, t_step)
+        tx, ty = (g.ravel() for g in np.meshgrid(ts + t0[0], ts + t0[1], indexing='ij'))
+        keep = np.hypot(tx, ty) <= max_shift + 1e-9
+        tx, ty = tx[keep], ty[keep]
+        best = (-np.inf, 0.0, 0.0, 0.0, 0)
+        for th in np.arange(-a_span, a_span + 1e-9, a_step) + th0:
+            if abs(th) > max_angle + 1e-9:
+                continue
+            c, s = math.cos(th), math.sin(th)
+            r = q @ np.array([[c, s], [-s, c]]) + center
+            p = r[None, :, :] + np.column_stack((tx, ty))[:, None, :]
+            w = _nearest_query(near, lo, p.reshape(-1, 2)).reshape(p.shape)
+            hits = (np.hypot(*(w - p).transpose(2, 0, 1)) < inlier).sum(axis=1)
+            score = hits - 0.05 * n * (np.hypot(tx, ty) / max(max_shift, 1e-6)
+                                       + abs(th) / max(max_angle, 1e-6))
+            k = int(np.argmax(score))
+            if score[k] > best[0]:
+                best = (score[k], tx[k], ty[k], th, int(hits[k]))
+        return best
+
+    base = np.hypot(*(_nearest_query(near, lo, src) - src).T) < inlier
+    base = int(base.sum())  # points déjà sur un mur sans correction
+    _, bx, by, bth, _ = search((0.0, 0.0), 0.0, max_shift, 0.08, max_angle, math.radians(3.0))
+    _, bx, by, bth, hits = search((bx, by), bth, 0.08, 0.02, math.radians(3.0),
+                                  math.radians(0.75))
+    if hits < base + max(5, 0.05 * n):
+        return np.eye(3), base / n
+    c, s = math.cos(bth), math.sin(bth)
+    rot = np.array([[c, -s], [s, c]])
+    m = np.eye(3)
+    m[:2, :2], m[:2, 2] = rot, center - rot @ center + (bx, by)
+    return m, hits / n
+
+
 class RaceLine:
     """Enregistre le tour 1, construit la trajectoire et calcule la commande de course."""
 
@@ -153,7 +299,14 @@ class RaceLine:
         self.v_applied = None  # vitesse envoyée au cycle précédent (course ou réactif)
         self.opt_info = None
         self.samples = []  # poses (x, y) du tour en cours d'enregistrement
-        self.walls = set()  # cases de 5 cm occupées, vues pendant le tour 1 (repère map)
+        self.walls = set()  # cases de murs ajoutées à celles du tour 1 (tests)
+        # tour 1 enregistré scan par scan : pose SLAM, pose odométrie (ou None), distance
+        # parcourue, points LiDAR proches (base_link)
+        self.k_pose, self.k_odom, self.k_s, self.k_pts = [], [], [], []
+        self.closure_info = None  # résultat de la fermeture de boucle du tour 1
+        self.loc_src = 'map'  # repère de la pose de départ du recalage : 'map' ou 'odom'
+        self.icp_fail = 0
+        self.last_reloc = -1e9
         self.path = None  # (N, 2) trajectoire lissée et fermée
         self.speed = None  # (N,) profil de vitesse
         self.curv = None  # (N,) courbure
@@ -176,29 +329,27 @@ class RaceLine:
         return self.path is not None
 
     # ------------------------------------------------------------------ tours
-    def update(self, pose, t, points=None):
+    def update(self, pose, t, points=None, odom=None):
         """
-        Mettre à jour avec la pose SLAM et les points LiDAR (base_link), à chaque scan.
+        Mettre à jour avec la pose SLAM, les points LiDAR (base_link) et la pose odométrie
+        (repère odom, facultative), à chaque scan.
 
         Renvoie la durée du tour s'il vient de finir, sinon None.
         """
         self.poll()
         x, y, yaw = pose
         recording = self.path is None and not self.building
-        if recording and points is not None and points.shape[0]:
-            c, s = math.cos(yaw), math.sin(yaw)
-            near = points[np.hypot(points[:, 0], points[:, 1]) < 2.0]  # murs proches, plus précis
-            wx = x + c * near[:, 0] - s * near[:, 1]
-            wy = y + s * near[:, 0] + c * near[:, 1]
-            cells = zip(np.floor(wx / 0.05).astype(int), np.floor(wy / 0.05).astype(int))
-            self.walls.update(cells)
         if self.start is None:
             self.start, self.lap_t0, self.last = (x, y, yaw), t, (x, y, yaw)
             self.samples = [(x, y)]
+            if recording:
+                self._record(pose, odom, points, 0.0)
             return None
         d = math.hypot(x - self.last[0], y - self.last[1])
         if d < 1.0:  # un saut plus grand = correction du SLAM, pas un déplacement
             self.traveled += d
+        if recording:
+            self._record(pose, odom, points, self.traveled)
         self.turned += _wrap(yaw - self.last[2])
         self.last = (x, y, yaw)
         if recording and d > 0.01:
@@ -213,6 +364,114 @@ class RaceLine:
                 self.start_build()
             return lap_time
         return None
+
+    def _record(self, pose, odom, points, s):
+        """Mémoriser un scan du tour 1 (murs proches, plus précis, un point sur deux)."""
+        if points is None:
+            near = np.zeros((0, 2), dtype=np.float32)
+        else:
+            near = points[np.hypot(points[:, 0], points[:, 1]) < 2.0][::2].astype(np.float32)
+        self.k_pose.append(tuple(pose))
+        self.k_odom.append(None if odom is None else tuple(odom))
+        self.k_s.append(s)
+        self.k_pts.append(near)
+
+    def lap1_data(self):
+        """Le tour 1 enregistré (envoyé au processus de calcul)."""
+        has_odom = len(self.k_odom) > 0 and all(o is not None for o in self.k_odom)
+        return dict(pose=np.array(self.k_pose, dtype=float).reshape(-1, 3),
+                    odom=np.array(self.k_odom, dtype=float) if has_odom else None,
+                    s=np.array(self.k_s, dtype=float), pts=list(self.k_pts))
+
+    def _correct_lap1(self, lap):
+        """
+        Fermer la boucle du tour 1 ; renvoie les poses corrigées (K, 3) et un résumé.
+
+        1) sauts du SLAM retirés (si l'odométrie est connue) ; 2) les scans de la fin du tour
+        sont recalés sur les murs du début ; 3) l'erreur trouvée est répartie le long du tour.
+        """
+        p = self.p
+        poses, odom, s, pts = lap['pose'].copy(), lap['odom'], lap['s'], lap['pts']
+        info = dict(jumps=0, closure='non faite')
+        k = len(poses)
+        if k < 3:
+            return poses, info
+        if odom is not None:  # 1) on enchaîne les déplacements, ceux de l'odométrie aux sauts
+            fixed = [_se2(*poses[0])]
+            for i in range(1, k):
+                d_slam = np.linalg.inv(_se2(*lap['pose'][i - 1])) @ _se2(*lap['pose'][i])
+                d_odom = np.linalg.inv(_se2(*odom[i - 1])) @ _se2(*odom[i])
+                ex, ey, eth = _se2_of(d_slam @ np.linalg.inv(d_odom))
+                if math.hypot(ex, ey) > p.slam_jump_dist or abs(eth) > p.slam_jump_angle:
+                    info['jumps'] += 1
+                    d_slam = d_odom
+                fixed.append(fixed[-1] @ d_slam)
+            poses = np.array([_se2_of(m) for m in fixed])
+        if not p.loop_closure:
+            return poses, info
+        total = s[-1]
+        ref = [i for i in range(k) if s[i] < min(3.0, 0.3 * total)]
+        qry = [i for i in range(k) if s[i] > total - 1.5]
+        if not ref or not qry or ref[-1] >= qry[0]:
+            return poses, info
+
+        def world(ids):
+            out = [_transform(_se2(*poses[i]), pts[i].astype(float)) for i in ids]
+            return np.vstack(out) if out else np.zeros((0, 2))
+
+        near, lo = _nearest_grid(_cells(world(ref)))
+        center = poses[-1, :2].copy()
+        # seulement les points proches de l'arrivée : ils restent dans la zone vue au début du
+        # tour quelle que soit la correction essayée (sinon, dans un couloir droit, décaler le
+        # long du couloir « recouvre » mieux les murs du début et la correction est fausse)
+        src = world(qry)
+        src = src[np.hypot(*(src - center).T) < 1.0]
+        if near is None or src.shape[0] < 30:
+            return poses, info
+        src = src[np.linspace(0, src.shape[0] - 1, min(500, src.shape[0])).astype(int)]
+        m, ratio = _register(src, near, lo, center, p.closure_max_shift, p.closure_max_angle)
+        if np.allclose(m, np.eye(3)):
+            info['closure'] = 'inutile (erreur non mesurable)'
+            return poses, info
+        refine = _icp(_transform(m, src), near, lo, 6, 0.10, 30)
+        if refine is not None:
+            m = refine @ m
+        if ratio < 0.5:
+            info['closure'] = f'refusée ({ratio:.0%} des points posés sur un mur)'
+            return poses, info
+        th = math.atan2(m[1, 0], m[0, 0])
+        t = m[:2, 2] - center + m[:2, :2] @ center  # m = rotation autour de center, puis t
+        info.update(closure='faite', shift=float(np.hypot(*t)), angle=math.degrees(th),
+                    ratio=ratio)
+        for i in range(k):  # 3) répartition le long du tour
+            f = s[i] / total
+            c, sn = math.cos(f * th), math.sin(f * th)
+            dx, dy = poses[i, 0] - center[0], poses[i, 1] - center[1]
+            poses[i] = (center[0] + c * dx - sn * dy + f * t[0],
+                        center[1] + sn * dx + c * dy + f * t[1], poses[i, 2] + f * th)
+        return poses, info
+
+    def build_from_lap(self, lap):
+        """Fermer la boucle du tour 1, reconstruire murs et chemin, puis la trajectoire."""
+        poses, self.closure_info = self._correct_lap1(lap)
+        walls = set(self.walls)
+        for pose, pts in zip(poses, lap['pts']):
+            if pts.shape[0]:
+                walls |= _cells(_transform(_se2(*pose), pts.astype(float)))
+        xy = poses[:, :2]
+        keep = np.concatenate(([True], np.hypot(*np.diff(xy, axis=0).T) > 0.01))
+        self.build(xy[keep], walls)
+        self.end_pose = tuple(poses[-1])
+
+    def init_localization(self, lap):
+        """Recalage des tours suivants : repère de départ (odom si connue) et correction."""
+        end = _se2(*self.end_pose)
+        if lap['odom'] is not None:
+            self.loc_src, src = 'odom', _se2(*lap['odom'][-1])
+        else:
+            self.loc_src, src = 'map', _se2(*lap['pose'][-1])
+        self.corr = _se2_of(end @ np.linalg.inv(src))
+        self.icp_fail = 0
 
     def build(self, pts, walls=None):
         """
@@ -244,9 +503,11 @@ class RaceLine:
 
     def start_build(self):
         """Lancer le calcul de la trajectoire à partir du tour 1 enregistré."""
-        pts = np.array(self.samples)
+        lap = self.lap1_data()
+        self._lap = lap
         if not self.background:
-            self.build(pts)
+            self.build_from_lap(lap)
+            self.init_localization(lap)
             return
         self.building = True
         walls = np.array(list(self.walls), dtype=int).reshape(-1, 2)
@@ -255,7 +516,7 @@ class RaceLine:
         ctx = multiprocessing.get_context('spawn')
         self._conn, child_end = ctx.Pipe(duplex=False)
         self._proc = ctx.Process(target=_compute_raceline, daemon=True,
-                                 args=(child_end, self.veh, self.np, self.p, pts, walls))
+                                 args=(child_end, self.veh, self.np, self.p, lap, walls))
         self._proc.start()
         child_end.close()
 
@@ -278,17 +539,21 @@ class RaceLine:
         try:
             if result[0] != 'ok':
                 raise RuntimeError(result[1])
-            path, ds, curv, speed, opt_info, lookup, lookup_lo = result[1:]
+            (path, ds, curv, speed, opt_info, lookup, lookup_lo, self.closure_info,
+             self.end_pose) = result[1:]
             self.lookup, self.lookup_lo = lookup, lookup_lo
             self.opt_info, self.ds, self.curv, self.speed = opt_info, ds, curv, speed
+            self.init_localization(self._lap)
             self.path = path
         except Exception as e:  # le calcul a échoué : ancienne méthode, sur place (rapide)
             self.status = f'optimisation impossible ({e}) : chemin du tour 1 lissé'
-            optimize, self.p.optimize = self.p.optimize, False
+            optimize, closure = self.p.optimize, self.p.loop_closure
+            self.p.optimize = self.p.loop_closure = False
             try:
-                self.build(np.array(self.samples))
+                self.build_from_lap(self._lap)
+                self.init_localization(self._lap)
             finally:
-                self.p.optimize = optimize
+                self.p.optimize, self.p.loop_closure = optimize, closure
         finally:
             self.building = False
 
@@ -334,72 +599,46 @@ class RaceLine:
         self.lookup = None
         if not walls:
             return
-        cells = np.array(list(walls))
-        lo = cells.min(axis=0) - reach - 1
-        shape = tuple(cells.max(axis=0) - lo + reach + 2)
-        near = np.full(shape + (2,), np.inf)
-        near[cells[:, 0] - lo[0], cells[:, 1] - lo[1]] = (cells + 0.5) * 0.05
-        centers = (np.stack(np.meshgrid(np.arange(shape[0]), np.arange(shape[1]), indexing='ij'),
-                            axis=-1) + lo + 0.5) * 0.05
-        for _ in range(reach):  # propagation du mur le plus proche vers les cases voisines
-            best = near.copy()
-            best_d = ((best - centers) ** 2).sum(axis=-1)
-            for sx, sy in ((1, 0), (-1, 0), (0, 1), (0, -1), (1, 1), (1, -1), (-1, 1), (-1, -1)):
-                cand = np.roll(near, (sx, sy), axis=(0, 1))
-                d = ((cand - centers) ** 2).sum(axis=-1)
-                better = d < best_d
-                best[better], best_d[better] = cand[better], d[better]
-            near = best
-        self.lookup, self.lookup_lo = near, lo
+        self.lookup, self.lookup_lo = _nearest_grid(walls, reach)
 
     def nearest_walls(self, world):
         """Mur du tour 1 le plus proche de chaque point (inf si aucun à moins de 8 cases)."""
-        idx = np.floor(world / 0.05).astype(int) - self.lookup_lo
-        inside = ((idx >= 0) & (idx < self.lookup.shape[:2])).all(axis=1)
-        q = np.full(world.shape, np.inf)
-        q[inside] = self.lookup[idx[inside, 0], idx[inside, 1]]
-        return q
+        return _nearest_query(self.lookup, self.lookup_lo, world)
 
-    def localize(self, pose, points):
-        """Recaler la pose (repère map) sur les murs du tour 1 ; renvoie la pose corrigée."""
-        def apply(t, p):
-            c, s = math.cos(t[2]), math.sin(t[2])
-            return (t[0] + c * p[0] - s * p[1], t[1] + s * p[0] + c * p[1], p[2] + t[2])
+    def localize(self, pose, points, t=0.0):
+        """
+        Recaler la pose sur les murs du tour 1 ; renvoie la pose corrigée.
+
+        pose : pose SLAM (repère map) ou odométrie (repère odom), selon self.loc_src.
+        """
+        def apply(c, p):
+            return _se2_of(_se2(*c) @ _se2(*p))
 
         guess = apply(self.corr, pose)
         self.icp_ok = False
         if self.lookup is None or self.p.icp_iterations <= 0 or points.shape[0] == 0:
             return guess
         pts = points[np.hypot(points[:, 0], points[:, 1]) < 2.5]
-        c, s = math.cos(guess[2]), math.sin(guess[2])
-        world = np.column_stack((guess[0] + c * pts[:, 0] - s * pts[:, 1],
-                                 guess[1] + s * pts[:, 0] + c * pts[:, 1]))
-        total = np.eye(3)
-        for _ in range(self.p.icp_iterations):
-            q = self.nearest_walls(world)
-            d = np.hypot(*(q - world).T)
-            ok = np.isfinite(d) & (d < self.p.icp_max_dist)
-            if ok.sum() < self.p.icp_min_points:
-                return guess
-            a, b = world[ok], q[ok]
-            ca, cb = a.mean(axis=0), b.mean(axis=0)
-            u, _, vt = np.linalg.svd((a - ca).T @ (b - cb))
-            r = vt.T @ u.T
-            if np.linalg.det(r) < 0:
-                return guess
-            t = cb - r @ ca
-            world = world @ r.T + t
-            step = np.eye(3)
-            step[:2, :2], step[:2, 2] = r, t
-            total = step @ total
-        tx, ty = total[0, 2], total[1, 2]
-        th = math.atan2(total[1, 0], total[0, 0])
+        world = _transform(_se2(*guess), pts)
+        total = _icp(world, self.lookup, self.lookup_lo, self.p.icp_iterations,
+                     self.p.icp_max_dist, self.p.icp_min_points)
+        if total is None:  # recalage perdu
+            self.icp_fail += 1
+            if self.icp_fail >= 3 and t - self.last_reloc > 1.0 and pts.shape[0] >= 30:
+                self.last_reloc = t  # recherche large, au plus une fois par seconde
+                sub = world[np.linspace(0, len(world) - 1, min(200, len(world))).astype(int)]
+                m, ratio = _register(sub, self.lookup, self.lookup_lo, np.array(guess[:2]),
+                                     self.p.reloc_max_shift, self.p.reloc_max_angle)
+                if ratio > 0.6:  # pose retrouvée : on saute directement
+                    self.corr = _se2_of(m @ _se2(*self.corr))
+                    self.icp_fail = 0
+                    return apply(self.corr, pose)
+            return guess
+        self.icp_fail = 0
+        tx, ty, th = _se2_of(total)
         k = min(1.0, self.p.icp_max_step / max(math.hypot(tx, ty), 1e-9))  # pas de saut
-        tx, ty, th = tx * k, ty * k, th * k
         # nouvelle correction = (pas ICP) o (correction précédente)
-        c2, s2 = math.cos(th), math.sin(th)
-        cx, cy, ct = self.corr
-        self.corr = (tx + c2 * cx - s2 * cy, ty + s2 * cx + c2 * cy, ct + th)
+        self.corr = _se2_of(_se2(tx * k, ty * k, th * k) @ _se2(*self.corr))
         self.icp_ok = True
         return apply(self.corr, pose)
 
@@ -484,21 +723,28 @@ class RaceLine:
         return replace(out, v=v, omega=v * kappa, theta=alpha, state=RACE, info=info)
 
 
-def _compute_raceline(conn, vehicle, nav_params, params, pts, walls):
+def _compute_raceline(conn, vehicle, nav_params, params, lap, walls):
     """Calcul de la trajectoire dans le processus séparé (voir RaceLine.start_build)."""
     try:
         race = RaceLine(vehicle, nav_params, params)
-        race.build(pts, set(map(tuple, walls.tolist())))
+        race.walls = set(map(tuple, walls.tolist()))
+        race.build_from_lap(lap)
         conn.send(('ok', race.path, race.ds, race.curv, race.speed, race.opt_info,
-                   race.lookup, getattr(race, 'lookup_lo', None)))
+                   race.lookup, getattr(race, 'lookup_lo', None), race.closure_info,
+                   race.end_pose))
     except Exception as e:
         conn.send(('erreur', repr(e)))
     finally:
         conn.close()
 
 
-def race_step(race, nav, out, points, pose, frame_is_map, dt, t):
-    """Choisir entre navigation réactive et course ; renvoie (sortie appliquée, durée de tour)."""
+def race_step(race, nav, out, points, pose, frame_is_map, dt, t, odom=None):
+    """
+    Choisir entre navigation réactive et course ; renvoie (sortie appliquée, durée de tour).
+
+    odom : pose dans le repère odom (facultative, recommandée) : sert à retirer les sauts du
+    SLAM au tour 1 et de point de départ au recalage des tours suivants.
+    """
     lap_time = None
     cmd = None
     # Vitesse réellement envoyée au cycle précédent. nav.step() a déjà été appelé pour ce
@@ -506,9 +752,12 @@ def race_step(race, nav, out, points, pose, frame_is_map, dt, t):
     # nav.ctrl.v faisait plafonner la vitesse de course bien en dessous du profil.
     v_now = nav.ctrl.v if race.v_applied is None else race.v_applied
     if frame_is_map and pose is not None:
-        lap_time = race.update(pose, t, points)
-        if race.ready:
-            cmd = race.command(race.localize(pose, points), points, out, v_now, dt)
+        lap_time = race.update(pose, t, points, odom)
+        if race.ready and race.loc_src == 'odom' and odom is None:
+            race.status = 'réactif : pas de pose odom'
+        elif race.ready:
+            src = odom if race.loc_src == 'odom' else pose
+            cmd = race.command(race.localize(src, points, t), points, out, v_now, dt)
         else:
             cmd = race.command(pose, points, out, v_now, dt)
     else:

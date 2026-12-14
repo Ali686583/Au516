@@ -116,11 +116,11 @@ class Sim2D(Node):
         dp = self.declare_parameter
         self.scenario = dp('scenario', 'ring').value
         self.veh = VehicleParams(
-            wheelbase=dp('vehicle.wheelbase', 0.165).value,
+            wheelbase=dp('vehicle.wheelbase', 0.172).value,
             width=dp('vehicle.width', 0.20).value,
             rear_overhang=dp('vehicle.rear_overhang', 0.06).value,
             front_overhang=dp('vehicle.front_overhang', 0.30).value,
-            max_steer=dp('vehicle.max_steer', 0.34907).value,
+            max_steer=dp('vehicle.max_steer', 0.37350).value,
             laser_x=dp('vehicle.laser_x', 0.22).value,
             laser_y=dp('vehicle.laser_y', 0.0).value,
             laser_yaw=dp('vehicle.laser_yaw', 0.0).value,
