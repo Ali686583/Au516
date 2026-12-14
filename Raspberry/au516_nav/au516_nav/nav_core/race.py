@@ -13,6 +13,7 @@ jusqu'à pouvoir rejoindre la trajectoire. Après race_laps tours rapides, la vo
 """
 
 import heapq
+from collections import deque
 import math
 import threading
 import time
@@ -39,16 +40,28 @@ def distance_field(occ, res, cap=0.40):
         return np.full(occ.shape, cap)
     if _scipy_edt is not None:
         return np.minimum(_scipy_edt(~occ) * res, cap)
-    d = np.full(occ.shape, cap)  # repli numpy : tamponnage des distances autour des obstacles
+    return _edt_numpy(occ, res, cap)
+
+
+def _edt_numpy(occ, res, cap):
+    """Distance euclidienne exacte (plafonnée) sans scipy : distance horizontale par balayages, puis
+    minimum sur les décalages verticaux |dy| <= cap (2 x cap/res décalages au lieu de (cap/res)²)."""
     r = int(math.ceil(cap / res))
+    big = r + 1
     ny, nx = occ.shape
-    offs = sorted(((di, dj, math.hypot(di, dj) * res) for di in range(-r, r + 1) for dj in range(-r, r + 1)
-                   if math.hypot(di, dj) * res < cap), key=lambda o: -o[2])
-    for di, dj, dd in offs:
-        src = occ[max(0, -dj):ny - max(0, dj), max(0, -di):nx - max(0, di)]
-        dst = d[max(0, dj):ny - max(0, -dj), max(0, di):nx - max(0, -di)]
-        dst[src] = np.minimum(dst[src], dd)
-    return d
+    g = np.empty(occ.shape, np.float64)
+    g[:, 0] = np.where(occ[:, 0], 0.0, big)
+    for i in range(1, nx):
+        g[:, i] = np.where(occ[:, i], 0.0, np.minimum(g[:, i - 1] + 1.0, big))
+    for i in range(nx - 2, -1, -1):
+        np.minimum(g[:, i], g[:, i + 1] + 1.0, out=g[:, i])
+    g2 = g * g
+    d2 = g2.copy()
+    for dy in range(1, min(r, ny - 1) + 1):
+        c = float(dy * dy)
+        np.minimum(d2[dy:], g2[:-dy] + c, out=d2[dy:])
+        np.minimum(d2[:-dy], g2[dy:] + c, out=d2[:-dy])
+    return np.minimum(np.sqrt(d2) * res, cap)
 
 
 class RaceMap:
@@ -471,6 +484,11 @@ class RacePlanner:
             v = np.minimum(p.race_v_max, np.sqrt(p.race_a_lat / np.maximum(np.abs(sg.kappa), 1e-3)))
             tight = np.clip((cl - RaceMap.EPS) / p.race_clear_ramp, 0.0, 1.0)  # près du bord de l'espace sûr : plus lent
             v = np.minimum(v, p.race_v_min + (p.race_v_max - p.race_v_min) * tight)
+            if p.race_kdot_max > 0 and sg.kappa.size > 4:
+                # le servo tourne à vitesse finie : |dκ/ds|·v ≤ race_kdot_max
+                dk = np.abs(np.gradient(sg.kappa, np.maximum(sg.s, 0.0) + 1e-9 * np.arange(sg.s.size)))
+                dk = np.convolve(dk, np.ones(5) / 5.0, mode='same')
+                v = np.minimum(v, p.race_kdot_max / np.maximum(dk, 1e-6))
             v = np.maximum(v, p.race_v_min)
             v[0] = p.race_v_min
             if i < len(segs) - 1:
@@ -535,12 +553,16 @@ class LapNavigator:
         self.since_line = 0.0
         self.race_travel = 0.0
         self.delta_out = 0.0
+        self.srv_hist = deque([(-1e9, 0.0)])  # (instant, braquage envoyé)
+        self.srv_T, self.srv_d = None, 0.0  # braquage réel estimé à l'instant srv_T
         self.seg_s0 = None
         self.plan_wall = 0.0
         self.plan_started = False
         self.plan_ready_t = None
         self.no_rejoin = (0, -1.0, -1.0)  # (tronçon, abscisse, instant) avant lesquels on ne rejoint pas
         self.map_frozen = None  # None : pas d'information (slam_toolbox) ; False/True : lidar_mapper
+        self.trail_corrected = False  # trace du tour 1 remplacée par les poses corrigées (carte figée)
+        self.lap_plan = None  # (tronçons, abscisses de début, plan_since) du dernier tour rapide calculé
         self.plan_since = 0.0  # since_line au lancement du calcul
         self.plan_version = 0  # +1 à chaque nouvelle trajectoire (publication /nav/race_plan)
         self.target = None  # point visé par la poursuite (affichage)
@@ -558,14 +580,17 @@ class LapNavigator:
         self.events.append((round(self.t, 1), msg))
 
     # ------------------------------------------------------------------ carte figée (lidar_mapper)
-    def set_map_state(self, frozen, trail=None):
+    def set_map_state(self, frozen, trail=None, trail_expected=True):
         """Carte figée par lidar_mapper (fin du tour 1). Au moment où elle se fige, le repère map se
         décale (correction de boucle) : la trace du tour 1, enregistrée dans l'ancien repère, ne vaut
         plus. Elle est remplacée par les poses corrigées des keyframes (`trail`)."""
-        if frozen and not self.map_frozen and trail:
+        # Le Bool et la trace arrivent par deux topics, dans un ordre quelconque : la carte n'est
+        # « prête » qu'une fois la trace corrigée reçue (sinon calcul sur l'ancienne trace, décalée).
+        if frozen and trail and not self.trail_corrected:
             self.trail = [tuple(p) for p in trail]
+            self.trail_corrected = True
             self._log('carte figée : trace du tour 1 remplacée (%d poses corrigées)' % len(self.trail))
-        self.map_frozen = bool(frozen)
+        self.map_frozen = bool(frozen) and (self.trail_corrected or not trail_expected)
 
     def _map_ready(self):
         return not self.p.race_wait_frozen or self.map_frozen is not False
@@ -612,6 +637,58 @@ class LapNavigator:
 
     # ------------------------------------------------------------------ boucle
     def step(self, points, dt, pose=None, gridmap=None, speed_factor=1.0):
+        out = self._step(points, dt, pose, gridmap, speed_factor)
+        if abs(out.v) > 1e-3:  # braquage envoyé (pico_bridge garde le précédent à l'arrêt)
+            d = math.atan(out.omega * self.veh.wheelbase / out.v)
+            if d != self.srv_hist[-1][1]:
+                self.srv_hist.append((self.t, d))
+        return out
+
+    def _servo_advance(self, d, T, T1, h=0.01):
+        """Braquage réel de T à T1 : consigne vue avec race_servo_delay de retard, puis 1er ordre limité
+        en vitesse. Renvoie la liste des braquages à chaque sous-pas h."""
+        p, out = self.p, []
+        hist = self.srv_hist
+        while T < T1 - 1e-9:
+            hh = min(h, T1 - T)
+            Tc = T + hh - p.race_servo_delay
+            tgt = hist[0][1]
+            for tk, dk in hist:
+                if tk <= Tc:
+                    tgt = dk
+                else:
+                    break
+            e = tgt - d
+            if p.race_servo_tau > 0:
+                e *= min(1.0, hh / p.race_servo_tau)
+            d += clamp(e, -p.race_servo_rate * hh, p.race_servo_rate * hh)
+            T += hh
+            out.append((hh, d))
+        return d, out
+
+    def _predict_servo(self, pose, v):
+        """Pose et braquage réel à l'instant où la consigne calculée maintenant agira (pose datée de
+        race_latency, + retard du servo), d'après les consignes déjà envoyées."""
+        p = self.p
+        T0 = self.t - p.race_latency
+        if self.srv_T is None or self.srv_T > T0:
+            self.srv_T, self.srv_d = T0, self.srv_hist[-1][1]
+        self.srv_d, _ = self._servo_advance(self.srv_d, self.srv_T, T0)
+        self.srv_T = T0
+        while len(self.srv_hist) > 1 and self.srv_hist[1][0] <= T0 - p.race_servo_delay - 0.05:
+            self.srv_hist.popleft()
+        d_end, steps = self._servo_advance(self.srv_d, T0, T0 + p.race_latency + p.race_servo_delay)
+        x, y, yaw, ds = pose[0], pose[1], pose[2], 0.0
+        for hh, d in steps:
+            st = v * hh
+            k = math.tan(d) / self.veh.wheelbase
+            x += st * math.cos(yaw + 0.5 * k * st)
+            y += st * math.sin(yaw + 0.5 * k * st)
+            yaw += k * st
+            ds += st
+        return x, y, yaw, ds, d_end
+
+    def _step(self, points, dt, pose=None, gridmap=None, speed_factor=1.0):
         self.t += dt
         in_map = pose is not None and gridmap is not None
         if not self.p.race_enable or not in_map:
@@ -633,6 +710,16 @@ class LapNavigator:
             self._log('ligne franchie (tour %d)' % self.laps)
             if self.laps > self.p.race_laps:
                 self.phase = FINISHED
+            elif self.lap_plan is not None and self.p.race_reuse_plan:
+                # même piste, même carte : la trajectoire du tour rapide précédent resservira (le calcul
+                # prend 13 à 18 s sur le Pi, roulées à 0,2 m/s). Son origine est race_plan_after m
+                # après la ligne : on la rejoint dès qu'on passe dessus.
+                segs, s0, plan_since = self.lap_plan
+                self.segs, self.seg_s0, self.k, self.i = list(segs), s0, 0, 0
+                self.race_travel = -plan_since
+                self.no_rejoin = (0, -1.0, -1.0)
+                self.phase = FALLBACK
+                self._log('tour %d : trajectoire précédente réutilisée' % (self.laps + 1))
             else:
                 self.phase, self.still_since, self.plan_result = PLANNING, None, None
                 self.since_line = 0.0
@@ -693,6 +780,7 @@ class LapNavigator:
         self.segs, self.k, self.i = segs, 0, 0
         self.seg_s0 = np.concatenate([[0.0], np.cumsum([sg.s[-1] for sg in segs])])[:-1]
         self.race_travel = self.since_line - self.plan_since  # trajet depuis la pose de calcul
+        self.lap_plan = (list(segs), self.seg_s0, self.plan_since)  # pour les tours rapides suivants
         self.plan_version += 1
         self.no_rejoin = (0, -1.0, -1.0)
         self.phase = FALLBACK  # le navigateur local roule ; _try_rejoin bascule sur la trajectoire
@@ -793,13 +881,16 @@ class LapNavigator:
         # poursuite de point (référence : essieu arrière), depuis la pose PRÉDITE à +race_latency s
         # (retard scan -> pose -> commande -> servo)
         v_meas = self.last_moved / max(dt, 1e-3)
-        tau = p.race_latency
-        k_now = math.tan(self.delta_out) / veh.wheelbase
-        ds_ = sg.gear * min(v_meas, 0.8) * tau
-        yaw_p = pose[2] + k_now * ds_
-        px_ = pose[0] + ds_ * math.cos(0.5 * (pose[2] + yaw_p))
-        py_ = pose[1] + ds_ * math.sin(0.5 * (pose[2] + yaw_p))
-        ld = clamp(0.10 + 0.35 * v_now, 0.10, 0.35)
+        if p.race_servo_model:
+            px_, py_, yaw_p, ds_, _ = self._predict_servo(pose, sg.gear * min(v_meas, 0.8))
+        else:
+            tau = p.race_latency
+            k_now = math.tan(self.delta_out) / veh.wheelbase
+            ds_ = sg.gear * min(v_meas, 0.8) * tau
+            yaw_p = pose[2] + k_now * ds_
+            px_ = pose[0] + ds_ * math.cos(0.5 * (pose[2] + yaw_p))
+            py_ = pose[1] + ds_ * math.sin(0.5 * (pose[2] + yaw_p))
+        ld = clamp(p.race_ld_base + p.race_ld_gain * v_now, p.race_ld_base, p.race_ld_max)
         j = int(np.searchsorted(sg.s, sg.s[self.i] + abs(ds_) + ld))
         j = min(j, sg.xy.shape[0] - 1)
         self.target = (float(sg.xy[j, 0]), float(sg.xy[j, 1]))
@@ -814,6 +905,8 @@ class LapNavigator:
             alpha = math.atan2(-ry, -rx)
             delta = math.atan(-2 * veh.wheelbase * math.sin(alpha) / dist)
         delta = clamp(delta, -veh.steer_limit(-1), veh.steer_limit(1))
+        if p.race_steer_tau > 0:  # filtre du 1er ordre : le bruit de pose ne fait plus battre le servo
+            delta = self.delta_out + dt / (p.race_steer_tau + dt) * (delta - self.delta_out)
         return self._drive(points, dt, pose, sg, delta, alpha, lat, remaining)
 
     def _path_free(self, points, pose, sg, horizon):

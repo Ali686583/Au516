@@ -88,6 +88,8 @@ class LocalNavigatorNode(Node):
         self.create_subscription(Bool, '/lidar_map/frozen', self.frozen_cb, map_qos)
         self.create_subscription(PoseArray, '/lidar_map/trajectory', self.trajectory_cb, map_qos)
         self.plan_version = 0
+        self.n_race_events = 0
+        self.map_hold = 5.0  # s : map -> odom en retard encore utilisé (composé avec l'odométrie)
         self.race_plan_pub = self.create_publisher(String, '/nav/race_plan', map_qos)  # trajectoire du tour rapide (JSON)
         self.race_path_pub = self.create_publisher(Path, '/nav/race_path', map_qos)  # la même, pour RViz
         self.race_status_pub = self.create_publisher(String, '/nav/race_status', 10)  # phase, tours, point visé (JSON)
@@ -138,7 +140,7 @@ class LocalNavigatorNode(Node):
     def enable_cb(self, msg):
         if msg.data and not self.enabled:  # réactivation : navigateur remis à neuf (manœuvre, compteurs)
             self.nav = make_navigator(self.veh, self.p, self.memory, async_plan=True)
-            self.map_state_sent, self.plan_version = None, 0
+            self.map_state_sent, self.plan_version, self.n_race_events = None, 0, 0
             self.get_logger().info('navigation réactivée : navigateur réinitialisé')
         self.enabled = msg.data
         if not msg.data:
@@ -164,8 +166,19 @@ class LocalNavigatorNode(Node):
             try:
                 tf = self.tf_buffer.lookup_transform(frame, self.base_frame, Time())
                 age = (stamp - Time.from_msg(tf.header.stamp)).nanoseconds * 1e-9
-                if frame == self.map_frame and age > self.p.pose_timeout:
-                    continue
+                if frame == self.map_frame:
+                    # map -> odom (lent, ~10 Hz, parfois en retard au gel de la carte) composé avec la
+                    # dernière odométrie (50 Hz) : pose à jour même si le recalage a du retard ;
+                    # map -> odom gardé jusqu'à map_hold s.
+                    mo = self.tf_buffer.lookup_transform(self.map_frame, self.odom_frame, Time())
+                    ob = self.tf_buffer.lookup_transform(self.odom_frame, self.base_frame, Time())
+                    if (stamp - Time.from_msg(mo.header.stamp)).nanoseconds * 1e-9 > self.map_hold:
+                        continue
+                    a, b = mo.transform, ob.transform
+                    ya, yb = quat_to_yaw(a.rotation), quat_to_yaw(b.rotation)
+                    ca, sa = math.cos(ya), math.sin(ya)
+                    return frame, (a.translation.x + ca * b.translation.x - sa * b.translation.y,
+                                   a.translation.y + sa * b.translation.x + ca * b.translation.y, ya + yb)
                 t, q = tf.transform.translation, tf.transform.rotation
                 return frame, (t.x, t.y, quat_to_yaw(q))
             except (
@@ -217,6 +230,11 @@ class LocalNavigatorNode(Node):
         calc = time.perf_counter() - t0
         if frame == self.map_frame:
             self.sync_race()
+        ev = getattr(self.nav, 'events', None)  # journal de l'épreuve (ligne, trajectoire, échecs) -> ROS
+        if ev is not None:
+            for t, m in ev[self.n_race_events:]:
+                self.get_logger().info('course : %s' % m)
+            self.n_race_events = len(ev)
         self.publish(out, frame, pose, msg.header.stamp)
         self.publish_debug(out, frame, pose, dt, calc, factor)
 

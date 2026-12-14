@@ -374,17 +374,22 @@ class LidarMapper:
     à l'instant du scan. Renvoie la pose map->base_link. map_T_odom() donne la TF à publier.
     """
 
-    # Réglages du 2026-12-14 (nouvelle piste ~4 x 4 m) : fast_score=None (le raccourci Gauss-Newton seul
-    # faisait glisser la carte : murs dédoublés), boucle cherchée jusqu'à 80 cm / 50° (dérive d'un tour
-    # mesurée jusqu'à 55 cm / 47°) et acceptée dès un score de 0,72 si deux recalages concordent.
-    # Rejeu des 8 essais : boucle fermée au premier retour au départ, cap à ±4,3° aux repassages.
+    # Réglages du 2026-12-14 (nouvelle piste ~4 x 4 m) :
+    # - fast_score=None : le raccourci Gauss-Newton seul faisait glisser la carte (murs dédoublés) ;
+    # - tour 1 : cap pris sur l'odométrie (yaw_w énorme, recherche d'angle nulle), position par le LiDAR.
+    #   Le recalage scan à scan dérivait de 45 à 53° par tour sur cette piste, l'odométrie de 9 à 23° ;
+    # - toute boucle acceptée corrige le graphe de poses ; la carte n'est figée qu'au retour au départ ;
+    # - en localisation (carte figée), cap 100 % LiDAR, mais 30 % du recalage pris à chaque scan (le reste
+    #   par l'odométrie) : sauts de 24-35 mm/scan -> 5-8 mm, même précision aux repassages (essai 162956).
+    # Rejeu des 9 essais : boucle fermée au premier retour au départ partout, cap à ±4° aux repassages
+    # (±9° sur 125027, enregistré avant la correction de l'odométrie).
     def __init__(self, kf_dist=0.10, kf_ang=math.radians(5), submap_kf=25, res=0.025, sigma=0.04,
                  voxel_size=0.03, lin=0.08, ang=math.radians(5), fast_score=None, gn_iters=6,
-                 loop_min_travel=5.0, loop_radius=0.8, loop_ang=math.pi, loop_ref_dist=1.5,
-                 loop_score=0.72, loop_max_shift=0.8, loop_max_rot=math.radians(50), loop_agree=(0.06, math.radians(3)),
+                 loop_min_travel=5.0, loop_radius=1.0, loop_ang=math.pi, loop_ref_dist=1.5,
+                 loop_score=0.80, loop_max_shift=1.0, loop_max_rot=math.radians(50), loop_agree=(0.06, math.radians(3)),
                  lost_score=0.55, occ_every=0.15, occ_ang=math.radians(8),
-                 occ_size=12.0, occ_range=3.5, deskew_ref=0.5, deskew_sign=1.0, yaw_w=None, yaw_ang=None,
-                 rmax=None, loop_start=2.0, loop_cooldown=1.0, graph_step=5, log=None):
+                 occ_size=12.0, occ_range=3.5, deskew_ref=0.5, deskew_sign=1.0, yaw_w=1e7, yaw_ang=1e-4,
+                 rmax=None, loop_start=2.0, loop_cooldown=1.0, graph_step=5, loc_alpha=0.3, log=None):
         self.p = dict(kf_dist=kf_dist, kf_ang=kf_ang, submap_kf=submap_kf, res=res, sigma=sigma,
                       voxel_size=voxel_size, lin=lin, ang=ang, fast_score=fast_score, gn_iters=gn_iters)
         self.loop_min_travel, self.loop_radius, self.loop_ang = loop_min_travel, loop_radius, loop_ang
@@ -398,6 +403,7 @@ class LidarMapper:
         # plusieurs boucles au tour 1 (croisements) : graphe de poses ; carte figée seulement quand la
         # boucle ramène à moins de loop_start m (parcours) du départ. graph_step : un noeud tous les N kf.
         self.loop_start, self.loop_cooldown, self.graph_step = loop_start, loop_cooldown, graph_step
+        self.loc_alpha = loc_alpha  # part du recalage LiDAR prise à chaque scan en localisation
         self.log = log or (lambda s: None)
         self.reset()
 
@@ -453,6 +459,12 @@ class LidarMapper:
                 if sw > score:
                     pose, score = pw, sw
                 self.n_lost += 1
+            elif self.mode == 'loc' and self.loc_alpha < 1.0:
+                # carte figée : le recalage d'un scan sautille de ~10 cm par endroits (zones ambiguës) ;
+                # on n'en prend qu'une part, l'odométrie porte le reste (filtre complémentaire)
+                a = self.loc_alpha
+                pose = np.array([pred[0] + a * (pose[0] - pred[0]), pred[1] + a * (pose[1] - pred[1]),
+                                 float(wrap(pred[2] + a * float(wrap(pose[2] - pred[2]))))])
         else:
             pose = pred
         if self.pose is not None:
@@ -471,7 +483,10 @@ class LidarMapper:
             if math.hypot(d[0], d[1]) <= self.p['kf_dist'] and abs(d[2]) <= self.p['kf_ang']:
                 return
         rel = between(self.kf[-1]['pose'], self.pose) if self.kf else np.zeros(3)
-        self.kf.append(dict(pose=self.pose.copy(), pts=p, travel=self.travel, rel=rel))
+        # parcours compté de keyframe en keyframe : le bruit du recalage à l'arrêt (minutes d'attente
+        # avant l'essai) ne s'accumule pas, le départ reste à 0 m
+        travel = self.kf[-1]['travel'] + math.hypot(rel[0], rel[1]) if self.kf else 0.0
+        self.kf.append(dict(pose=self.pose.copy(), pts=p, travel=travel, rel=rel))
         sub = self.kf[-self.p['submap_kf']:]
         self.field = make_field(np.vstack([transform(k['pose'], k['pts']) for k in sub]),
                                 self.p['res'], self.p['sigma'])

@@ -89,6 +89,10 @@ class CarModel:
     gain_rev: float = 1.0
     tau_v: float = 0.12  # s : constante de temps de la vitesse
     steer_rate: float = 3.0  # rad/s : vitesse du servo
+    # Retard pur du servo et constante de temps (identifiés au LiDAR sur les essais du 2026-12-14 :
+    # 0,10 s + 3 rad/s + 0,05 s, erreur de lacet 1,6° sur 0,3 s ; sans servo modélisé 2,9°)
+    servo_delay: float = 0.10
+    steer_tau: float = 0.05
     cmd_delay: float = 0.04  # s entre le scan et l'application de la commande
     yaw_gain: float = 1.0  # courbure réelle / courbure du modèle bicyclette
     substep: float = 0.02  # s : pas d'intégration
@@ -107,6 +111,8 @@ class CarModel:
             gain_rev=float(rng.uniform(0.9, 1.15)),
             tau_v=float(rng.uniform(0.08, 0.2)),
             steer_rate=float(rng.uniform(2.0, 4.0)),
+            servo_delay=float(rng.uniform(0.07, 0.13)),
+            steer_tau=float(rng.uniform(0.03, 0.08)),
             cmd_delay=float(rng.choice([0.02, 0.04, 0.06])),
             yaw_gain=float(rng.uniform(0.92, 1.03)),
         )
@@ -280,6 +286,7 @@ def run_twin(
     trail = deque([(x, y, yaw)] * (age_sub + 1), maxlen=age_sub + 1)  # poses réelles récentes
     cmd_prev = (0.0, 0.0)
     delta_cmd = 0.0
+    servo_q = deque([(-1.0, 0.0)])  # (instant d'arrivée au Pico, braquage demandé)
 
     cx, cy = track.center
     ang_prev, wind, lap_times = math.atan2(y - cy, x - cx), 0.0, []
@@ -331,10 +338,19 @@ def run_twin(
         cmd = (out.v, delta_cmd)
         for i in range(n_sub):
             v_cmd, d_cmd = cmd_prev if i * h < cm.cmd_delay else cmd
+            T = t + i * h
+            if servo_q[-1][1] != d_cmd:
+                servo_q.append((T, d_cmd))
+            while len(servo_q) > 1 and servo_q[1][0] <= T - cm.servo_delay:
+                servo_q.popleft()
+            d_srv = servo_q[0][1]  # consigne vue par le servo (retard pur)
             px, py, pyaw = body.x, body.y, body.yaw
             body.v += (cm.target_speed(v_cmd) - body.v) * min(1.0, h / cm.tau_v)
             lim_l, lim_r = veh.steer_limit(1), veh.steer_limit(-1)
-            body.delta += clamp(clamp(d_cmd, -lim_r, lim_l) - body.delta, -cm.steer_rate * h, cm.steer_rate * h)
+            e_srv = clamp(d_srv, -lim_r, lim_l) - body.delta
+            if cm.steer_tau > 0:
+                e_srv *= min(1.0, h / cm.steer_tau)
+            body.delta += clamp(e_srv, -cm.steer_rate * h, cm.steer_rate * h)
             body.x += body.v * math.cos(body.yaw) * h
             body.y += body.v * math.sin(body.yaw) * h
             body.yaw += body.v * math.tan(body.delta) / veh.wheelbase * cm.yaw_gain * h
@@ -344,7 +360,7 @@ def run_twin(
                 if t + i * h - last_contact > 0.5:
                     contacts += 1
                 last_contact = t + i * h
-            est.predict(body.v, d_cmd, h)
+            est.predict(body.v, body.delta, h)  # odométrie réelle : braquage effectif (steer_odom)
             trail.append((body.x, body.y, body.yaw))
         cmd_prev = cmd
 

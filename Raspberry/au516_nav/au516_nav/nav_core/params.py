@@ -160,6 +160,18 @@ class NavParams:
     race_wait_frozen: bool = True  # calcul du tour rapide seulement sur la carte figée (lidar_mapper : /lidar_map/frozen)
     race_plan_after: float = 0.25  # m parcourus après la ligne avant de calculer (zone devant déjà balayée au tour 1)
     race_latency: float = 0.05  # s : retard compensé par le suivi (pose prédite)
+    race_ld_base: float = 0.10  # m : point visé par la poursuite, à l'arrêt
+    race_ld_gain: float = 0.35  # s : + race_ld_gain x vitesse
+    race_ld_max: float = 0.35  # m : plafond du point visé
+    race_steer_tau: float = 0.0  # s : constante du filtre sur le braquage (0 = sans filtre)
+    race_reuse_plan: bool = True  # tours rapides suivants : trajectoire du premier réutilisée (pas de recalcul)
+    # Servo de direction (identifié au LiDAR le 2026-12-14) : retard pur, vitesse, constante de temps.
+    # Le suivi prédit la pose à l'instant où la nouvelle consigne agira, avec le braquage RÉEL d'ici là.
+    race_servo_model: bool = True
+    race_servo_delay: float = 0.10  # s
+    race_servo_rate: float = 3.0  # rad/s
+    race_servo_tau: float = 0.05  # s
+    race_kdot_max: float = 0.0  # 1/(m·s) : variation de courbure max (profil de vitesse) ; 0 = pas de limite
     race_clear_pref: float = 0.03  # m : en dessous, la recherche pénalise la proximité des bords (temps x jusqu'à 2)
     race_sim_node_s: float = 0.0005  # jumeau : durée de calcul simulée par noeud A* (estimation Pi 5, PC ~0,00016)
     race_sim_base_s: float = 0.6  # jumeau : durée fixe simulée (carte, chemin restant, lissage)

@@ -238,7 +238,9 @@ class SlamWeb(Node):
             Float32, '/nav/theta_target', lambda m: setattr(self, 'theta', float(m.data)), 10
         )
         # Course (facultatif) : plan du tour rapide (publié une fois, latché) et état à 10 Hz.
-        self.plan_seq, self.plan_cache = -1, None
+        # numéros de plan propres à ce démarrage (une page restée ouverte d'un démarrage précédent
+        # recharge quand même le premier plan)
+        self.plan_seq, self.plan_cache = int(time.time()) % 1000000 * 100, None
         self.race, self.race_t = None, 0.0
         self.create_subscription(String, '/nav/race_plan', self.plan_cb, map_qos)
         self.create_subscription(String, '/nav/race_status', self.race_cb, 10)

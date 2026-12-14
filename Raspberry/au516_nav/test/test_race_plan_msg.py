@@ -33,6 +33,18 @@ def test_wait_frozen():
     assert nav.trail == [(0.0, 0.0, 0.0), (0.1, 0.0, 0.05)]  # trace du tour 1 remplacée par les poses corrigées
 
 
+def test_frozen_before_trail():
+    """Le Bool « figée » peut arriver avant la trace corrigée : on attend la trace."""
+    nav = make_nav()
+    nav.trail = [(5.0, 5.0, 0.0)]  # trace du tour 1 dans l'ancien repère
+    nav.set_map_state(True, None)
+    assert not nav._map_ready()
+    assert nav.trail == [(5.0, 5.0, 0.0)]
+    nav.set_map_state(True, [(0.0, 0.0, 0.0)])
+    assert nav._map_ready()
+    assert nav.trail == [(0.0, 0.0, 0.0)]
+
+
 def test_no_wait_when_disabled():
     nav = make_nav(race_wait_frozen=False)
     nav.set_map_state(False)
@@ -70,3 +82,15 @@ def test_status_msg():
     st = json.loads(json.dumps(nav.status_msg()))
     assert st['lap_times'] == [52.0, 28.5]
     assert st['target'] == [1.235, 2.0]
+
+
+def test_distance_field_sans_scipy():
+    """Repli numpy (le Pi n'a pas scipy) : même résultat qu'une distance euclidienne exacte."""
+    from au516_nav.nav_core.race import _edt_numpy
+    occ = np.zeros((40, 50), dtype=bool)
+    occ[10, 12] = occ[30, 40] = True
+    occ[:, 0] = True
+    jj, ii = np.mgrid[0:40, 0:50]
+    pts = np.argwhere(occ)
+    ref = np.min(np.hypot(jj[..., None] - pts[:, 0], ii[..., None] - pts[:, 1]), axis=-1) * 0.01
+    assert np.allclose(_edt_numpy(occ, 0.01, 0.15), np.minimum(ref, 0.15))
