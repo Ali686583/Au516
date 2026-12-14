@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Fast DDS (PC / WSL) : ne parler au robot que par le WiFi de la voiture.
+
+  Utile quand le PC a plusieurs réseaux (WiFi du robot + Ethernet avec internet + VPN) :
+  sans ce fichier, le PC voit les topics du Pi (ros2 topic list) mais ne reçoit aucune donnée,
+  car le Pi les envoie vers une adresse du PC qu'il ne peut pas joindre.
+
+  Remplacer 192.168.5.85 par l'adresse WiFi de votre PC (dans WSL : ip -4 -br addr).
+
+  Installation, dans le terminal Ubuntu (WSL) :
+    mkdir -p ~/.ros
+    cp "/mnt/c/.../Au516/Ressources/fastdds_robot.xml" ~/.ros/
+    echo 'export FASTDDS_DEFAULT_PROFILES_FILE=$HOME/.ros/fastdds_robot.xml' >> ~/.bashrc
+  puis ouvrir un nouveau terminal.
+-->
+<profiles xmlns="http://www.eprosima.com/XMLSchemas/fastRTPS_Profiles">
+  <transport_descriptors>
+    <transport_descriptor>
+      <transport_id>wifi_robot</transport_id>
+      <type>UDPv4</type>
+      <interfaceWhiteList>
+        <address>192.168.5.85</address>
+      </interfaceWhiteList>
+    </transport_descriptor>
+  </transport_descriptors>
+  <participant profile_name="robot" is_default_profile="true">
+    <rtps>
+      <userTransports>
+        <transport_id>wifi_robot</transport_id>
+      </userTransports>
+      <useBuiltinTransports>false</useBuiltinTransports>
+      <builtin>
+        <initialPeersList>
+          <locator>
+            <udpv4>
+              <address>192.168.5.1</address>
+            </udpv4>
+          </locator>
+        </initialPeersList>
+      </builtin>
+    </rtps>
+  </participant>
+</profiles>

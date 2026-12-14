@@ -1,5 +1,7 @@
 # navigation
 
+> **Depuis le 03/12** : le paquet de navigation autonome a été fusionné dans `Raspberry/au516_nav` avec les outils de l'équipe. C'est **ce dossier-là** qui est envoyé sur le Pi et qu'il faut modifier. `AU516_SLAM_Navigation/` et `corrections_au516_nav/` ne sont gardés ici que pour l'historique.
+
 Travail d'Ali sur la navigation. Tout est rangé ici pour ne rien modifier dans les dossiers de l'équipe : `Codes/`, `Raspberry/`, `Ressources/` et `ros2_ws/` restent tels que l'équipe les a laissés.
 
 ## `README_NAVIGATION.md`
