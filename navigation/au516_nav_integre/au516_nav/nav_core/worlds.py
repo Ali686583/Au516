@@ -107,7 +107,42 @@ def ring():  # circuit de course : anneau avec chicane
     return outer + inner + chicane, (-1.5, -2.0, 0.0)
 
 
+def _track(center, width):
+    """
+    Murs d'une piste fermée à largeur constante autour d'une ligne centrale (polygone fermé).
+
+    Chaque sommet est décalé de width / 2 de chaque côté, le long de la bissectrice des deux
+    segments voisins (raccord en onglet), pour garder la largeur exacte dans les virages.
+    """
+    c = np.asarray(center, dtype=float)
+    d = np.roll(c, -1, axis=0) - c
+    n = np.column_stack((-d[:, 1], d[:, 0])) / np.hypot(d[:, 0], d[:, 1])[:, None]
+    m = n + np.roll(n, 1, axis=0)  # bissectrice au sommet i (segments i-1 et i)
+    m /= np.hypot(m[:, 0], m[:, 1])[:, None]
+    off = m * (width / 2 / (m * n).sum(axis=1))[:, None]
+    walls = []
+    for side in (c + off, c - off):
+        pts = [tuple(p) for p in side]
+        walls += _poly(pts + pts[:1])
+    return walls
+
+
+def circuit():
+    """
+    Circuit de test d'environ 27 m (piste de 1,1 m), à adapter à la vraie piste.
+
+    Longue ligne droite de 6 m (pour race_v_max) avec un rétrécissement à 0,70 m, virages en
+    deux temps aux extrémités et un S (virage à gauche puis à droite) en haut du circuit.
+    Sens de rotation : anti-horaire.
+    """
+    center = [(0, 0), (6, 0), (8, 1.2), (8, 3.2), (6, 4.4), (4, 3.4), (2, 4.4), (0, 4.4),
+              (-2, 3.2), (-2, 1.2)]
+    pinch = _box(3.0, -0.55, 3.3, -0.15)  # obstacle sur le bord extérieur de la ligne droite
+    return _track(center, 1.1) + pinch, (0.5, 0.0, 0.0)
+
+
 SCENARIOS = {
+    'circuit': circuit,
     'A_straight': straight,
     'B_left': turn_left,
     'C_right': turn_right,

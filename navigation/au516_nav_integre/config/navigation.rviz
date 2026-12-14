@@ -68,6 +68,16 @@ Visualization Manager:
       Line Style: Lines
       Line Width: 0.03
       Value: true
+    - Class: rviz_default_plugins/Path
+      Name: Trajectoire de course
+      Enabled: true
+      Topic:
+        Value: /race/path
+        Durability Policy: Transient Local
+      Color: 255; 0; 255
+      Line Style: Billboards
+      Line Width: 0.04
+      Value: true
     - Class: rviz_default_plugins/Odometry
       Name: Odometrie
       Enabled: false

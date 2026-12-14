@@ -1,7 +1,6 @@
 import sys
 import select
 import termios
-import tty
 import rclpy
 from rclpy.node import Node
 from rclpy.qos import DurabilityPolicy, QoSProfile, ReliabilityPolicy
@@ -27,7 +26,7 @@ SPEED_MIN = -10     # same limits as MotorDriverI2C.clamp() on the Pico
 SPEED_MAX = 50
 
 STEER_CENTER = 1500  # servo pulse in us
-STEER_STEP = 100
+STEER_STEP = 20
 STEER_MIN = 1000     # 20 deg to the left
 STEER_MAX = 2000     # 20 deg to the right
 
@@ -126,7 +125,14 @@ def main():
     print(HELP)
 
     try:
-        tty.setcbreak(sys.stdin.fileno())  # read keys one by one, without pressing Enter
+        # Read keys one by one, without pressing Enter and without echo.
+        # ISIG is disabled so CTRL+C arrives as the "\x03" key and the node
+        # stops cleanly (a SIGINT would kill ROS before the stop command is sent).
+        new_settings = termios.tcgetattr(sys.stdin)
+        new_settings[3] &= ~(termios.ICANON | termios.ECHO | termios.ISIG)
+        new_settings[6][termios.VMIN] = 1
+        new_settings[6][termios.VTIME] = 0
+        termios.tcsetattr(sys.stdin, termios.TCSADRAIN, new_settings)
         while rclpy.ok():
             key = get_key(0.1)
             if key == "\x03":  # CTRL+C
@@ -138,11 +144,17 @@ def main():
     except KeyboardInterrupt:
         pass
     finally:
-        termios.tcsetattr(sys.stdin, termios.TCSADRAIN, settings)
-        if node.nav_active:
-            node.set_navigation(False)
+        try:
+            termios.tcsetattr(sys.stdin, termios.TCSADRAIN, settings)
+        except termios.error:
+            pass  # terminal already gone (e.g. SSH connection lost)
         node.speed, node.steering = 0, STEER_CENTER
-        node.publish()
+        try:
+            if node.nav_active:
+                node.set_navigation(False)
+            node.publish()
+        except Exception:
+            pass  # ROS already shut down: serial_bridge stops the car after 0.3 s anyway
         print("\nRobot stopped")
         node.destroy_node()
         if rclpy.ok():

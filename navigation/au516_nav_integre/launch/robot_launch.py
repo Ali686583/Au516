@@ -201,7 +201,7 @@ def build(context):
             output='screen',
             respawn=True,
             respawn_delay=2.0,
-            parameters=[{'wheelbase': 0.165, 'output_topic': '/cmd_drive_mux'}],
+            parameters=[{'wheelbase': 0.172, 'output_topic': '/cmd_drive_mux'}],
         ))
     else:
         actions.append(LogInfo(msg='navigation:=false -> move drives serial_bridge directly'))
