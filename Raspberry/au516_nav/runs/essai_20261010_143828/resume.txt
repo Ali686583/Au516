@@ -1,0 +1,23 @@
+ESSAI essai_20261010_143828
+  durée enregistrée 270.9 s (dont 20.2 s avant activation), 2710 scans, 2405 décisions, 48 cartes
+  empreinte planner.py : 3ca8201ec24f
+  t   +0.0 s  activation 
+  t   +0.3 s  activation 
+  t +240.6 s  desactivation 
+  t +240.6 s  fin_demandee /nav/enable false
+  t +240.8 s  desactivation 
+  t +241.0 s  desactivation 
+  t +250.8 s  fin_enregistrement fin normale
+
+TEMPS PAR ÉTAT : DRIVE 240 s, PRESTEER 0 s
+CALCUL DU NAVIGATEUR : médiane 37 ms, 95% 44 ms, max 90 ms ; 0 scans > 100 ms
+POSE : 0 changements de repère, 0 s sans pose SLAM
+
+MARCHE ARRIÈRE : 0 reculs, 0 s au total, le plus long 0.0 s
+PARCOURS : 50.0 m ; immobile au plus 1.1 s (t+0 s, x=0.00 y=0.00) ; piétinement (disque 25 cm) au plus 3 s (t+56 s)
+OBSTACLE LE PLUS PROCHE de la carrosserie : 0.000 m à t+196.3 s ; 7 scans à moins de 1 cm
+SCANS : période médiane 102 ms, 1 trous > 0,3 s (max 0.4 s)
+
+AVERTISSEMENTS (1) :
+     1 x WARN local_navigator: Arrêt de sécurité : désactivé
+  t +240.6 s  SAFE_STOP: désactivé

@@ -21,21 +21,11 @@ from std_msgs.msg import Int32MultiArray, Float32MultiArray
 from tf2_ros import TransformBroadcaster
 
 from au516_nav.nav_core.control import twist_to_ackermann, clamp
+from au516_nav.nav_core.steer_odom import SteerOdom, interp
 
 
 def yaw_to_quat(yaw):
     return 0.0, 0.0, math.sin(yaw / 2.0), math.cos(yaw / 2.0)
-
-
-def interp(x, xs, ys):
-    """Interpolation linéaire par morceaux (xs croissants), bornée aux extrémités."""
-    if x <= xs[0]:
-        return ys[0]
-    for i in range(1, len(xs)):
-        if x <= xs[i]:
-            f = (x - xs[i - 1]) / (xs[i] - xs[i - 1])
-            return ys[i - 1] + f * (ys[i] - ys[i - 1])
-    return ys[-1]
 
 
 class PicoBridge(Node):
@@ -57,13 +47,22 @@ class PicoBridge(Node):
         self.servo_min = dp('servo_min_us', 1000).value
         self.servo_max = dp('servo_max_us', 2000).value
         # Calibration mesurée (impulsion µs -> braquage RÉEL en rad, gauche > 0). Vide : modèle
-        # linéaire servo_center ± servo_span. Sert à la commande ET à l'odométrie.
+        # linéaire servo_center ± servo_span. Sert à la commande (et à l'odométrie si odom_steer_cal
+        # est vide).
         cal_us = list(dp('steer_cal_us', [0.0]).value)
         cal_rad = list(dp('steer_cal_rad', [0.0]).value)
         self.cal = None
         if len(cal_us) >= 2 and len(cal_us) == len(cal_rad):
             pairs = sorted(zip(cal_rad, cal_us))  # rangés par angle croissant
             self.cal = ([p[0] for p in pairs], [float(p[1]) for p in pairs])
+        # Odométrie seulement (nav_core/steer_odom.py) : braquage EFFECTIF par impulsion envoyée et
+        # retard du servo. Vides / 0 : odométrie d'origine (consigne appliquée tout de suite).
+        self.steer_odom = SteerOdom(
+            self.pulse_of,
+            list(dp('odom_steer_cal_us', [0.0]).value),
+            list(dp('odom_steer_cal_rad', [0.0]).value),
+            dp('steer_delay', 0.0).value,
+        )
         self.speed_min = dp('speed_min', -10).value
         self.speed_max = dp('speed_max', 50).value
         self.cmd_timeout = dp('cmd_timeout', 0.3).value
@@ -107,24 +106,26 @@ class PicoBridge(Node):
             delta = clamp(delta, self.cal[0][0], self.cal[0][-1])
         self.v_cmd, self.delta_cmd = v, delta
         self.last_cmd = self.get_clock().now()
+        self.steer_odom.command(self.last_cmd.nanoseconds * 1e-9, delta)
 
     @property
     def wheelbase(self):  # utilisé par twist_to_ackermann
         return self.L
+
+    def pulse_of(self, delta):
+        """Impulsion servo (µs) envoyée pour le braquage demandé delta (rad)."""
+        if self.cal is not None:
+            pulse = interp(delta, self.cal[0], self.cal[1])
+        else:
+            pulse = self.servo_center + self.servo_sign * self.servo_span * delta / self.max_steer
+        return int(round(clamp(pulse, self.servo_min, self.servo_max)))
 
     def send_command(self):
         now = self.get_clock().now()
         if self.last_cmd is None or (now - self.last_cmd).nanoseconds * 1e-9 > self.cmd_timeout:
             self.v_cmd = 0.0  # perte de /cmd_vel : arrêt (en plus du chien de garde du Pico)
         speed = int(round(clamp(self.v_cmd / self.k_v, self.speed_min, self.speed_max)))
-        if self.cal is not None:
-            pulse = interp(self.delta_cmd, self.cal[0], self.cal[1])
-        else:
-            pulse = (
-                self.servo_center
-                + self.servo_sign * self.servo_span * self.delta_cmd / self.max_steer
-            )
-        pulse = int(round(clamp(pulse, self.servo_min, self.servo_max)))
+        pulse = self.pulse_of(self.delta_cmd)
         if self.ser is not None:
             self.ser.write(f'C {speed} {pulse}\n'.encode())
         if (
@@ -168,7 +169,8 @@ class PicoBridge(Node):
         if self.use_encoder_yaw and vl is not None:
             omega = (vr - vl) / self.track
         else:
-            omega = v * math.tan(self.delta_cmd) / self.L  # modèle bicyclette
+            delta = self.steer_odom.delta(self.get_clock().now().nanoseconds * 1e-9, self.delta_cmd)
+            omega = v * math.tan(delta) / self.L  # modèle bicyclette, braquage effectif
         self.x += v * math.cos(self.yaw + omega * dt / 2) * dt
         self.y += v * math.sin(self.yaw + omega * dt / 2) * dt
         self.yaw = math.atan2(math.sin(self.yaw + omega * dt), math.cos(self.yaw + omega * dt))

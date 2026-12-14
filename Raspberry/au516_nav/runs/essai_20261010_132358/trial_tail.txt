@@ -1,0 +1,8 @@
+t+237.5s | DRIVE                      | v=+0.20 | x= 2.09 y= 1.08 cap=  89 | plus proche 0.102 m gauche
+t+238.5s | DRIVE                      | v=+0.20 | x= 1.92 y= 1.07 cap= 109 | plus proche 0.150 m arriere gauche
+t+239.6s | DRIVE                      | v=+0.20 | x= 1.80 y= 1.21 cap= 124 | plus proche 0.205 m gauche
+t+238.5s | DRIVE                      | v=+0.20 | x= 1.92 y= 1.07 cap= 109 | plus proche 0.150 m arriere gauche
+t+239.6s | DRIVE                      | v=+0.20 | x= 1.80 y= 1.21 cap= 124 | plus proche 0.205 m gauche
+PAUSE envoyee. MINIMUM de l essai : 0.000 m de la carrosserie (droite) a t+120.2s
+
+[exited with code 0]

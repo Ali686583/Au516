@@ -78,12 +78,20 @@ def analyse_strips(points, vehicle, params):
 
 
 def _masked_percentile(arr, q, default):
-    """Percentile ligne par ligne en ignorant les NaN (valeur par défaut si ligne vide)."""
-    out = np.full(arr.shape[0], float(default))
-    valid = ~np.isnan(arr)
-    for i in np.nonzero(valid.any(axis=1))[0]:
-        out[i] = np.percentile(arr[i, valid[i]], q)
-    return out
+    """Percentile ligne par ligne en ignorant les NaN (valeur par défaut si ligne vide).
+
+    Vectorisé (tri par ligne + interpolation linéaire, comme np.percentile) : la version en boucle
+    Python prenait ~90 % du temps de calcul d'un pas de navigation.
+    """
+    srt = np.sort(arr, axis=1)  # les NaN sont rangés en fin de ligne
+    n = (~np.isnan(arr)).sum(axis=1)
+    pos = np.maximum(n - 1, 0) * (q / 100.0)
+    lo = np.floor(pos).astype(int)
+    hi = np.minimum(lo + 1, np.maximum(n - 1, 0))
+    rows = np.arange(arr.shape[0])
+    vlo, vhi = srt[rows, lo], srt[rows, hi]
+    out = vlo + (pos - lo) * (vhi - vlo)
+    return np.where(n > 0, out, float(default))
 
 
 def min_distance_in_cone(points, direction, half_angle, max_range=10.0):

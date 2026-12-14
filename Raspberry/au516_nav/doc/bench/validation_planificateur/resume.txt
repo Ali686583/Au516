@@ -1,0 +1,71 @@
+python tools/bench_nav.py --kinds arc,carre,pince,varie,D --widths 0.40,0.45,0.50,0.55 --seeds 4 --laps 2 --duration 300 --random-car --jobs 12 --label valid_v1
+
+Banc valid_v1 : 160 essais = 5 piste(s) x 4 largeur(s) x 2 sens x 4 graine(s) ; 2 tour(s), 300 s max, 12 processus
+  pistes arc,carre,pince,varie,D ; largeurs 0.40,0.45,0.50,0.55 m ; sens H,AH ; immobilisation declaree apres 20 s ; voiture aleatoire
+
+piste  larg.  sens  essais  reussis  s.contact  tours   t/tour  m.arr/tour  degag.min  degag.med  immob.max  calc.p99  echec le plus frequent
+-----  -----  ----  ------  -------  ---------  -----  -------  ----------  ---------  ---------  ---------  --------  ----------------------
+arc     0.40  H          4      0 %      100 %   1.21  268.8 s       210.4     0.4 cm     1.6 cm      3.1 s   44.0 ms  temps / DRIVE (2/4)
+arc     0.40  AH         4      0 %      100 %   1.41  207.5 s       214.6     0.3 cm     2.5 cm      3.3 s   46.5 ms  temps / REVERSE (3/4)
+arc     0.45  H          4    100 %      100 %   2.00   54.9 s        20.8     1.7 cm     2.1 cm      1.6 s   46.8 ms  -
+arc     0.45  AH         4    100 %      100 %   2.00   52.7 s        19.5     1.2 cm     2.3 cm      1.3 s   47.5 ms  -
+arc     0.50  H          4    100 %      100 %   2.00   40.9 s         6.8     3.3 cm     3.5 cm      0.9 s   51.4 ms  -
+arc     0.50  AH         4    100 %      100 %   2.00   32.6 s         5.2     3.7 cm     4.0 cm      1.3 s   56.4 ms  -
+arc     0.55  H          4    100 %      100 %   2.00   34.2 s         3.5     4.8 cm     5.7 cm      0.9 s   56.2 ms  -
+arc     0.55  AH         4    100 %      100 %   2.00   27.5 s         0.0     6.6 cm     6.8 cm      0.6 s   69.3 ms  -
+carre   0.40  H          4     25 %      100 %   1.63  147.5 s       134.8     1.3 cm     1.9 cm      3.4 s   97.4 ms  temps / PRESTEER (1/4)
+carre   0.40  AH         4    100 %      100 %   2.00  148.1 s       100.0     0.9 cm     2.1 cm      3.7 s   92.9 ms  -
+carre   0.45  H          4    100 %      100 %   2.00   54.6 s        15.2     1.2 cm     1.6 cm      1.3 s  117.1 ms  -
+carre   0.45  AH         4    100 %      100 %   2.00   52.9 s        13.8     2.5 cm     2.9 cm      1.6 s  104.1 ms  -
+carre   0.50  H          4    100 %      100 %   2.00   43.6 s         8.2     2.4 cm     3.6 cm      1.0 s   77.2 ms  -
+carre   0.50  AH         4    100 %      100 %   2.00   32.9 s         3.8     3.2 cm     4.9 cm      0.9 s   80.8 ms  -
+carre   0.55  H          4    100 %      100 %   2.00   31.8 s         3.8     4.2 cm     5.8 cm      0.9 s   77.5 ms  -
+carre   0.55  AH         4    100 %      100 %   2.00   27.5 s         0.0     6.6 cm     6.9 cm      0.6 s   87.0 ms  -
+pince   0.40  H          4      0 %      100 %   0.30        -           -     1.8 cm     2.1 cm      3.0 s   59.9 ms  temps / PRESTEER (2/4)
+pince   0.40  AH         4      0 %      100 %   0.33        -           -     1.0 cm     1.5 cm      3.7 s   59.6 ms  temps / DRIVE (2/4)
+pince   0.45  H          4    100 %      100 %   2.00   98.6 s       100.8     1.3 cm     2.4 cm      2.3 s   57.9 ms  -
+pince   0.45  AH         4    100 %      100 %   2.00   86.6 s        71.8     1.6 cm     2.6 cm      1.8 s   53.9 ms  -
+pince   0.50  H          4    100 %      100 %   2.00   57.3 s        23.0     2.0 cm     3.0 cm      1.7 s   61.5 ms  -
+pince   0.50  AH         4    100 %      100 %   2.00   47.8 s        19.8     0.7 cm     3.1 cm      1.5 s   65.3 ms  -
+pince   0.55  H          4    100 %      100 %   2.00   35.2 s         5.2     3.4 cm     4.8 cm      1.0 s   59.1 ms  -
+pince   0.55  AH         4    100 %      100 %   2.00   28.0 s         0.2     6.0 cm     6.0 cm      0.9 s   56.1 ms  -
+varie   0.40  H          4    100 %      100 %   2.00   64.0 s        34.5     1.8 cm     2.2 cm      2.4 s   54.4 ms  -
+varie   0.40  AH         4    100 %      100 %   2.00   64.5 s        26.0     1.0 cm     1.9 cm      1.6 s   53.7 ms  -
+varie   0.45  H          4    100 %      100 %   2.00   46.0 s        11.5     2.8 cm     2.9 cm      2.0 s   55.9 ms  -
+varie   0.45  AH         4    100 %      100 %   2.00   35.7 s         5.5     3.3 cm     3.6 cm      0.9 s   48.5 ms  -
+varie   0.50  H          4    100 %      100 %   2.00   32.6 s         3.0     5.5 cm     5.7 cm      1.5 s   45.6 ms  -
+varie   0.50  AH         4    100 %      100 %   2.00   27.5 s         0.0     5.6 cm     6.3 cm      0.7 s   43.5 ms  -
+varie   0.55  H          4    100 %      100 %   2.00   27.8 s         0.2     4.3 cm     6.4 cm      0.9 s   44.6 ms  -
+varie   0.55  AH         4    100 %      100 %   2.00   28.2 s         0.0     7.4 cm     8.5 cm      0.3 s   48.0 ms  -
+D       0.40  H          4     50 %      100 %   1.84  127.0 s       122.5     1.8 cm     2.2 cm      4.1 s   39.7 ms  temps / DRIVE (2/4)
+D       0.40  AH         4    100 %      100 %   2.00  112.4 s        96.5     1.2 cm     1.9 cm      2.7 s   40.7 ms  -
+D       0.45  H          4    100 %      100 %   2.00   40.5 s        10.0     2.3 cm     2.9 cm      2.6 s   42.6 ms  -
+D       0.45  AH         4    100 %      100 %   2.00   38.1 s         8.8     0.7 cm     3.0 cm      1.5 s   45.9 ms  -
+D       0.50  H          4    100 %      100 %   2.00   34.5 s         3.8     4.6 cm     4.9 cm      0.9 s   42.8 ms  -
+D       0.50  AH         4    100 %      100 %   2.00   29.2 s         2.2     3.6 cm     4.6 cm      0.8 s   47.9 ms  -
+D       0.55  H          4    100 %      100 %   2.00   30.6 s         2.0     5.8 cm     6.8 cm      0.9 s   42.7 ms  -
+D       0.55  AH         4    100 %      100 %   2.00   27.4 s         0.0     7.0 cm     7.3 cm      0.3 s   39.7 ms  -
+
+reussis = essais qui bouclent tous les tours demandes ; s.contact = essais sans toucher un mur ;
+tours = mediane des tours parcourus ; t/tour = temps median des tours boucles ; m.arr/tour =
+marches arriere par tour, mediane des essais ayant boucle au moins un tour ; degag. = plus faible
+degagement reel carrosserie-mur de chaque essai (mini et mediane sur les essais) ; immob.max =
+plus longue immobilisation ; calc.p99 = 99e centile du temps de calcul du navigateur par scan
+(pire essai ; mesure sur ce PC pendant les calculs en parallele) ; echec = issue / etat final /
+cause du STOPPED (nombre d'essais concernes / essais de la ligne).
+
+Bilan par sens :
+  H  (horaire     ) :   80 essais,  84 % reussis, 100 % sans contact, immobilisation max 4.1 s
+  AH (anti-horaire) :   80 essais,  90 % reussis, 100 % sans contact, immobilisation max 3.7 s
+
+SEUIL 2 = pour chaque cas (piste, largeur >= 0.40 m), les deux sens confondus : >= 95 % d'essais reussis,
+          >= 95 % d'essais sans contact, aucune immobilisation > 15 s.
+SEUIL 2 : ECHEC (4 cas sur 20 ne tiennent pas le seuil)
+  - arc 0.40 : 0 % reussis (< 95 %) [H 0 %, AH 0 %]
+  - carre 0.40 : 62 % reussis (< 95 %) [H 25 %, AH 100 %]
+  - pince 0.40 : 0 % reussis (< 95 %) [H 0 %, AH 0 %]
+  - D 0.40 : 75 % reussis (< 95 %) [H 50 %, AH 100 %]
+  (indicatif : 4 graine(s) par cas ; le seuil se juge sur --full, 30 graines et 3 tours)
+
+Duree du banc : 720 s. Resultats dans C:\Users\rmati\OneDrive\Cours 2026\Navigation autonome - Projet cursus\Gitoube\Au516\Raspberry\au516_nav\doc\bench\valid_v1
+  runs.csv, summary.csv, resume.txt, 22 figure(s) PNG
