@@ -150,6 +150,21 @@ class NavParams:
     race_v_max: float = 0.50  # m/s commandés en ligne droite
     race_v_min: float = 0.16  # m/s commandés mini en marche avant
     race_clear_ramp: float = 0.03  # m : au-delà de race_margin + race_clear_ramp des murs, pleine vitesse permise
+    race_arc_check_lat: float = 0.0  # m : sous cet écart à la trajectoire, la sécurité scan ne vérifie que la trajectoire (0 = aussi l'arc commandé)
+    race_steer_use: float = 0.9  # part du braquage max utilisée par la trajectoire (le reste sert à corriger les écarts)
+    race_key_xy: float = 0.03  # m : deux états du A* plus proches que ça (et même cap) sont confondus
+    race_key_yaw: float = 5.0  # °
+    race_max_head_err: float = 35.0  # ° d'écart de cap avant de rendre la main au navigateur local
+    race_rejoin_lat: float = 0.06  # m : écart max pour reprendre la trajectoire
+    race_rejoin_head: float = 20.0  # ° : écart de cap max pour reprendre la trajectoire
+    # trajectoire à courbure minimale entre les murs (navigation/au516_nav_integre/raceline_opt.py)
+    race_mincurv: bool = False
+    race_opt_spacing: float = 0.05  # m
+    race_opt_max_shift: float = 0.15  # m de part et d'autre du chemin lissé
+    race_opt_mus: tuple = (1.0, 4.0, 16.0, 64.0)
+    race_opt_iters: int = 400
+    race_clear_window: float = 0.0  # m : la limite de vitesse près des murs est le minimum sur ± cette longueur
+    race_curv_iters: int = 0  # passes de lissage de la courbure après la tension (0 = aucune)
     race_a_lat: float = 0.6  # m/s² d'accélération latérale admise en virage
     race_a_acc: float = 0.5  # m/s² d'accélération
     race_a_dec: float = 0.8  # m/s² de freinage

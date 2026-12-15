@@ -1,0 +1,334 @@
+{"t": 1791647940.655, "type": "journal", "noeud": "lidar_mapper", "niveau": "INFO", "msg": "calcul : mediane 13.4 ms, max 30 ms (100 derniers scans)"}
+{"t": 1791647950.632, "type": "journal", "noeud": "lidar_mapper", "niveau": "INFO", "msg": "calcul : mediane 10.8 ms, max 32 ms (100 derniers scans)"}
+{"t": 1791647960.014, "type": "debut_enregistrement", "raison": "/nav/enable true", "pre_s": 20.0}
+{"t": 1791647960.018, "type": "activation"}
+{"t": 1791647960.014, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "navigation réactivée : navigateur réinitialisé"}
+{"t": 1791647960.027, "type": "course", "phase": "DISCOVER", "laps": 0, "lap_times": [], "map_frozen": false}
+{"t": 1791647960.06, "type": "etat", "etat": "DRIVE", "avant": null}
+{"t": 1791647960.058, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "etat None -> DRIVE | front_clear=1.87 rear_clear=10.00 left_space=0.38 right_space=0.27 turn_dir=0.22 plan_run=0.75 plan_clear=0.04 plan_cost=0.43 | tours=0 cote=+0"}
+{"t": 1791647960.717, "type": "journal", "noeud": "lidar_mapper", "niveau": "INFO", "msg": "calcul : mediane 3.7 ms, max 8 ms (100 derniers scans)"}
+{"t": 1791647970.711, "type": "journal", "noeud": "lidar_mapper", "niveau": "INFO", "msg": "calcul : mediane 5.7 ms, max 16 ms (100 derniers scans)"}
+{"t": 1791647980.704, "type": "journal", "noeud": "lidar_mapper", "niveau": "INFO", "msg": "calcul : mediane 6.0 ms, max 17 ms (100 derniers scans)"}
+{"t": 1791647982.028, "type": "etat", "etat": "PRESTEER", "avant": "DRIVE"}
+{"t": 1791647982.026, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "etat DRIVE -> PRESTEER | front_clear=0.52 rear_clear=10.00 left_space=0.17 right_space=0.18 turn_dir=-0.33 plan_run=0.06 plan_clear=0.00 plan_cost=1.82 kturn_side=-1.00 | tours=0 cote=+0"}
+{"t": 1791647982.13, "type": "etat", "etat": "DRIVE", "avant": "PRESTEER"}
+{"t": 1791647982.13, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "etat PRESTEER -> DRIVE | front_clear=0.51 rear_clear=10.00 left_space=0.17 right_space=0.18 turn_dir=-0.24 plan_run=0.60 plan_clear=0.04 plan_cost=1.15 | tours=0 cote=+0"}
+{"t": 1791647982.432, "type": "etat", "etat": "PRESTEER", "avant": "DRIVE"}
+{"t": 1791647982.433, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "etat DRIVE -> PRESTEER | front_clear=0.39 rear_clear=10.00 left_space=0.16 right_space=0.18 turn_dir=-0.24 plan_run=0.09 plan_clear=0.06 plan_cost=1.91 kturn_side=-1.00 | tours=0 cote=-1"}
+{"t": 1791647982.829, "type": "etat", "etat": "REVERSE", "avant": "PRESTEER"}
+{"t": 1791647982.828, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "etat PRESTEER -> REVERSE | front_clear=0.37 rear_clear=10.00 left_space=0.15 right_space=0.18 turn_dir=-0.24 plan_run=0.27 plan_clear=0.06 plan_cost=1.85 kturn_side=-1.00 | tours=1 cote=+1"}
+{"t": 1791647983.436, "type": "etat", "etat": "PRESTEER", "avant": "REVERSE"}
+{"t": 1791647983.433, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "etat REVERSE -> PRESTEER | front_clear=3.87 rear_clear=10.00 left_space=0.21 right_space=0.15 turn_dir=-0.15 plan_run=0.75 plan_clear=0.06 plan_cost=0.93 | tours=1 cote=+1"}
+{"t": 1791647983.733, "type": "etat", "etat": "DRIVE", "avant": "PRESTEER"}
+{"t": 1791647983.731, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "etat PRESTEER -> DRIVE | front_clear=0.11 rear_clear=10.00 left_space=0.24 right_space=0.12 turn_dir=-0.15 plan_run=0.72 plan_clear=0.02 plan_cost=1.05 | tours=1 cote=+1"}
+{"t": 1791647984.331, "type": "etat", "etat": "PRESTEER", "avant": "DRIVE"}
+{"t": 1791647984.331, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "etat DRIVE -> PRESTEER | front_clear=2.84 rear_clear=10.00 left_space=0.19 right_space=0.14 turn_dir=-0.22 plan_run=0.27 plan_clear=0.06 plan_cost=1.82 kturn_side=-1.00 | tours=1 cote=+1"}
+{"t": 1791647984.634, "type": "etat", "etat": "REVERSE", "avant": "PRESTEER"}
+{"t": 1791647984.632, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "etat PRESTEER -> REVERSE | front_clear=0.39 rear_clear=10.00 left_space=0.16 right_space=0.18 turn_dir=-0.22 plan_run=0.18 plan_clear=0.04 plan_cost=1.92 kturn_side=-1.00 | tours=2 cote=+1"}
+{"t": 1791647985.037, "type": "etat", "etat": "PRESTEER", "avant": "REVERSE"}
+{"t": 1791647985.034, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "etat REVERSE -> PRESTEER | front_clear=2.51 rear_clear=10.00 left_space=0.17 right_space=0.18 turn_dir=-0.22 plan_run=0.75 plan_clear=0.02 plan_cost=1.09 | tours=2 cote=+1"}
+{"t": 1791647985.335, "type": "etat", "etat": "REVERSE", "avant": "PRESTEER"}
+{"t": 1791647985.332, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "etat PRESTEER -> REVERSE | front_clear=6.92 rear_clear=10.00 left_space=0.21 right_space=0.14 turn_dir=-0.15 plan_run=0.27 plan_clear=0.06 plan_cost=1.77 kturn_side=-1.00 | tours=2 cote=+1"}
+{"t": 1791647985.827, "type": "etat", "etat": "PRESTEER", "avant": "REVERSE"}
+{"t": 1791647985.826, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "etat REVERSE -> PRESTEER | front_clear=0.14 rear_clear=10.00 left_space=0.24 right_space=0.13 turn_dir=-0.15 plan_run=0.75 plan_clear=0.03 plan_cost=0.99 | tours=2 cote=+0"}
+{"t": 1791647986.225, "type": "etat", "etat": "DRIVE", "avant": "PRESTEER"}
+{"t": 1791647986.224, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "etat PRESTEER -> DRIVE | front_clear=0.09 rear_clear=10.00 left_space=0.26 right_space=0.11 turn_dir=-0.09 plan_run=0.75 plan_clear=0.04 plan_cost=0.82 | tours=2 cote=+1"}
+{"t": 1791647986.73, "type": "etat", "etat": "PRESTEER", "avant": "DRIVE"}
+{"t": 1791647986.729, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "etat DRIVE -> PRESTEER | front_clear=0.10 rear_clear=10.00 left_space=0.23 right_space=0.12 turn_dir=-0.12 plan_run=0.18 plan_clear=0.06 plan_cost=1.65 | tours=2 cote=+1"}
+{"t": 1791647986.829, "type": "etat", "etat": "DRIVE", "avant": "PRESTEER"}
+{"t": 1791647986.828, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "etat PRESTEER -> DRIVE | front_clear=0.20 rear_clear=10.00 left_space=0.21 right_space=0.13 turn_dir=-0.15 plan_run=0.75 plan_clear=0.04 plan_cost=1.13 | tours=2 cote=+1"}
+{"t": 1791647986.934, "type": "etat", "etat": "PRESTEER", "avant": "DRIVE"}
+{"t": 1791647986.932, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "etat DRIVE -> PRESTEER | front_clear=2.82 rear_clear=10.00 left_space=0.20 right_space=0.14 turn_dir=-0.22 plan_run=0.21 plan_clear=0.04 plan_cost=1.89 kturn_side=-1.00 | tours=2 cote=+1"}
+{"t": 1791647987.335, "type": "etat", "etat": "REVERSE", "avant": "PRESTEER"}
+{"t": 1791647987.333, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "etat PRESTEER -> REVERSE | front_clear=2.76 rear_clear=10.00 left_space=0.18 right_space=0.16 turn_dir=-0.19 plan_run=0.21 plan_clear=0.04 plan_cost=1.75 kturn_side=-1.00 | tours=3 cote=+1"}
+{"t": 1791647987.839, "type": "etat", "etat": "PRESTEER", "avant": "REVERSE"}
+{"t": 1791647987.837, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "etat REVERSE -> PRESTEER | front_clear=10.00 rear_clear=10.00 left_space=0.21 right_space=0.15 turn_dir=-0.15 plan_run=0.75 plan_clear=0.06 plan_cost=0.94 | tours=3 cote=+1"}
+{"t": 1791647988.232, "type": "etat", "etat": "DRIVE", "avant": "PRESTEER"}
+{"t": 1791647988.23, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "etat PRESTEER -> DRIVE | front_clear=0.10 rear_clear=10.00 left_space=0.25 right_space=0.12 turn_dir=-0.12 plan_run=0.15 plan_clear=0.04 plan_cost=1.71 | tours=3 cote=+1"}
+{"t": 1791647988.822, "type": "etat", "etat": "PRESTEER", "avant": "DRIVE"}
+{"t": 1791647988.821, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "etat DRIVE -> PRESTEER | front_clear=2.95 rear_clear=10.00 left_space=0.21 right_space=0.14 turn_dir=-0.19 plan_run=0.12 plan_clear=0.06 plan_cost=1.68 | tours=3 cote=+1"}
+{"t": 1791647988.924, "type": "etat", "etat": "DRIVE", "avant": "PRESTEER"}
+{"t": 1791647988.924, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "etat PRESTEER -> DRIVE | front_clear=2.81 rear_clear=10.00 left_space=0.19 right_space=0.14 turn_dir=-0.22 plan_run=0.69 plan_clear=0.04 plan_cost=1.28 | tours=3 cote=+0"}
+{"t": 1791647990.694, "type": "journal", "noeud": "lidar_mapper", "niveau": "INFO", "msg": "calcul : mediane 4.8 ms, max 23 ms (100 derniers scans)"}
+{"t": 1791647997.422, "type": "etat", "etat": "PRESTEER", "avant": "DRIVE"}
+{"t": 1791647997.422, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "etat DRIVE -> PRESTEER | front_clear=0.12 rear_clear=10.00 left_space=0.47 right_space=0.10 turn_dir=0.46 plan_run=0.09 plan_clear=0.02 plan_cost=1.62 kturn_side=1.00 | tours=3 cote=+1"}
+{"t": 1791647997.824, "type": "etat", "etat": "REVERSE", "avant": "PRESTEER"}
+{"t": 1791647997.822, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "etat PRESTEER -> REVERSE | front_clear=0.10 rear_clear=10.00 left_space=0.46 right_space=0.10 turn_dir=0.44 plan_run=0.18 plan_clear=0.06 plan_cost=1.64 kturn_side=1.00 | tours=4 cote=-1"}
+{"t": 1791647998.427, "type": "etat", "etat": "PRESTEER", "avant": "REVERSE"}
+{"t": 1791647998.425, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "etat REVERSE -> PRESTEER | front_clear=0.14 rear_clear=10.00 left_space=0.43 right_space=0.11 turn_dir=0.41 plan_run=0.75 plan_clear=0.04 plan_cost=1.04 | tours=4 cote=-1"}
+{"t": 1791647998.727, "type": "etat", "etat": "DRIVE", "avant": "PRESTEER"}
+{"t": 1791647998.723, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "etat PRESTEER -> DRIVE | front_clear=0.21 rear_clear=10.00 left_space=0.40 right_space=0.12 turn_dir=0.44 plan_run=0.66 plan_clear=0.06 plan_cost=0.90 | tours=4 cote=+1"}
+{"t": 1791648000.683, "type": "journal", "noeud": "lidar_mapper", "niveau": "INFO", "msg": "calcul : mediane 4.9 ms, max 22 ms (100 derniers scans)"}
+{"t": 1791648005.59, "type": "journal", "noeud": "lidar_mapper", "niveau": "INFO", "msg": "boucle (kf 0 -> 93) : score 0.57 ambiguite 0.99 ecart 95.0 cm 4.5 deg -> refusee"}
+{"t": 1791648005.871, "type": "journal", "noeud": "lidar_mapper", "niveau": "INFO", "msg": "boucle (kf 0 -> 94) : score 0.59 ambiguite 0.99 ecart 95.0 cm 6.5 deg -> refusee"}
+{"t": 1791648006.182, "type": "journal", "noeud": "lidar_mapper", "niveau": "INFO", "msg": "boucle (kf 0 -> 95) : score 0.63 ambiguite 0.99 ecart 95.0 cm 6.5 deg -> refusee"}
+{"t": 1791648006.578, "type": "journal", "noeud": "lidar_mapper", "niveau": "INFO", "msg": "boucle (kf 0 -> 96) : score 0.61 ambiguite 1.00 ecart 89.4 cm 6.5 deg -> refusee"}
+{"t": 1791648006.986, "type": "journal", "noeud": "lidar_mapper", "niveau": "INFO", "msg": "boucle (kf 0 -> 97) : score 0.63 ambiguite 1.00 ecart 88.4 cm 2.5 deg -> refusee"}
+{"t": 1791648007.39, "type": "journal", "noeud": "lidar_mapper", "niveau": "INFO", "msg": "boucle (kf 0 -> 98) : score 0.70 ambiguite 0.99 ecart 92.7 cm 2.4 deg -> refusee"}
+{"t": 1791648007.899, "type": "journal", "noeud": "lidar_mapper", "niveau": "INFO", "msg": "boucle (kf 0 -> 99) : score 0.68 ambiguite 1.00 ecart 87.2 cm 6.5 deg -> refusee"}
+{"t": 1791648008.276, "type": "journal", "noeud": "lidar_mapper", "niveau": "INFO", "msg": "boucle (kf 0 -> 100) : score 0.64 ambiguite 0.99 ecart 80.6 cm 5.0 deg -> refusee"}
+{"t": 1791648008.976, "type": "journal", "noeud": "lidar_mapper", "niveau": "INFO", "msg": "boucle (kf 0 -> 101) : score 0.68 ambiguite 0.98 ecart 73.8 cm 3.5 deg -> refusee"}
+{"t": 1791648009.375, "type": "journal", "noeud": "lidar_mapper", "niveau": "INFO", "msg": "boucle (kf 0 -> 102) : score 0.61 ambiguite 0.99 ecart 36.1 cm 5.0 deg -> refusee"}
+{"t": 1791648009.415, "type": "course", "phase": "PLANNING", "laps": 1, "lap_times": [49.5], "map_frozen": false}
+{"t": 1791648009.415, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "course : ligne franchie (tour 1)"}
+{"t": 1791648009.926, "type": "journal", "noeud": "lidar_mapper", "niveau": "INFO", "msg": "boucle (kf 0 -> 103) : score 0.69 ambiguite 0.97 ecart 36.1 cm 5.5 deg -> refusee"}
+{"t": 1791648010.411, "type": "journal", "noeud": "lidar_mapper", "niveau": "INFO", "msg": "boucle (kf 0 -> 104) : score 0.81 ambiguite 0.97 ecart 34.7 cm 6.5 deg -> a confirmer"}
+{"t": 1791648010.797, "type": "journal", "noeud": "lidar_mapper", "niveau": "INFO", "msg": "boucle (kf 0 -> 105) : score 0.91 ambiguite 0.97 ecart 31.3 cm 5.0 deg -> fermee"}
+{"t": 1791648010.807, "type": "journal", "noeud": "lidar_mapper", "niveau": "INFO", "msg": "graphe : boucle 1 (kf 0 -> 105), 22 noeuds, correction 30.5 cm -5.0 deg -> retour au depart"}
+{"t": 1791648010.857, "type": "journal", "noeud": "lidar_mapper", "niveau": "INFO", "msg": "carte du tour 1 figee : 106 keyframes, 11.5 m, 1 boucle(s), correction 30.5 cm -5.0 deg"}
+{"t": 1791648010.858, "type": "journal", "noeud": "lidar_mapper", "niveau": "INFO", "msg": "mode : localisation sur la carte figee"}
+{"t": 1791648010.885, "type": "journal", "noeud": "lidar_mapper", "niveau": "INFO", "msg": "calcul : mediane 5.6 ms, max 293 ms (100 derniers scans)"}
+{"t": 1791648010.965, "type": "course", "phase": "PLANNING", "laps": 1, "lap_times": [49.5], "map_frozen": true}
+{"t": 1791648011.097, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "course : carte figée : trace du tour 1 remplacée (106 poses corrigées)"}
+{"t": 1791648020.671, "type": "journal", "noeud": "lidar_mapper", "niveau": "INFO", "msg": "calcul : mediane 6.5 ms, max 18 ms (100 derniers scans)"}
+{"t": 1791648030.658, "type": "journal", "noeud": "lidar_mapper", "niveau": "INFO", "msg": "calcul : mediane 6.2 ms, max 14 ms (100 derniers scans)"}
+{"t": 1791648033.625, "type": "etat", "etat": "PRESTEER", "avant": "DRIVE"}
+{"t": 1791648033.625, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "etat DRIVE -> PRESTEER | front_clear=2.84 rear_clear=10.00 left_space=0.19 right_space=0.16 turn_dir=-0.19 plan_run=0.27 plan_clear=0.06 plan_cost=1.76 kturn_side=-1.00 | tours=4 cote=-1"}
+{"t": 1791648033.936, "type": "etat", "etat": "REVERSE", "avant": "PRESTEER"}
+{"t": 1791648033.934, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "etat PRESTEER -> REVERSE | front_clear=5.52 rear_clear=10.00 left_space=0.19 right_space=0.15 turn_dir=-0.15 plan_run=0.27 plan_clear=0.06 plan_cost=1.66 kturn_side=-1.00 | tours=5 cote=+1"}
+{"t": 1791648034.534, "type": "etat", "etat": "PRESTEER", "avant": "REVERSE"}
+{"t": 1791648034.533, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "etat REVERSE -> PRESTEER | front_clear=10.00 rear_clear=10.00 left_space=0.23 right_space=0.13 turn_dir=-0.09 plan_run=0.75 plan_clear=0.04 plan_cost=1.00 | tours=5 cote=+1"}
+{"t": 1791648034.928, "type": "etat", "etat": "DRIVE", "avant": "PRESTEER"}
+{"t": 1791648034.93, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "etat PRESTEER -> DRIVE | front_clear=0.04 rear_clear=10.00 left_space=0.26 right_space=0.10 turn_dir=-0.09 plan_run=0.75 plan_clear=0.02 plan_cost=1.23 | tours=5 cote=+1"}
+{"t": 1791648035.83, "type": "etat", "etat": "PRESTEER", "avant": "DRIVE"}
+{"t": 1791648035.829, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "etat DRIVE -> PRESTEER | front_clear=2.71 rear_clear=10.00 left_space=0.18 right_space=0.15 turn_dir=-0.12 plan_run=0.09 plan_clear=0.00 plan_cost=1.84 kturn_side=-1.00 | tours=5 cote=+1"}
+{"t": 1791648036.13, "type": "etat", "etat": "REVERSE", "avant": "PRESTEER"}
+{"t": 1791648036.129, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "etat PRESTEER -> REVERSE | front_clear=0.30 rear_clear=10.00 left_space=0.14 right_space=0.18 turn_dir=-0.27 plan_run=0.09 plan_clear=0.06 plan_cost=1.99 kturn_side=-1.00 | tours=6 cote=+1"}
+{"t": 1791648036.941, "type": "etat", "etat": "PRESTEER", "avant": "REVERSE"}
+{"t": 1791648036.938, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "etat REVERSE -> PRESTEER | front_clear=10.00 rear_clear=10.00 left_space=0.23 right_space=0.13 turn_dir=-0.09 plan_run=0.75 plan_clear=0.04 plan_cost=0.99 | tours=6 cote=+1"}
+{"t": 1791648037.322, "type": "etat", "etat": "DRIVE", "avant": "PRESTEER"}
+{"t": 1791648037.32, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "etat PRESTEER -> DRIVE | front_clear=0.03 rear_clear=10.00 left_space=0.26 right_space=0.10 turn_dir=-0.06 plan_run=0.75 plan_clear=0.02 plan_cost=1.17 | tours=6 cote=+1"}
+{"t": 1791648038.229, "type": "etat", "etat": "PRESTEER", "avant": "DRIVE"}
+{"t": 1791648038.227, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "etat DRIVE -> PRESTEER | front_clear=2.71 rear_clear=10.00 left_space=0.18 right_space=0.15 turn_dir=-0.15 plan_run=0.09 plan_clear=0.00 plan_cost=1.90 kturn_side=-1.00 | tours=6 cote=+0"}
+{"t": 1791648038.527, "type": "etat", "etat": "REVERSE", "avant": "PRESTEER"}
+{"t": 1791648038.526, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "etat PRESTEER -> REVERSE | front_clear=0.31 rear_clear=10.00 left_space=0.14 right_space=0.18 turn_dir=-0.22 plan_run=0.06 plan_clear=0.02 plan_cost=1.87 kturn_side=-1.00 | tours=7 cote=+1"}
+{"t": 1791648039.03, "type": "etat", "etat": "PRESTEER", "avant": "REVERSE"}
+{"t": 1791648039.029, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "etat REVERSE -> PRESTEER | front_clear=2.67 rear_clear=10.00 left_space=0.18 right_space=0.17 turn_dir=-0.19 plan_run=0.69 plan_clear=0.04 plan_cost=1.09 | tours=7 cote=+1"}
+{"t": 1791648039.13, "type": "etat", "etat": "REVERSE", "avant": "PRESTEER"}
+{"t": 1791648039.13, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "etat PRESTEER -> REVERSE | front_clear=2.81 rear_clear=10.00 left_space=0.19 right_space=0.16 turn_dir=-0.15 plan_run=0.09 plan_clear=0.00 plan_cost=1.86 kturn_side=-1.00 | tours=7 cote=+1"}
+{"t": 1791648039.346, "type": "etat", "etat": "PRESTEER", "avant": "REVERSE"}
+{"t": 1791648039.347, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "etat REVERSE -> PRESTEER | front_clear=10.00 rear_clear=10.00 left_space=0.22 right_space=0.13 turn_dir=-0.09 plan_run=0.75 plan_clear=0.04 plan_cost=0.99 | tours=7 cote=+0"}
+{"t": 1791648039.716, "type": "etat", "etat": "DRIVE", "avant": "PRESTEER"}
+{"t": 1791648039.716, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "etat PRESTEER -> DRIVE | front_clear=0.11 rear_clear=10.00 left_space=0.24 right_space=0.12 turn_dir=-0.15 plan_run=0.66 plan_clear=0.02 plan_cost=1.02 | tours=7 cote=+1"}
+{"t": 1791648040.649, "type": "journal", "noeud": "lidar_mapper", "niveau": "INFO", "msg": "calcul : mediane 6.2 ms, max 13 ms (100 derniers scans)"}
+{"t": 1791648041.474, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "course : navigateur local : trajectoire introuvable : {'noeuds': 24000, 'calcul_s': 30.4, 'tour_carte_m': 7.1, 'cases_tour1': 15585, 'erreur': 'pas de tour trouvé'}"}
+{"t": 1791648041.475, "type": "course", "phase": "DISCOVER", "laps": 1, "lap_times": [49.5], "map_frozen": true}
+{"t": 1791648048.376, "type": "etat", "etat": "PRESTEER", "avant": "DRIVE"}
+{"t": 1791648048.375, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "etat DRIVE -> PRESTEER | front_clear=0.12 rear_clear=10.00 left_space=0.49 right_space=0.11 turn_dir=0.46 plan_run=0.09 plan_clear=0.02 plan_cost=1.56 kturn_side=1.00 | tours=0 cote=+1"}
+{"t": 1791648048.679, "type": "etat", "etat": "REVERSE", "avant": "PRESTEER"}
+{"t": 1791648048.677, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "etat PRESTEER -> REVERSE | front_clear=0.10 rear_clear=10.00 left_space=0.46 right_space=0.11 turn_dir=0.41 plan_run=0.09 plan_clear=0.06 plan_cost=1.54 kturn_side=1.00 | tours=1 cote=-1"}
+{"t": 1791648049.275, "type": "etat", "etat": "PRESTEER", "avant": "REVERSE"}
+{"t": 1791648049.275, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "etat REVERSE -> PRESTEER | front_clear=0.14 rear_clear=10.00 left_space=0.43 right_space=0.11 turn_dir=0.41 plan_run=0.75 plan_clear=0.04 plan_cost=1.10 | tours=1 cote=-1"}
+{"t": 1791648049.675, "type": "etat", "etat": "DRIVE", "avant": "PRESTEER"}
+{"t": 1791648049.674, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "etat PRESTEER -> DRIVE | front_clear=0.21 rear_clear=10.00 left_space=0.40 right_space=0.13 turn_dir=0.41 plan_run=0.75 plan_clear=0.06 plan_cost=0.83 | tours=1 cote=+1"}
+{"t": 1791648050.647, "type": "journal", "noeud": "lidar_mapper", "niveau": "INFO", "msg": "calcul : mediane 7.2 ms, max 14 ms (100 derniers scans)"}
+{"t": 1791648060.636, "type": "journal", "noeud": "lidar_mapper", "niveau": "INFO", "msg": "calcul : mediane 7.7 ms, max 17 ms (100 derniers scans)"}
+{"t": 1791648061.362, "type": "course", "phase": "PLANNING", "laps": 2, "lap_times": [49.5, 51.9], "map_frozen": true}
+{"t": 1791648061.363, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "course : ligne franchie (tour 2)"}
+{"t": 1791648070.625, "type": "journal", "noeud": "lidar_mapper", "niveau": "INFO", "msg": "calcul : mediane 7.0 ms, max 21 ms (100 derniers scans)"}
+{"t": 1791648073.32, "type": "trajectoire_course", "plan": {"version": 1, "frame": "map", "segments": [{"gear": 1, "x": [0.022, 0.062, 0.101, 0.14, 0.179, 0.217, 0.256, 0.295, 0.334, 0.373, 0.412, 0.451, 0.49, 0.53, 0.569, 0.608, 0.648, 0.688, 0.727, 0.767, 0.807, 0.847, 0.887, 0.926, 0.966, 1.006, 1.046, 1.086, 1.126, 1.166, 1.206, 1.246, 1.285, 1.325, 1.365, 1.404, 1.442, 1.478, 1.514, 1.549, 1.582, 1.615, 1.645, 1.671, 1.696, 1.721, 1.743, 1.762, 1.779, 1.793, 1.805, 1.818, 1.83, 1.839, 1.837], "y": [-0.029, -0.024, -0.018, -0.009, 0.001, 0.011, 0.021, 0.031, 0.04, 0.048, 0.056, 0.063, 0.071, 0.077, 0.083, 0.089, 0.094, 0.099, 0.103, 0.106, 0.109, 0.111, 0.113, 0.114, 0.114, 0.115, 0.114, 0.114, 0.113, 0.111, 0.11, 0.11, 0.11, 0.111, 0.116, 0.125, 0.137, 0.153, 0.171, 0.19, 0.212, 0.235, 0.261, 0.291, 0.322, 0.353, 0.387, 0.422, 0.458, 0.495, 0.533, 0.571, 0.609, 0.648, 0.687], "v": [0.16, 0.26, 0.32, 0.38, 0.43, 0.47, 0.51, 0.55, 0.59, 0.62, 0.65, 0.68, 0.71, 0.74, 0.74, 0.69, 0.65, 0.6, 0.54, 0.48, 0.4, 0.32, 0.19, 0.19, 0.19, 0.19, 0.19, 0.26, 0.32, 0.35, 0.3, 0.17, 0.16, 0.16, 0.16, 0.16, 0.16, 0.16, 0.16, 0.16, 0.16, 0.17, 0.21, 0.21, 0.21, 0.16, 0.16, 0.16, 0.16, 0.16, 0.16, 0.16, 0.16, 0.16, 0.0]}, {"gear": -1, "x": [1.837, 1.846], "y": [0.687, 0.638], "v": [0.15, 0.15]}, {"gear": 1, "x": [1.846, 1.834, 1.813, 1.788, 1.763, 1.739, 1.714, 1.69, 1.665, 1.64, 1.614, 1.588, 1.562, 1.535, 1.507, 1.48, 1.452, 1.424, 1.395, 1.366, 1.337, 1.307, 1.276, 1.243, 1.209, 1.173, 1.136, 1.098, 1.06, 1.021, 0.981, 0.942, 0.902, 0.862, 0.822, 0.782, 0.742, 0.702, 0.662, 0.622, 0.582, 0.543, 0.503, 0.463, 0.423, 0.384, 0.344, 0.304, 0.265, 0.225, 0.186, 0.146, 0.106, 0.067, 0.027, -0.012, -0.052, -0.092, -0.131, -0.171, -0.211, -0.25, -0.29, -0.33, -0.369, -0.409, -0.449, -0.489, -0.528, -0.568, -0.608, -0.648, -0.687, -0.727, -0.767, -0.807, -0.846, -0.886, -0.925, -0.964, -1.002, -1.039, -1.075, -1.111, -1.146, -1.181, -1.214, -1.242], "y": [0.638, 0.676, 0.71, 0.741, 0.772, 0.804, 0.836, 0.867, 0.898, 0.929, 0.96, 0.99, 1.02, 1.049, 1.078, 1.107, 1.136, 1.164, 1.192, 1.22, 1.247, 1.273, 1.298, 1.321, 1.341, 1.359, 1.375, 1.388, 1.398, 1.406, 1.412, 1.415, 1.417, 1.418, 1.418, 1.417, 1.416, 1.414, 1.413, 1.411, 1.408, 1.406, 1.403, 1.399, 1.395, 1.39, 1.386, 1.381, 1.376, 1.371, 1.366, 1.361, 1.356, 1.35, 1.345, 1.34, 1.335, 1.331, 1.326, 1.321, 1.317, 1.312, 1.308, 1.304, 1.3, 1.296, 1.292, 1.288, 1.284, 1.281, 1.277, 1.274, 1.271, 1.267, 1.264, 1.261, 1.256, 1.251, 1.244, 1.235, 1.223, 1.208, 1.191, 1.173, 1.154, 1.135, 1.113, 1.085], "v": [0.16, 0.26, 0.32, 0.38, 0.43, 0.47, 0.48, 0.41, 0.34, 0.29, 0.26, 0.25, 0.24, 0.24, 0.24, 0.24, 0.24, 0.24, 0.24, 0.22, 0.16, 0.16, 0.16, 0.16, 0.16, 0.16, 0.16, 0.16, 0.21, 0.29, 0.35, 0.41, 0.34, 0.29, 0.25, 0.23, 0.21, 0.19, 0.17, 0.16, 0.16, 0.16, 0.16, 0.16, 0.16, 0.16, 0.26, 0.32, 0.38, 0.43, 0.47, 0.51, 0.55, 0.59, 0.55, 0.48, 0.41, 0.33, 0.31, 0.3, 0.29, 0.28, 0.28, 0.27, 0.27, 0.27, 0.27, 0.27, 0.27, 0.27, 0.28, 0.32, 0.38, 0.4, 0.38, 0.28, 0.23, 0.2, 0.16, 0.16, 0.16, 0.16, 0.16, 0.21, 0.21, 0.27, 0.25, 0.0]}, {"gear": -1, "x": [-1.242, -1.217, -1.194, -1.184], "y": [1.085, 1.116, 1.149, 1.165], "v": [0.15, 0.15, 0.15, 0.15]}, {"gear": 1, "x": [-1.184, -1.202, -1.216, -1.229, -1.24, -1.249, -1.257, -1.262, -1.266, -1.269, -1.27, -1.271, -1.27, -1.269, -1.267, -1.265, -1.261, -1.257, -1.252, -1.245, -1.237, -1.227, -1.214, -1.2, -1.183, -1.163, -1.141, -1.117, -1.09, -1.061, -1.031, -0.998, -0.965, -0.929, -0.893, -0.855, -0.817, -0.778, -0.739, -0.7, -0.66, -0.62], "y": [1.165, 1.13, 1.093, 1.055, 1.017, 0.978, 0.939, 0.899, 0.859, 0.819, 0.78, 0.74, 0.7, 0.66, 0.62, 0.58, 0.54, 0.501, 0.461, 0.422, 0.383, 0.344, 0.306, 0.269, 0.233, 0.198, 0.165, 0.133, 0.103, 0.075, 0.05, 0.026, 0.005, -0.013, -0.029, -0.043, -0.055, -0.065, -0.072, -0.078, -0.082, -0.083], "v": [0.16, 0.26, 0.32, 0.38, 0.39, 0.39, 0.39, 0.39, 0.39, 0.42, 0.47, 0.51, 0.54, 0.49, 0.42, 0.33, 0.27, 0.2, 0.16, 0.16, 0.16, 0.16, 0.16, 0.16, 0.16, 0.18, 0.22, 0.26, 0.33, 0.38, 0.43, 0.48, 0.52, 0.55, 0.59, 0.62, 0.65, 0.66, 0.65, 0.66, 0.65, 0.68]}], "start": {"x": -0.019, "y": 0.03, "yaw": -0.0755}, "line": [[0.018, 0.529], [-0.057, -0.468]], "stats": {"noeuds": 1377, "calcul_s": 10.85, "tour_carte_m": 7.01, "cases_tour1": 17256, "changements_de_sens": 4, "longueur_m": 7.41, "temps_prevu_s": 34.4}}}
+{"t": 1791648073.326, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "trajectoire du tour rapide publiée : {'noeuds': 1377, 'calcul_s': 10.85, 'tour_carte_m': 7.01, 'cases_tour1': 17256, 'changements_de_sens': 4, 'longueur_m': 7.41, 'temps_prevu_s': 34.4}"}
+{"t": 1791648073.327, "type": "course", "phase": "RACE", "laps": 2, "lap_times": [49.5, 51.9], "map_frozen": true}
+{"t": 1791648073.328, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "course : trajectoire : {'noeuds': 1377, 'calcul_s': 10.85, 'tour_carte_m': 7.01, 'cases_tour1': 17256, 'changements_de_sens': 4, 'longueur_m': 7.41, 'temps_prevu_s': 34.4}"}
+{"t": 1791648073.33, "type": "etat", "etat": "RACE", "avant": "DRIVE"}
+{"t": 1791648073.328, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "course : trajectoire rejointe (tronçon 0)"}
+{"t": 1791648073.33, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "etat DRIVE -> RACE |  | tours=1 cote=+1"}
+{"t": 1791648073.824, "type": "etat", "etat": "PRESTEER", "avant": "RACE"}
+{"t": 1791648073.825, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "etat RACE -> PRESTEER |  | tours=1 cote=+1"}
+{"t": 1791648074.215, "type": "etat", "etat": "RACE_REV", "avant": "PRESTEER"}
+{"t": 1791648074.213, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "etat PRESTEER -> RACE_REV |  | tours=1 cote=+1"}
+{"t": 1791648074.719, "type": "etat", "etat": "PRESTEER", "avant": "RACE_REV"}
+{"t": 1791648074.715, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "etat RACE_REV -> PRESTEER |  | tours=1 cote=+1"}
+{"t": 1791648075.115, "type": "etat", "etat": "RACE", "avant": "PRESTEER"}
+{"t": 1791648075.115, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "etat PRESTEER -> RACE |  | tours=1 cote=+1"}
+{"t": 1791648080.617, "type": "journal", "noeud": "lidar_mapper", "niveau": "INFO", "msg": "calcul : mediane 6.7 ms, max 16 ms (100 derniers scans)"}
+{"t": 1791648090.498, "type": "etat", "etat": "PRESTEER", "avant": "RACE"}
+{"t": 1791648090.496, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "etat RACE -> PRESTEER |  | tours=1 cote=+1"}
+{"t": 1791648090.602, "type": "journal", "noeud": "lidar_mapper", "niveau": "INFO", "msg": "calcul : mediane 7.5 ms, max 13 ms (100 derniers scans)"}
+{"t": 1791648090.805, "type": "etat", "etat": "RACE_REV", "avant": "PRESTEER"}
+{"t": 1791648090.805, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "etat PRESTEER -> RACE_REV |  | tours=1 cote=+1"}
+{"t": 1791648091.502, "type": "etat", "etat": "PRESTEER", "avant": "RACE_REV"}
+{"t": 1791648091.5, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "etat RACE_REV -> PRESTEER |  | tours=1 cote=+1"}
+{"t": 1791648091.9, "type": "etat", "etat": "RACE", "avant": "PRESTEER"}
+{"t": 1791648091.899, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "etat PRESTEER -> RACE |  | tours=1 cote=+1"}
+{"t": 1791648098.638, "type": "course", "phase": "FALLBACK", "laps": 2, "lap_times": [49.5, 51.9], "map_frozen": true}
+{"t": 1791648098.639, "type": "etat", "etat": "DRIVE", "avant": "RACE"}
+{"t": 1791648098.637, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "etat RACE -> DRIVE | front_clear=0.42 rear_clear=10.00 left_space=0.47 right_space=0.17 turn_dir=0.44 plan_run=0.75 plan_clear=0.11 plan_cost=0.50 | tours=1 cote=+1"}
+{"t": 1791648100.594, "type": "journal", "noeud": "lidar_mapper", "niveau": "INFO", "msg": "calcul : mediane 7.6 ms, max 15 ms (100 derniers scans)"}
+{"t": 1791648101.43, "type": "course", "phase": "FALLBACK", "laps": 3, "lap_times": [49.5, 51.9, 40.1], "map_frozen": true}
+{"t": 1791648101.43, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "course : ligne franchie (tour 3)"}
+{"t": 1791648101.431, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "course : tour 4 : trajectoire précédente réutilisée"}
+{"t": 1791648101.892, "type": "course", "phase": "RACE", "laps": 3, "lap_times": [49.5, 51.9, 40.1], "map_frozen": true}
+{"t": 1791648101.894, "type": "etat", "etat": "RACE", "avant": "DRIVE"}
+{"t": 1791648101.892, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "course : trajectoire rejointe (tronçon 0)"}
+{"t": 1791648101.895, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "etat DRIVE -> RACE |  | tours=1 cote=+1"}
+{"t": 1791648110.585, "type": "journal", "noeud": "lidar_mapper", "niveau": "INFO", "msg": "calcul : mediane 8.3 ms, max 13 ms (100 derniers scans)"}
+{"t": 1791648111.886, "type": "etat", "etat": "PRESTEER", "avant": "RACE"}
+{"t": 1791648111.885, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "etat RACE -> PRESTEER |  | tours=1 cote=+1"}
+{"t": 1791648112.687, "type": "etat", "etat": "RACE", "avant": "PRESTEER"}
+{"t": 1791648112.688, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "etat PRESTEER -> RACE |  | tours=1 cote=+1"}
+{"t": 1791648114.319, "type": "course", "phase": "FALLBACK", "laps": 3, "lap_times": [49.5, 51.9, 40.1], "map_frozen": true}
+{"t": 1791648114.323, "type": "etat", "etat": "PRESTEER", "avant": "RACE"}
+{"t": 1791648114.319, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "course : navigateur local : obstacle imprévu sur le scan (trajectoire 0.30, arc 0.02, besoin 0.25, écart 0.109, reste 3.23, tronçon 2 +1)"}
+{"t": 1791648114.32, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "etat RACE -> PRESTEER | front_clear=0.00 rear_clear=10.00 left_space=0.13 right_space=0.07 turn_dir=0.54 plan_run=0.09 plan_clear=0.03 plan_cost=1.16 kturn_side=1.00 | tours=0 cote=+0"}
+{"t": 1791648114.715, "type": "etat", "etat": "REVERSE", "avant": "PRESTEER"}
+{"t": 1791648114.715, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "etat PRESTEER -> REVERSE | front_clear=0.00 rear_clear=10.00 left_space=0.21 right_space=0.06 turn_dir=0.57 plan_run=0.09 plan_clear=0.03 plan_cost=1.18 kturn_side=1.00 | tours=1 cote=-1"}
+{"t": 1791648115.508, "type": "etat", "etat": "PRESTEER", "avant": "REVERSE"}
+{"t": 1791648115.508, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "etat REVERSE -> PRESTEER | front_clear=0.08 rear_clear=10.00 left_space=0.35 right_space=0.10 turn_dir=0.46 plan_run=0.75 plan_clear=0.04 plan_cost=0.92 | tours=1 cote=-1"}
+{"t": 1791648115.817, "type": "etat", "etat": "DRIVE", "avant": "PRESTEER"}
+{"t": 1791648115.816, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "etat PRESTEER -> DRIVE | front_clear=0.20 rear_clear=10.00 left_space=0.34 right_space=0.12 turn_dir=0.44 plan_run=0.75 plan_clear=0.07 plan_cost=0.57 | tours=1 cote=+1"}
+{"t": 1791648120.58, "type": "journal", "noeud": "lidar_mapper", "niveau": "INFO", "msg": "calcul : mediane 6.9 ms, max 12 ms (100 derniers scans)"}
+{"t": 1791648126.509, "type": "etat", "etat": "PRESTEER", "avant": "DRIVE"}
+{"t": 1791648126.505, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "etat DRIVE -> PRESTEER | front_clear=2.75 rear_clear=10.00 left_space=0.17 right_space=0.17 turn_dir=-0.22 plan_run=0.09 plan_clear=0.00 plan_cost=1.92 kturn_side=-1.00 | tours=1 cote=-1"}
+{"t": 1791648126.699, "type": "etat", "etat": "DRIVE", "avant": "PRESTEER"}
+{"t": 1791648126.698, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "etat PRESTEER -> DRIVE | front_clear=2.69 rear_clear=10.00 left_space=0.18 right_space=0.17 turn_dir=-0.19 plan_run=0.69 plan_clear=0.04 plan_cost=1.02 | tours=1 cote=+0"}
+{"t": 1791648127.097, "type": "etat", "etat": "PRESTEER", "avant": "DRIVE"}
+{"t": 1791648127.096, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "etat DRIVE -> PRESTEER | front_clear=0.60 rear_clear=10.00 left_space=0.17 right_space=0.17 turn_dir=-0.19 plan_run=0.06 plan_clear=0.00 plan_cost=1.97 kturn_side=-1.00 | tours=1 cote=+0"}
+{"t": 1791648127.306, "type": "etat", "etat": "DRIVE", "avant": "PRESTEER"}
+{"t": 1791648127.306, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "etat PRESTEER -> DRIVE | front_clear=2.63 rear_clear=10.00 left_space=0.16 right_space=0.17 turn_dir=-0.19 plan_run=0.75 plan_clear=0.02 plan_cost=1.13 | tours=1 cote=-1"}
+{"t": 1791648130.569, "type": "journal", "noeud": "lidar_mapper", "niveau": "INFO", "msg": "calcul : mediane 6.9 ms, max 14 ms (100 derniers scans)"}
+{"t": 1791648134.695, "type": "etat", "etat": "PRESTEER", "avant": "DRIVE"}
+{"t": 1791648134.694, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "etat DRIVE -> PRESTEER | front_clear=0.12 rear_clear=10.00 left_space=0.42 right_space=0.11 turn_dir=0.53 plan_run=0.09 plan_clear=0.02 plan_cost=1.61 kturn_side=1.00 | tours=1 cote=+1"}
+{"t": 1791648135.002, "type": "etat", "etat": "REVERSE", "avant": "PRESTEER"}
+{"t": 1791648135.0, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "etat PRESTEER -> REVERSE | front_clear=0.10 rear_clear=10.00 left_space=0.48 right_space=0.11 turn_dir=0.46 plan_run=0.18 plan_clear=0.04 plan_cost=1.74 kturn_side=1.00 | tours=2 cote=-1"}
+{"t": 1791648135.596, "type": "etat", "etat": "PRESTEER", "avant": "REVERSE"}
+{"t": 1791648135.596, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "etat REVERSE -> PRESTEER | front_clear=0.14 rear_clear=10.00 left_space=0.45 right_space=0.12 turn_dir=0.41 plan_run=0.69 plan_clear=0.03 plan_cost=1.14 | tours=2 cote=-1"}
+{"t": 1791648135.999, "type": "etat", "etat": "DRIVE", "avant": "PRESTEER"}
+{"t": 1791648135.997, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "etat PRESTEER -> DRIVE | front_clear=0.19 rear_clear=10.00 left_space=0.42 right_space=0.13 turn_dir=0.41 plan_run=0.75 plan_clear=0.06 plan_cost=0.82 | tours=2 cote=+1"}
+{"t": 1791648140.568, "type": "journal", "noeud": "lidar_mapper", "niveau": "INFO", "msg": "calcul : mediane 6.9 ms, max 13 ms (100 derniers scans)"}
+{"t": 1791648147.386, "type": "course", "phase": "FALLBACK", "laps": 4, "lap_times": [49.5, 51.9, 40.1, 45.9], "map_frozen": true}
+{"t": 1791648147.387, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "course : ligne franchie (tour 4)"}
+{"t": 1791648147.388, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "course : tour 5 : trajectoire précédente réutilisée"}
+{"t": 1791648148.063, "type": "course", "phase": "RACE", "laps": 4, "lap_times": [49.5, 51.9, 40.1, 45.9], "map_frozen": true}
+{"t": 1791648148.064, "type": "etat", "etat": "RACE", "avant": "DRIVE"}
+{"t": 1791648148.063, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "course : trajectoire rejointe (tronçon 0)"}
+{"t": 1791648148.064, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "etat DRIVE -> RACE |  | tours=2 cote=+1"}
+{"t": 1791648150.547, "type": "journal", "noeud": "lidar_mapper", "niveau": "INFO", "msg": "calcul : mediane 7.9 ms, max 15 ms (100 derniers scans)"}
+{"t": 1791648156.679, "type": "course", "phase": "FALLBACK", "laps": 4, "lap_times": [49.5, 51.9, 40.1, 45.9], "map_frozen": true}
+{"t": 1791648156.68, "type": "etat", "etat": "PRESTEER", "avant": "RACE"}
+{"t": 1791648156.679, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "course : navigateur local : obstacle imprévu sur le scan (trajectoire 0.01, arc 0.09, besoin 0.07, écart 0.059, reste 0.36, tronçon 0 +1)"}
+{"t": 1791648156.68, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "etat RACE -> PRESTEER | front_clear=0.32 rear_clear=10.00 left_space=0.22 right_space=0.15 turn_dir=0.80 plan_run=0.75 plan_clear=0.02 plan_cost=1.00 | tours=0 cote=+0"}
+{"t": 1791648157.076, "type": "etat", "etat": "DRIVE", "avant": "PRESTEER"}
+{"t": 1791648157.075, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "etat PRESTEER -> DRIVE | front_clear=0.32 rear_clear=10.00 left_space=0.20 right_space=0.15 turn_dir=0.80 plan_run=0.75 plan_clear=0.02 plan_cost=1.09 | tours=0 cote=+1"}
+{"t": 1791648160.539, "type": "journal", "noeud": "lidar_mapper", "niveau": "INFO", "msg": "calcul : mediane 7.6 ms, max 13 ms (100 derniers scans)"}
+{"t": 1791648169.868, "type": "etat", "etat": "PRESTEER", "avant": "DRIVE"}
+{"t": 1791648169.865, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "etat DRIVE -> PRESTEER | front_clear=2.76 rear_clear=10.00 left_space=0.17 right_space=0.18 turn_dir=0.09 plan_run=0.18 plan_clear=0.06 plan_cost=1.53 | tours=0 cote=+0"}
+{"t": 1791648170.261, "type": "etat", "etat": "REVERSE", "avant": "PRESTEER"}
+{"t": 1791648170.261, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "etat PRESTEER -> REVERSE | front_clear=2.69 rear_clear=10.00 left_space=0.17 right_space=0.18 turn_dir=0.09 plan_run=0.18 plan_clear=0.06 plan_cost=1.54 | tours=1 cote=+0"}
+{"t": 1791648170.53, "type": "journal", "noeud": "lidar_mapper", "niveau": "INFO", "msg": "calcul : mediane 6.9 ms, max 15 ms (100 derniers scans)"}
+{"t": 1791648170.959, "type": "etat", "etat": "PRESTEER", "avant": "REVERSE"}
+{"t": 1791648170.957, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "etat REVERSE -> PRESTEER | front_clear=2.75 rear_clear=10.00 left_space=0.17 right_space=0.18 turn_dir=0.06 plan_run=0.48 plan_clear=0.06 plan_cost=1.08 | tours=1 cote=+0"}
+{"t": 1791648171.267, "type": "etat", "etat": "DRIVE", "avant": "PRESTEER"}
+{"t": 1791648171.265, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "etat PRESTEER -> DRIVE | front_clear=2.80 rear_clear=10.00 left_space=0.18 right_space=0.18 turn_dir=0.06 plan_run=0.48 plan_clear=0.06 plan_cost=0.87 | tours=1 cote=+0"}
+{"t": 1791648172.452, "type": "etat", "etat": "PRESTEER", "avant": "DRIVE"}
+{"t": 1791648172.452, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "etat DRIVE -> PRESTEER | front_clear=0.39 rear_clear=10.00 left_space=0.15 right_space=0.18 turn_dir=0.06 plan_run=0.15 plan_clear=0.06 plan_cost=1.65 | tours=1 cote=-1"}
+{"t": 1791648172.755, "type": "etat", "etat": "DRIVE", "avant": "PRESTEER"}
+{"t": 1791648172.753, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "etat PRESTEER -> DRIVE | front_clear=0.22 rear_clear=10.00 left_space=0.13 right_space=0.20 turn_dir=0.00 plan_run=0.42 plan_clear=0.02 plan_cost=1.34 | tours=1 cote=-1"}
+{"t": 1791648180.156, "type": "etat", "etat": "PRESTEER", "avant": "DRIVE"}
+{"t": 1791648180.153, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "etat DRIVE -> PRESTEER | front_clear=0.14 rear_clear=10.00 left_space=0.19 right_space=0.11 turn_dir=0.53 plan_run=0.09 plan_clear=0.02 plan_cost=1.65 kturn_side=1.00 | tours=1 cote=+1"}
+{"t": 1791648180.452, "type": "etat", "etat": "REVERSE", "avant": "PRESTEER"}
+{"t": 1791648180.451, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "etat PRESTEER -> REVERSE | front_clear=0.12 rear_clear=10.00 left_space=0.40 right_space=0.11 turn_dir=0.50 plan_run=0.09 plan_clear=0.06 plan_cost=1.47 kturn_side=1.00 | tours=2 cote=-1"}
+{"t": 1791648180.523, "type": "journal", "noeud": "lidar_mapper", "niveau": "INFO", "msg": "calcul : mediane 7.7 ms, max 13 ms (100 derniers scans)"}
+{"t": 1791648181.045, "type": "etat", "etat": "PRESTEER", "avant": "REVERSE"}
+{"t": 1791648181.043, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "etat REVERSE -> PRESTEER | front_clear=0.14 rear_clear=10.00 left_space=0.47 right_space=0.11 turn_dir=0.46 plan_run=0.75 plan_clear=0.03 plan_cost=1.15 | tours=2 cote=-1"}
+{"t": 1791648181.351, "type": "etat", "etat": "DRIVE", "avant": "PRESTEER"}
+{"t": 1791648181.35, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "etat PRESTEER -> DRIVE | front_clear=0.19 rear_clear=10.00 left_space=0.26 right_space=0.13 turn_dir=0.41 plan_run=0.24 plan_clear=0.06 plan_cost=1.52 | tours=2 cote=+1"}
+{"t": 1791648190.512, "type": "journal", "noeud": "lidar_mapper", "niveau": "INFO", "msg": "calcul : mediane 7.7 ms, max 15 ms (100 derniers scans)"}
+{"t": 1791648192.936, "type": "course", "phase": "FALLBACK", "laps": 5, "lap_times": [49.5, 51.9, 40.1, 45.9, 45.6], "map_frozen": true}
+{"t": 1791648192.936, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "course : ligne franchie (tour 5)"}
+{"t": 1791648192.937, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "course : tour 6 : trajectoire précédente réutilisée"}
+{"t": 1791648193.513, "type": "course", "phase": "RACE", "laps": 5, "lap_times": [49.5, 51.9, 40.1, 45.9, 45.6], "map_frozen": true}
+{"t": 1791648193.513, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "course : trajectoire rejointe (tronçon 0)"}
+{"t": 1791648193.515, "type": "etat", "etat": "RACE", "avant": "DRIVE"}
+{"t": 1791648193.514, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "etat DRIVE -> RACE |  | tours=2 cote=+1"}
+{"t": 1791648200.507, "type": "journal", "noeud": "lidar_mapper", "niveau": "INFO", "msg": "calcul : mediane 7.6 ms, max 13 ms (100 derniers scans)"}
+{"t": 1791648203.399, "type": "etat", "etat": "PRESTEER", "avant": "RACE"}
+{"t": 1791648203.398, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "etat RACE -> PRESTEER |  | tours=2 cote=+1"}
+{"t": 1791648203.799, "type": "etat", "etat": "RACE_REV", "avant": "PRESTEER"}
+{"t": 1791648203.8, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "etat PRESTEER -> RACE_REV |  | tours=2 cote=+1"}
+{"t": 1791648204.395, "type": "etat", "etat": "PRESTEER", "avant": "RACE_REV"}
+{"t": 1791648204.395, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "etat RACE_REV -> PRESTEER |  | tours=2 cote=+1"}
+{"t": 1791648204.795, "type": "etat", "etat": "RACE", "avant": "PRESTEER"}
+{"t": 1791648204.793, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "etat PRESTEER -> RACE |  | tours=2 cote=+1"}
+{"t": 1791648206.527, "type": "course", "phase": "FALLBACK", "laps": 5, "lap_times": [49.5, 51.9, 40.1, 45.9, 45.6], "map_frozen": true}
+{"t": 1791648206.529, "type": "etat", "etat": "PRESTEER", "avant": "RACE"}
+{"t": 1791648206.527, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "course : navigateur local : obstacle imprévu sur le scan (trajectoire 0.29, arc 0.02, besoin 0.24, écart 0.097, reste 3.27, tronçon 2 +1)"}
+{"t": 1791648206.529, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "etat RACE -> PRESTEER | front_clear=0.02 rear_clear=10.00 left_space=0.12 right_space=0.06 turn_dir=0.51 plan_run=0.09 plan_clear=0.03 plan_cost=1.14 kturn_side=1.00 | tours=0 cote=+0"}
+{"t": 1791648206.924, "type": "etat", "etat": "REVERSE", "avant": "PRESTEER"}
+{"t": 1791648206.923, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "etat PRESTEER -> REVERSE | front_clear=0.00 rear_clear=10.00 left_space=0.12 right_space=0.07 turn_dir=0.54 plan_run=0.09 plan_clear=0.04 plan_cost=1.13 kturn_side=1.00 | tours=1 cote=-1"}
+{"t": 1791648207.627, "type": "etat", "etat": "PRESTEER", "avant": "REVERSE"}
+{"t": 1791648207.626, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "etat REVERSE -> PRESTEER | front_clear=0.07 rear_clear=10.00 left_space=0.20 right_space=0.08 turn_dir=0.49 plan_run=0.75 plan_clear=0.02 plan_cost=0.96 | tours=1 cote=-1"}
+{"t": 1791648208.028, "type": "etat", "etat": "DRIVE", "avant": "PRESTEER"}
+{"t": 1791648208.027, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "etat PRESTEER -> DRIVE | front_clear=0.15 rear_clear=10.00 left_space=0.36 right_space=0.11 turn_dir=0.44 plan_run=0.75 plan_clear=0.07 plan_cost=0.59 | tours=1 cote=+1"}
+{"t": 1791648210.491, "type": "journal", "noeud": "lidar_mapper", "niveau": "INFO", "msg": "calcul : mediane 6.8 ms, max 11 ms (100 derniers scans)"}
+{"t": 1791648218.412, "type": "etat", "etat": "PRESTEER", "avant": "DRIVE"}
+{"t": 1791648218.411, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "etat DRIVE -> PRESTEER | front_clear=2.81 rear_clear=10.00 left_space=0.19 right_space=0.17 turn_dir=-0.27 plan_run=0.09 plan_clear=0.08 plan_cost=1.64 kturn_side=-1.00 | tours=1 cote=+0"}
+{"t": 1791648218.516, "type": "etat", "etat": "DRIVE", "avant": "PRESTEER"}
+{"t": 1791648218.515, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "etat PRESTEER -> DRIVE | front_clear=2.80 rear_clear=10.00 left_space=0.19 right_space=0.17 turn_dir=-0.27 plan_run=0.72 plan_clear=0.04 plan_cost=0.99 | tours=1 cote=+1"}
+{"t": 1791648218.716, "type": "etat", "etat": "PRESTEER", "avant": "DRIVE"}
+{"t": 1791648218.715, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "etat DRIVE -> PRESTEER | front_clear=2.77 rear_clear=10.00 left_space=0.18 right_space=0.17 turn_dir=-0.19 plan_run=0.18 plan_clear=0.08 plan_cost=1.79 kturn_side=-1.00 | tours=1 cote=+0"}
+{"t": 1791648219.015, "type": "etat", "etat": "DRIVE", "avant": "PRESTEER"}
+{"t": 1791648219.014, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "etat PRESTEER -> DRIVE | front_clear=0.46 rear_clear=10.00 left_space=0.17 right_space=0.18 turn_dir=-0.22 plan_run=0.36 plan_clear=0.03 plan_cost=1.77 | tours=1 cote=+0"}
+{"t": 1791648219.118, "type": "etat", "etat": "PRESTEER", "avant": "DRIVE"}
+{"t": 1791648219.115, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "etat DRIVE -> PRESTEER | front_clear=0.44 rear_clear=10.00 left_space=0.17 right_space=0.18 turn_dir=-0.22 plan_run=0.09 plan_clear=0.06 plan_cost=1.62 kturn_side=-1.00 | tours=1 cote=+0"}
+{"t": 1791648219.516, "type": "etat", "etat": "REVERSE", "avant": "PRESTEER"}
+{"t": 1791648219.514, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "etat PRESTEER -> REVERSE | front_clear=0.41 rear_clear=10.00 left_space=0.16 right_space=0.19 turn_dir=-0.24 plan_run=0.21 plan_clear=0.04 plan_cost=1.82 kturn_side=-1.00 | tours=2 cote=+1"}
+{"t": 1791648220.018, "type": "etat", "etat": "PRESTEER", "avant": "REVERSE"}
+{"t": 1791648220.016, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "etat REVERSE -> PRESTEER | front_clear=2.75 rear_clear=10.00 left_space=0.19 right_space=0.17 turn_dir=-0.19 plan_run=0.66 plan_clear=0.04 plan_cost=0.93 | tours=2 cote=+1"}
+{"t": 1791648220.421, "type": "etat", "etat": "DRIVE", "avant": "PRESTEER"}
+{"t": 1791648220.421, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "etat PRESTEER -> DRIVE | front_clear=10.00 rear_clear=10.00 left_space=0.22 right_space=0.14 turn_dir=-0.19 plan_run=0.75 plan_clear=0.04 plan_cost=0.84 | tours=2 cote=+1"}
+{"t": 1791648220.488, "type": "journal", "noeud": "lidar_mapper", "niveau": "INFO", "msg": "calcul : mediane 7.1 ms, max 13 ms (100 derniers scans)"}
+{"t": 1791648220.917, "type": "etat", "etat": "PRESTEER", "avant": "DRIVE"}
+{"t": 1791648220.916, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "etat DRIVE -> PRESTEER | front_clear=3.29 rear_clear=10.00 left_space=0.21 right_space=0.14 turn_dir=-0.22 plan_run=0.27 plan_clear=0.06 plan_cost=1.79 kturn_side=-1.00 | tours=2 cote=+1"}
+{"t": 1791648221.315, "type": "etat", "etat": "REVERSE", "avant": "PRESTEER"}
+{"t": 1791648221.314, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "etat PRESTEER -> REVERSE | front_clear=2.72 rear_clear=10.00 left_space=0.17 right_space=0.17 turn_dir=-0.22 plan_run=0.18 plan_clear=0.06 plan_cost=1.86 kturn_side=-1.00 | tours=3 cote=+1"}
+{"t": 1791648221.816, "type": "etat", "etat": "PRESTEER", "avant": "REVERSE"}
+{"t": 1791648221.815, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "etat REVERSE -> PRESTEER | front_clear=3.25 rear_clear=10.00 left_space=0.21 right_space=0.15 turn_dir=-0.15 plan_run=0.75 plan_clear=0.06 plan_cost=0.93 | tours=3 cote=+1"}
+{"t": 1791648222.115, "type": "etat", "etat": "REVERSE", "avant": "PRESTEER"}
+{"t": 1791648222.113, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "etat PRESTEER -> REVERSE | front_clear=0.14 rear_clear=10.00 left_space=0.24 right_space=0.13 turn_dir=-0.15 plan_run=0.09 plan_clear=0.06 plan_cost=1.64 | tours=3 cote=-1"}
+{"t": 1791648222.214, "type": "etat", "etat": "PRESTEER", "avant": "REVERSE"}
+{"t": 1791648222.214, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "etat REVERSE -> PRESTEER | front_clear=0.12 rear_clear=10.00 left_space=0.24 right_space=0.12 turn_dir=-0.15 plan_run=0.75 plan_clear=0.02 plan_cost=1.17 | tours=3 cote=-1"}
+{"t": 1791648222.612, "type": "etat", "etat": "DRIVE", "avant": "PRESTEER"}
+{"t": 1791648222.611, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "etat PRESTEER -> DRIVE | front_clear=0.13 rear_clear=10.00 left_space=0.24 right_space=0.13 turn_dir=-0.15 plan_run=0.75 plan_clear=0.03 plan_cost=1.14 | tours=3 cote=+1"}
+{"t": 1791648223.304, "type": "etat", "etat": "PRESTEER", "avant": "DRIVE"}
+{"t": 1791648223.303, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "etat DRIVE -> PRESTEER | front_clear=3.26 rear_clear=10.00 left_space=0.21 right_space=0.14 turn_dir=-0.19 plan_run=0.27 plan_clear=0.06 plan_cost=1.75 kturn_side=-1.00 | tours=3 cote=+1"}
+{"t": 1791648223.616, "type": "etat", "etat": "REVERSE", "avant": "PRESTEER"}
+{"t": 1791648223.612, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "etat PRESTEER -> REVERSE | front_clear=2.71 rear_clear=10.00 left_space=0.18 right_space=0.17 turn_dir=-0.19 plan_run=0.27 plan_clear=0.07 plan_cost=1.74 kturn_side=-1.00 | tours=4 cote=+1"}
+{"t": 1791648224.113, "type": "etat", "etat": "PRESTEER", "avant": "REVERSE"}
+{"t": 1791648224.112, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "etat REVERSE -> PRESTEER | front_clear=3.24 rear_clear=10.00 left_space=0.21 right_space=0.16 turn_dir=-0.15 plan_run=0.75 plan_clear=0.06 plan_cost=0.91 | tours=4 cote=+1"}
+{"t": 1791648224.513, "type": "etat", "etat": "REVERSE", "avant": "PRESTEER"}
+{"t": 1791648224.51, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "etat PRESTEER -> REVERSE | front_clear=0.11 rear_clear=10.00 left_space=0.25 right_space=0.12 turn_dir=-0.15 plan_run=0.09 plan_clear=0.06 plan_cost=1.65 | tours=4 cote=-1"}
+{"t": 1791648224.707, "type": "etat", "etat": "PRESTEER", "avant": "REVERSE"}
+{"t": 1791648224.706, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "etat REVERSE -> PRESTEER | front_clear=0.09 rear_clear=10.00 left_space=0.24 right_space=0.12 turn_dir=-0.15 plan_run=0.75 plan_clear=0.02 plan_cost=1.23 | tours=4 cote=-1"}
+{"t": 1791648225.016, "type": "etat", "etat": "DRIVE", "avant": "PRESTEER"}
+{"t": 1791648225.013, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "etat PRESTEER -> DRIVE | front_clear=10.00 rear_clear=10.00 left_space=0.23 right_space=0.13 turn_dir=-0.15 plan_run=0.75 plan_clear=0.04 plan_cost=0.87 | tours=4 cote=+1"}
+{"t": 1791648225.509, "type": "etat", "etat": "PRESTEER", "avant": "DRIVE"}
+{"t": 1791648225.506, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "etat DRIVE -> PRESTEER | front_clear=10.00 rear_clear=10.00 left_space=0.21 right_space=0.14 turn_dir=-0.19 plan_run=0.09 plan_clear=0.00 plan_cost=1.75 kturn_side=-1.00 | tours=4 cote=+1"}
+{"t": 1791648225.782, "type": "course", "phase": "RACE", "laps": 5, "lap_times": [49.5, 51.9, 40.1, 45.9, 45.6], "map_frozen": true}
+{"t": 1791648225.783, "type": "etat", "etat": "RACE", "avant": "PRESTEER"}
+{"t": 1791648225.782, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "course : trajectoire rejointe (tronçon 2)"}
+{"t": 1791648225.783, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "etat PRESTEER -> RACE |  | tours=4 cote=+1"}
+{"t": 1791648230.478, "type": "journal", "noeud": "lidar_mapper", "niveau": "INFO", "msg": "calcul : mediane 7.5 ms, max 13 ms (100 derniers scans)"}
+{"t": 1791648231.273, "type": "etat", "etat": "PRESTEER", "avant": "RACE"}
+{"t": 1791648231.273, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "etat RACE -> PRESTEER |  | tours=4 cote=+1"}
+{"t": 1791648231.673, "type": "etat", "etat": "RACE_REV", "avant": "PRESTEER"}
+{"t": 1791648231.672, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "etat PRESTEER -> RACE_REV |  | tours=4 cote=+1"}
+{"t": 1791648232.371, "type": "etat", "etat": "PRESTEER", "avant": "RACE_REV"}
+{"t": 1791648232.369, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "etat RACE_REV -> PRESTEER |  | tours=4 cote=+1"}
+{"t": 1791648232.771, "type": "etat", "etat": "RACE", "avant": "PRESTEER"}
+{"t": 1791648232.769, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "etat PRESTEER -> RACE |  | tours=4 cote=+1"}
+{"t": 1791648239.197, "type": "course", "phase": "FALLBACK", "laps": 5, "lap_times": [49.5, 51.9, 40.1, 45.9, 45.6], "map_frozen": true}
+{"t": 1791648239.198, "type": "etat", "etat": "DRIVE", "avant": "RACE"}
+{"t": 1791648239.197, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "etat RACE -> DRIVE | front_clear=0.40 rear_clear=10.00 left_space=0.46 right_space=0.16 turn_dir=0.44 plan_run=0.75 plan_clear=0.11 plan_cost=0.64 | tours=4 cote=+1"}
+{"t": 1791648240.472, "type": "journal", "noeud": "lidar_mapper", "niveau": "INFO", "msg": "calcul : mediane 7.6 ms, max 13 ms (100 derniers scans)"}
+{"t": 1791648241.757, "type": "course", "phase": "FINISHED", "laps": 6, "lap_times": [49.5, 51.9, 40.1, 45.9, 45.6, 48.8], "map_frozen": true}
+{"t": 1791648241.756, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "course : ligne franchie (tour 6)"}
+{"t": 1791648241.763, "type": "etat", "etat": "FINISHED", "avant": "DRIVE"}
+{"t": 1791648241.759, "type": "journal", "noeud": "local_navigator", "niveau": "INFO", "msg": "etat DRIVE -> FINISHED |  | tours=4 cote=+1"}
+{"t": 1791648250.453, "type": "journal", "noeud": "lidar_mapper", "niveau": "INFO", "msg": "calcul : mediane 6.7 ms, max 11 ms (100 derniers scans)"}
+{"t": 1791648260.454, "type": "journal", "noeud": "lidar_mapper", "niveau": "INFO", "msg": "calcul : mediane 6.6 ms, max 10 ms (100 derniers scans)"}
+{"t": 1791648270.437, "type": "journal", "noeud": "lidar_mapper", "niveau": "INFO", "msg": "calcul : mediane 6.9 ms, max 11 ms (100 derniers scans)"}
+{"t": 1791648280.429, "type": "journal", "noeud": "lidar_mapper", "niveau": "INFO", "msg": "calcul : mediane 6.6 ms, max 11 ms (100 derniers scans)"}
+{"t": 1791648290.422, "type": "journal", "noeud": "lidar_mapper", "niveau": "INFO", "msg": "calcul : mediane 6.5 ms, max 11 ms (100 derniers scans)"}
+{"t": 1791648300.417, "type": "journal", "noeud": "lidar_mapper", "niveau": "INFO", "msg": "calcul : mediane 6.5 ms, max 11 ms (100 derniers scans)"}
+{"t": 1791648310.399, "type": "journal", "noeud": "lidar_mapper", "niveau": "INFO", "msg": "calcul : mediane 6.9 ms, max 10 ms (100 derniers scans)"}

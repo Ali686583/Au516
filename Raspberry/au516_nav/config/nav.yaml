@@ -24,14 +24,24 @@ local_navigator:
     nav:
       use_planner: true                     # 2026-12-11 : planificateur de manœuvres (nav_core/planner.py) ; false = ancien navigateur
       race_enable: true                     # 2026-12-14 : deux tours (découverte puis tour rapide, nav_core/race.py) ; en simulation le tour 2 bat le tour 1 (66/80, doc/bench/deux_tours_v2)
-      race_laps: 2                          # 2026-12-14 : deux tours rapides après la découverte (essai), puis arrêt
+      race_laps: 5                          # 2026-12-14 : cinq tours rapides après la découverte (essai), puis arrêt
       race_wait_frozen: true                # tour rapide calculé sur la carte figée de lidar_mapper (fin du tour 1)
       race_v_max: 0.78                      # m/s : plafond du Pico (speed_max 50 x k_v 0,0155)
       race_v_rev: 0.15                      # m/s en marche arrière (plafond du Pico : 0,155)
       race_latency: 0.05                    # s : retard compensé par le suivi ; 0,20 (servo réel ~0,17 s) donnait plus de contacts au jumeau (6 contre 4 sur 60), à revoir sur la voiture
       race_steer_tau: 0.05                  # s, filtre du braquage ; 2026-12-14 jumeau avec servo réel (0,10 s + 3 rad/s) : 0,10 -> 0,05 = contacts 11 -> 2 sur 40, tour 34,4 -> 31,9 s
       race_servo_model: true                # suivi : pose prédite avec le braquage RÉEL (retard servo) ; sans : 23 essais sur 40 avec contact
-      race_max_lat_err: 0.10                # m d'écart avant de rendre la main ; jumeau 3 tours : 0,07 -> 0,10 = tour 3 31,8 -> 30,4 s, 0 contact sur 40 (essai réel : 4 décrochages à 7-8 cm)
+      race_curv_iters: 400                  # lissage de la courbure (plus de cassures de braquage) ; essai 171926 : braquage p90 10 -> 7,6°/10 cm
+      race_clear_window: 0.08               # m : vitesse près des murs = minimum sur ±8 cm (creux de vitesse 21 -> 6) ; jumeau : contacts 4 -> 1 sur 40
+      race_max_lat_err: 0.25                # m d'écart toléré (2026-12-14 : la sécurité contre les murs vient du scan ; 0,10 décrochait 3 fois par essai)
+      race_max_head_err: 50.0               # ° d'écart de cap toléré
+      race_rejoin_lat: 0.12                 # m : reprise de la trajectoire (0,06 : jusqu'à 36 s en navigateur local)
+      race_rejoin_head: 30.0                # ° : reprise de la trajectoire
+      race_gear_time: 3.0                   # s par changement de sens (réel : 3-4 s) ; 1,2 : le A* glouton choisissait des marches arrière évitables (essais 164426, 171926 : 0 au lieu de 2)
+      race_key_xy: 0.05                     # m : résolution des états du A* (0,03 : calcul 1,5 à 2 fois plus long)
+      race_key_yaw: 7.5                     # °
+      race_margin: 0.02                     # m entre la carrosserie et les murs de la carte au tour rapide
+      race_steer_use: 1.0                   # part du braquage max utilisée par la trajectoire (0,9 : virages trop serrés -> marches arrière ; réel à droite 15,8° > 14,6° commandés)
       # Réglages piste étroite (~50 cm), validés en simulation (scratchpad narrow_track.py) le 2026-12-03
       safety_margin: 0.02                   # 2026-12-10 : marges réduites (0.03), la voiture peut s'approcher plus
       heading_span: 1.74533                   # rad (100°)

@@ -274,8 +274,9 @@ class RacePlanner:
         dl, dr = veh.steer_limit(1), veh.steer_limit(-1)
         self.kmax_l, self.kmax_r = math.tan(dl) / veh.wheelbase, math.tan(dr) / veh.wheelbase
         # trajectoire suivie en boucle fermée : on garde 10 % de braquage pour corriger les écarts
-        fl, fr = math.atan(0.9 * math.tan(dl)), math.atan(0.9 * math.tan(dr))
-        self.kmax_l, self.kmax_r = 0.9 * self.kmax_l, 0.9 * self.kmax_r
+        u = params.race_steer_use
+        fl, fr = math.atan(u * math.tan(dl)), math.atan(u * math.tan(dr))
+        self.kmax_l, self.kmax_r = u * self.kmax_l, u * self.kmax_r
         prims = [(1, d, 0.15) for d in (-fr, -fr / 2, 0.0, fl / 2, fl)]
         prims += [(-1, d, 0.09) for d in (-fr, 0.0, fl)]
         prims += [(1, d, 0.06) for d in (-dr, dl)] + [(-1, d, 0.05) for d in (-dr, dl)]
@@ -325,6 +326,9 @@ class RacePlanner:
         margin = RaceMap.EPS
         fo = veh.front_overhang
         w_h = self.w_h  # A* pondéré : un peu moins optimal, beaucoup plus rapide
+        kxy, kyaw = p.race_key_xy, math.radians(p.race_key_yaw)  # résolution des états déjà visités
+        nyaw_ = int(round(2 * math.pi / kyaw))
+        kyaw = 2 * math.pi / nyaw_
 
         def heur(x, y, yaw):
             g = float(rm.at(rm.geo, x + fo * math.cos(yaw), y + fo * math.sin(yaw)))
@@ -344,7 +348,7 @@ class RacePlanner:
         while openq:
             f, g, nid = heapq.heappop(openq)
             x, y, yaw, gear, _, _ = nodes[nid]
-            key = (round(x / 0.03), round(y / 0.03), round(yaw / 0.0873) % 72, gear)
+            key = (round(x / kxy), round(y / kxy), round(yaw / kyaw) % nyaw_, gear)
             if best_g.get(key, np.inf) <= g - 1e-9:
                 continue
             fx, fy = x + fo * math.cos(yaw), y + fo * math.sin(yaw)
@@ -374,7 +378,7 @@ class RacePlanner:
                         continue
                 ng = g + float(cost[m])
                 nx, ny, nyaw, pg = float(NX[m]), float(NY[m]), float(NYAW[m]), int(self.PG[m])
-                k2 = (round(nx / 0.03), round(ny / 0.03), round(nyaw / 0.0873) % 72, pg)
+                k2 = (round(nx / kxy), round(ny / kxy), round(nyaw / kyaw) % nyaw_, pg)
                 if best_g.get(k2, np.inf) <= ng:
                     continue
                 best_g[k2] = ng
@@ -409,6 +413,8 @@ class RacePlanner:
             xy = arr[:, :2]
             if gear > 0 and len(pts) >= 6:
                 xy = self._smooth(rm, xy, arr[:, 2])
+                if self.p.race_mincurv:
+                    xy = self._mincurv(rm, xy)
             out.append(self._finish_segment(rm, gear, xy, arr[:, 2]))
         self._speed_profile(out, rm)
         self.last_stats.update(changements_de_sens=len(out) - 1, longueur_m=round(sum(s.s[-1] for s in out), 2),
@@ -450,20 +456,122 @@ class RacePlanner:
         if P.shape[0] < 6:
             return xy
         orig = P.copy()
-        for it in range(iters):
+
+        def valid(P):  # points déjà douteux (chemin brut au ras des murs) : on ne les exige pas
+            yaw, k = self._geom(P)
+            ok, _ = self._ok(rm, P, yaw, k, margin)
+            ok[:2] = ok[-2:] = True
+            return ok
+
+        def step(P, Q, ok0):
+            """Accepte le déplacement Q là où il reste sûr. Autour d'un point devenu douteux, on garde P
+            (et on revérifie : mélanger P et Q change la courbure des voisins)."""
+            take = np.ones(P.shape[0], bool)
+            take[:2] = take[-2:] = False
+            for _ in range(6):
+                R = np.where(take[:, None], Q, P)
+                bad = ~valid(R) & ok0
+                if not bad.any():
+                    return R
+                near = np.convolve(bad, np.ones(5), 'same') > 0
+                if not (take & near).any():
+                    return P
+                take &= ~near
+            return P
+
+        ok0 = valid(P)
+        for it in range(iters):  # 1) tension : coupe les virages
             Q = P.copy()
             Q[2:-2] += 0.3 * (P[1:-3] + P[3:-1] - 2 * P[2:-2])
-            yaw, k = self._geom(Q)
-            ok, _ = self._ok(rm, Q, yaw, k, margin)
-            ok[:2] = ok[-2:] = True
-            P = np.where(ok[:, None], Q, P)
+            P = step(P, Q, ok0)
             if it % 40 == 39:
                 P = self._resample(P)
-        yaw, k = self._geom(P)
-        ok, _ = self._ok(rm, P, yaw, k, margin)
-        if not ok[2:-2].all():  # sécurité : on garde le chemin d'origine s'il reste un point douteux
+                ok0 = valid(P)
+        for it in range(self.p.race_curv_iters):  # 2) courbure continue : pas de cassure de braquage
+            Q = P.copy()
+            Q[2:-2] -= 0.08 * (P[:-4] - 4 * P[1:-3] + 6 * P[2:-2] - 4 * P[3:-1] + P[4:])
+            P = step(P, Q, ok0)
+        if (ok0 & ~valid(P)).any():  # sécurité : chemin d'origine si un point est devenu douteux
             return orig
         return P
+
+    def _mincurv(self, rm, ref):
+        """Trajectoire à courbure minimale (méthode du dossier navigation/au516_nav_integre, d'après
+        Heilmeier et al. 2020) : chaque point glisse le long de sa normale dans l'espace où la carrosserie
+        reste à race_margin des murs ; on minimise |D²p|² + mu·ds²·|Dp|² (virages ouverts + chemin court),
+        gradient projeté accéléré (FISTA). Extrémités fixes (arrêts, changements de sens). Plusieurs mu,
+        on garde le plus rapide ; si aucun n'est sûr, on garde ref."""
+        p, eps = self.p, RaceMap.EPS
+        P = self._resample(ref, p.race_opt_spacing)
+        N = P.shape[0]
+        if N < 8:
+            return ref
+        yaw, k = self._geom(P)
+        nrm = np.column_stack((-np.sin(yaw), np.cos(yaw)))
+        A = np.arange(-p.race_opt_max_shift, p.race_opt_max_shift + 1e-9, 0.01)
+        cs, sn = np.cos(yaw), np.sin(yaw)
+        ok = np.empty((N, A.size), bool)
+        for j, a in enumerate(A):  # carrosserie décalée de a le long de la normale, même cap
+            qx, qy = P[:, 0] + a * nrm[:, 0], P[:, 1] + a * nrm[:, 1]
+            cl = rm.clear(qx[:, None] + cs[:, None] * self.fx - sn[:, None] * self.fy,
+                          qy[:, None] + sn[:, None] * self.fx + cs[:, None] * self.fy).min(axis=1)
+            ok[:, j] = cl >= eps
+        lo, hi = np.zeros(N), np.zeros(N)
+        j0 = int(np.argmin(np.abs(A)))
+        for i in range(N):
+            if not ok[i, j0]:
+                continue
+            a, b = j0, j0
+            while a > 0 and ok[i, a - 1]:
+                a -= 1
+            while b < A.size - 1 and ok[i, b + 1]:
+                b += 1
+            lo[i], hi[i] = A[a], A[b]
+        lo[:3] = hi[:3] = lo[-3:] = hi[-3:] = 0.0  # extrémités : arrêt / rebroussement prévus là
+        lo, hi = 0.8 * lo, 0.8 * hi  # le cap change en se décalant : on garde de la marge
+
+        def d2(X):
+            out = np.zeros_like(X)
+            out[1:-1] = X[:-2] - 2 * X[1:-1] + X[2:]
+            return out
+
+        def d2t(Y):  # transposée de d2
+            out = np.zeros_like(Y)
+            out[:-2] += Y[1:-1]
+            out[1:-1] -= 2 * Y[1:-1]
+            out[2:] += Y[1:-1]
+            return out
+
+        ds = p.race_opt_spacing
+        best = (self._lap_estimate(P), P)
+        for mu in p.race_opt_mus:
+            w = mu * ds * ds
+            step = 1.0 / (16.0 + 4.0 * w)
+            a = np.zeros(N)
+            y, t = a.copy(), 1.0
+            for _ in range(p.race_opt_iters):
+                X = P + y[:, None] * nrm
+                g = 2.0 * d2t(d2(X)) - 2.0 * w * d2(X)
+                an = np.clip(y - step * (g * nrm).sum(axis=1), lo, hi)
+                tn = 0.5 * (1.0 + math.sqrt(1.0 + 4.0 * t * t))
+                y = an + ((t - 1.0) / tn) * (an - a)
+                a, t = an, tn
+            X = self._resample(P + a[:, None] * nrm, 0.03)
+            yx, kx = self._geom(X)
+            okx, _ = self._ok(rm, X, yx, kx, eps)
+            if not okx[2:-2].all():
+                continue
+            te = self._lap_estimate(X)
+            if te < best[0]:
+                best = (te, X)
+        return best[1]
+
+    def _lap_estimate(self, xy):
+        """Temps de parcours approché (courbure seule), pour choisir le compromis mu."""
+        _, k = self._geom(xy)
+        v = np.minimum(self.p.race_v_max, np.sqrt(self.p.race_a_lat / np.maximum(np.abs(k), 1e-3)))
+        d = np.hypot(*np.diff(xy, axis=0).T)
+        return float(np.sum(d / np.maximum(0.5 * (v[1:] + v[:-1]), 0.05)))
 
     def _finish_segment(self, rm, gear, xy, yaw_raw):
         if xy.shape[0] != yaw_raw.shape[0] or gear < 0:
@@ -483,7 +591,12 @@ class RacePlanner:
             _, cl = self._ok(rm, sg.xy, sg.yaw, sg.kappa, 0.0)
             v = np.minimum(p.race_v_max, np.sqrt(p.race_a_lat / np.maximum(np.abs(sg.kappa), 1e-3)))
             tight = np.clip((cl - RaceMap.EPS) / p.race_clear_ramp, 0.0, 1.0)  # près du bord de l'espace sûr : plus lent
-            v = np.minimum(v, p.race_v_min + (p.race_v_max - p.race_v_min) * tight)
+            v_cl = p.race_v_min + (p.race_v_max - p.race_v_min) * tight
+            if p.race_clear_window > 0:  # minimum glissant : pas de dents de scie le long des murs
+                n = max(1, int(round(p.race_clear_window / 0.02)))
+                pad = np.r_[np.full(n, v_cl[0]), v_cl, np.full(n, v_cl[-1])]
+                v_cl = np.array([pad[j:j + 2 * n + 1].min() for j in range(v_cl.size)])
+            v = np.minimum(v, v_cl)
             if p.race_kdot_max > 0 and sg.kappa.size > 4:
                 # le servo tourne à vitesse finie : |dκ/ds|·v ≤ race_kdot_max
                 dk = np.abs(np.gradient(sg.kappa, np.maximum(sg.s, 0.0) + 1e-9 * np.arange(sg.s.size)))
@@ -840,7 +953,7 @@ class LapNavigator:
                 continue
             d = np.hypot(sg.xy[:, 0] - pose[0], sg.xy[:, 1] - pose[1])
             yerr = np.abs(np.angle(np.exp(1j * (sg.yaw - pose[2]))))
-            score = np.where(ok & (d < 0.06) & (yerr < math.radians(20)), d + 0.1 * yerr, np.inf)
+            score = np.where(ok & (d < self.p.race_rejoin_lat) & (yerr < math.radians(self.p.race_rejoin_head)), d + 0.1 * yerr, np.inf)
             i = int(np.argmin(score))
             if math.isfinite(score[i]) and (best is None or score[i] < best[0]):
                 best = (float(score[i]), k, i)
@@ -858,7 +971,7 @@ class LapNavigator:
         self.i = lo + int(np.argmin(d))
         lat = float(d.min())
         herr = abs(_wrap(sg.yaw[self.i] - pose[2]))
-        hmax = math.radians(50 if sg.s[-1] < 0.20 else 35)  # manœuvre courte en boucle ouverte : cap plus libre
+        hmax = math.radians(max(50, p.race_max_head_err) if sg.s[-1] < 0.20 else p.race_max_head_err)  # manœuvre courte en boucle ouverte : cap plus libre
         if lat > p.race_max_lat_err or herr > hmax:
             self._go_fallback('écart %.2f m / %.0f°' % (lat, math.degrees(herr)))
             return None
@@ -954,7 +1067,10 @@ class LapNavigator:
         # et la carrosserie RÉELLE sur l'arc réellement commandé (si la voiture a dérivé de la trajectoire)
         k_cmd = math.tan(delta) / veh.wheelbase
         free_a = arc_free(points, veh, k_cmd, need + 0.02, 0.006, reverse=sg.gear < 0, ds=0.02)
-        free = min(free_p, free_a)
+        on_path = lat < p.race_arc_check_lat and abs(_wrap(sg.yaw[self.i] - pose[2])) < math.radians(15)
+        # sur la trajectoire, l'arc du braquage commandé (à fond juste après une manœuvre, le temps que la
+        # voiture s'aligne) frôle à tort les murs du virage : seule la trajectoire prévue compte
+        free = free_p if on_path else min(free_p, free_a)
         if free < need:
             v_t = min(v_t, math.sqrt(max(0.0, 2 * p.race_a_dec * (free - 0.03))))
             if v_t < 0.06 and remaining < 0.15 and self.k < len(self.segs) - 1:
